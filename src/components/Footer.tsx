@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { getPublishedCategories } from "@/lib/catalog";
+import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
+import { BUSINESS_ADDRESS } from "@/lib/business";
+
+export default async function Footer() {
+  const categories = await getPublishedCategories();
+
+  return (
+    <footer className="bg-brand-teal text-white mt-20">
+      <div className="mx-auto max-w-6xl px-4 py-12 grid gap-10 sm:grid-cols-3">
+        <div>
+          <p className="font-display text-2xl">Detalles Cusco</p>
+          <p className="mt-3 text-sm text-white/70 leading-relaxed">
+            Vendemos momentos: flores, cestas y regalos personalizados con
+            delivery propio en Cusco.
+          </p>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-wide text-brand-coral-light mb-3">
+            Categorías
+          </p>
+          <ul className="space-y-2 text-sm text-white/80">
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/${c.slug}`} className="hover:text-brand-coral-light">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/blog" className="hover:text-brand-coral-light">
+                Blog
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p className="text-xs uppercase tracking-wide text-brand-coral-light mb-3">
+            Contacto
+          </p>
+          <p className="text-sm text-white/80">WhatsApp: {WHATSAPP_DISPLAY}</p>
+          <p className="text-sm text-white/80">{BUSINESS_ADDRESS}</p>
+          <p className="text-sm text-white/80">Atención 24/7 por WhatsApp</p>
+        </div>
+      </div>
+
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/55">
+        <Link href="/privacidad" className="hover:text-white/80">
+          Política de Privacidad
+        </Link>
+        <span className="mx-2">·</span>
+        © 2026 Detalles Cusco. Todos los derechos reservados.
+      </div>
+    </footer>
+  );
+}

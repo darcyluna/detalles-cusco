@@ -1,0 +1,133 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type { Product } from "@/lib/catalog";
+
+type CartLine = {
+  slug: string;
+  quantity: number;
+};
+
+type CartContextValue = {
+  lines: CartLine[];
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  addItem: (slug: string, quantity?: number) => void;
+  removeItem: (slug: string) => void;
+  setQuantity: (slug: string, quantity: number) => void;
+  clearCart: () => void;
+  itemCount: number;
+  subtotal: number;
+  getProduct: (slug: string) => Product | undefined;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+const STORAGE_KEY = "detalles-cusco-cart";
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const [catalog, setCatalog] = useState<Product[]>([]);
+
+  useEffect(() => {
+    // Reading localStorage must happen after mount (it's unavailable
+    // during SSR) to avoid a hydration mismatch with the server markup.
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (raw) setLines(JSON.parse(raw));
+    } catch {
+      // ignore corrupted storage
+    }
+    setHydrated(true);
+
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((data) => setCatalog(data.products ?? []))
+      .catch(() => {
+        // Cart keeps working with slugs/quantities even if this fails;
+        // price/name just won't resolve until it's retried.
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  }, [lines, hydrated]);
+
+  const getProduct = useCallback(
+    (slug: string) => catalog.find((p) => p.slug === slug),
+    [catalog]
+  );
+
+  const addItem = useCallback((slug: string, quantity = 1) => {
+    setLines((prev) => {
+      const existing = prev.find((l) => l.slug === slug);
+      if (existing) {
+        return prev.map((l) =>
+          l.slug === slug ? { ...l, quantity: l.quantity + quantity } : l
+        );
+      }
+      return [...prev, { slug, quantity }];
+    });
+    setIsOpen(true);
+  }, []);
+
+  const removeItem = useCallback((slug: string) => {
+    setLines((prev) => prev.filter((l) => l.slug !== slug));
+  }, []);
+
+  const setQuantity = useCallback((slug: string, quantity: number) => {
+    setLines((prev) => {
+      if (quantity <= 0) return prev.filter((l) => l.slug !== slug);
+      return prev.map((l) => (l.slug === slug ? { ...l, quantity } : l));
+    });
+  }, []);
+
+  const clearCart = useCallback(() => setLines([]), []);
+
+  const { itemCount, subtotal } = useMemo(() => {
+    let count = 0;
+    let total = 0;
+    for (const line of lines) {
+      const product = getProduct(line.slug);
+      if (!product) continue;
+      count += line.quantity;
+      total += product.price * line.quantity;
+    }
+    return { itemCount: count, subtotal: total };
+  }, [lines, getProduct]);
+
+  const value: CartContextValue = {
+    lines,
+    isOpen,
+    openCart: () => setIsOpen(true),
+    closeCart: () => setIsOpen(false),
+    addItem,
+    removeItem,
+    setQuantity,
+    clearCart,
+    itemCount,
+    subtotal,
+    getProduct,
+  };
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used within CartProvider");
+  return ctx;
+}

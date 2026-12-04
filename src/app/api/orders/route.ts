@@ -1,0 +1,112 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createOrder, type OrderItem, type Order } from "@/lib/orders";
+import { getProductBySlug } from "@/lib/catalog";
+import { getZoneByName, getDeliveryEta } from "@/lib/delivery";
+import { addSpecialDate } from "@/lib/customers";
+import { notifyDispatchTeam } from "@/lib/notify";
+
+type OrderRequestBody = {
+  customerName: string;
+  customerPhone: string;
+  items: { slug: string; quantity: number }[];
+  zone: string;
+  address: string;
+  coords?: { lat: number; lng: number } | null;
+  recipientName?: string;
+  recipientPhone?: string;
+  isSurprise?: boolean;
+  deliveryTiming?: "now" | "scheduled";
+  deliveryDate?: string;
+  deliverySlot?: string;
+  note?: string;
+  giftMessage?: string;
+  paymentMethod: Order["paymentMethod"];
+  specialDate?: {
+    personName: string;
+    relationship: string;
+    monthDay: string;
+  };
+};
+
+export async function POST(request: NextRequest) {
+  const body = (await request.json()) as OrderRequestBody;
+
+  if (
+    !body.customerName ||
+    !body.customerPhone ||
+    !body.items?.length ||
+    !body.zone ||
+    !body.address ||
+    !body.paymentMethod
+  ) {
+    return NextResponse.json({ error: "Faltan datos obligatorios del pedido." }, { status: 400 });
+  }
+
+  const zoneInfo = getZoneByName(body.zone);
+  if (!zoneInfo) {
+    return NextResponse.json({ error: "Zona de entrega no cubierta." }, { status: 400 });
+  }
+
+  const deliveryTiming = body.deliveryTiming === "scheduled" ? "scheduled" : "now";
+  if (deliveryTiming === "scheduled" && (!body.deliveryDate || !body.deliverySlot)) {
+    return NextResponse.json({ error: "Falta la fecha u horario agendado." }, { status: 400 });
+  }
+
+  const items: OrderItem[] = await Promise.all(
+    body.items.map(async (item) => {
+      const product = await getProductBySlug(item.slug);
+      return {
+        productSlug: item.slug,
+        productName: product?.name ?? item.slug,
+        price: product?.price ?? 0,
+        quantity: item.quantity,
+      };
+    })
+  );
+
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const deliveryFee = zoneInfo.fee;
+  const eta = getDeliveryEta(body.zone);
+
+  const order = await createOrder({
+    customerName: body.customerName,
+    customerPhone: body.customerPhone,
+    items,
+    subtotal,
+    deliveryFee,
+    total: subtotal + deliveryFee,
+    zone: zoneInfo.name,
+    address: body.address,
+    coords: body.coords ?? undefined,
+    recipientName: body.recipientName,
+    recipientPhone: body.recipientPhone,
+    isSurprise: body.isSurprise,
+    deliveryTiming,
+    deliveryDate:
+      deliveryTiming === "scheduled" ? body.deliveryDate! : new Date().toISOString().slice(0, 10),
+    deliverySlot:
+      deliveryTiming === "scheduled"
+        ? body.deliverySlot!
+        : eta.covered
+          ? eta.etaLabel
+          : "Entrega inmediata",
+    note: body.note,
+    giftMessage: body.giftMessage,
+    paymentMethod: body.paymentMethod,
+    paymentStatus: "por_verificar",
+  });
+
+  if (body.specialDate?.personName && body.specialDate?.monthDay) {
+    await addSpecialDate({
+      customerName: body.customerName,
+      customerPhone: body.customerPhone,
+      personName: body.specialDate.personName,
+      relationship: body.specialDate.relationship,
+      monthDay: body.specialDate.monthDay.slice(5), // keep MM-DD only
+    });
+  }
+
+  await notifyDispatchTeam(order);
+
+  return NextResponse.json({ order });
+}

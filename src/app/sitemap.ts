@@ -1,0 +1,36 @@
+import type { MetadataRoute } from "next";
+import { getPublishedCategories, getAllPublishedProducts } from "@/lib/catalog";
+import { blogPosts } from "@/data/blog";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/contacto`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/privacidad`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.6 },
+  ];
+
+  const blogRoutes: MetadataRoute.Sitemap = blogPosts.map((p) => ({
+    url: `${SITE_URL}/blog/${p.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  const categories = await getPublishedCategories();
+  const categoryRoutes: MetadataRoute.Sitemap = categories.map((c) => ({
+    url: `${SITE_URL}/${c.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
+
+  const products = await getAllPublishedProducts();
+  const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
+    url: `${SITE_URL}/producto/${p.slug}`,
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...blogRoutes, ...categoryRoutes, ...productRoutes];
+}
