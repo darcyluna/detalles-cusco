@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import { blogPosts, getBlogPostBySlug } from "@/data/blog";
 import { getCategoryBySlug } from "@/lib/catalog";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
+import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
