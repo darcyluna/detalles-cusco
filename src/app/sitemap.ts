@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedCategories, getAllPublishedProducts } from "@/lib/catalog";
 import { blogPosts } from "@/data/blog";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
+import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [

@@ -57,8 +57,8 @@ export default async function Home() {
                 <IconFlower className="h-3.5 w-3.5" /> Vendemos momentos
               </span>
               <h1 className="mt-4 font-display text-4xl sm:text-6xl leading-[1.05] text-brand-teal">
-                Flores y regalos que
-                <span className="block text-brand-coral">sí llegan a tiempo</span>
+                Flores y regalos que{" "}
+                <span className="block text-brand-coral">sí llegan a tiempo</span>{" "}
                 en Cusco
               </h1>
               <p className="mt-5 max-w-md text-foreground/70 leading-relaxed">

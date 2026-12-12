@@ -5,8 +5,7 @@ import Image from "next/image";
 import { getProductBySlug, getCategoryBySlug } from "@/lib/catalog";
 import { buildWhatsAppLink, productWhatsAppMessage } from "@/lib/whatsapp";
 import AddToCartButton from "@/components/AddToCartButton";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
+import { SITE_URL } from "@/lib/site";
 
 // Products can change anytime from /admin, so this page is rendered
 // fresh on every request instead of pre-built at deploy time.

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getPublishedCategories } from "@/lib/catalog";
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { BUSINESS_ADDRESS } from "@/lib/business";
+import { INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/site";
 
 export default async function Footer() {
   const categories = await getPublishedCategories();
@@ -44,6 +45,24 @@ export default async function Footer() {
           <p className="text-sm text-white/80">WhatsApp: {WHATSAPP_DISPLAY}</p>
           <p className="text-sm text-white/80">{BUSINESS_ADDRESS}</p>
           <p className="text-sm text-white/80">Atención 24/7 por WhatsApp</p>
+          <div className="mt-4 flex gap-4 text-sm">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 hover:text-brand-coral-light"
+            >
+              Instagram
+            </a>
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 hover:text-brand-coral-light"
+            >
+              Facebook
+            </a>
+          </div>
         </div>
       </div>
 
