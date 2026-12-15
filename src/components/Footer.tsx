@@ -31,6 +31,11 @@ export default async function Footer() {
               </li>
             ))}
             <li>
+              <Link href="/nosotros" className="hover:text-brand-coral-light">
+                Nosotros
+              </Link>
+            </li>
+            <li>
               <Link href="/blog" className="hover:text-brand-coral-light">
                 Blog
               </Link>
