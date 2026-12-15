@@ -4,6 +4,7 @@ import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } 
 import { createOrder, type Order } from "@/lib/orders";
 import { addSpecialDate } from "@/lib/customers";
 import { notifyDispatchTeam } from "@/lib/notify";
+import { contextoNovedades } from "@/data/novedades";
 
 const SYSTEM_PROMPT = `Eres el asistente de ventas de Detalles Cusco, una tienda
 digital de flores y regalos personalizados con delivery propio en
@@ -282,7 +283,7 @@ export async function runAgentTurn(
     const response = await client.messages.create({
       model: "claude-sonnet-5",
       max_tokens: 1024,
-      system: `${SYSTEM_PROMPT}\n\nTeléfono del cliente actual: ${customerPhone}.`,
+      system: `${SYSTEM_PROMPT}\n\n${contextoNovedades()}\n\nTeléfono del cliente actual: ${customerPhone}.`,
       tools,
       messages,
     });

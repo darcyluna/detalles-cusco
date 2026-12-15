@@ -9,7 +9,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy Detallito 🌸 Pregúntame sobre nuestras flores, regalos, precios o zonas de entrega en Cusco.",
+    "¡Hola! Soy Detallito, de Detalles Cusco 🌸 ¿Estás buscando un detalle para alguien especial? Cuéntame para quién es y te ayudo a elegir.",
 };
 
 const STORAGE_KEY = "detalles-cusco-detallito-chat";
