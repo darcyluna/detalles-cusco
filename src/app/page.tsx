@@ -3,6 +3,8 @@ import Image from "next/image";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import Testimonials from "@/components/Testimonials";
+import RealProductsGallery from "@/components/RealProductsGallery";
+import { realProducts } from "@/data/real-products";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
@@ -188,6 +190,21 @@ export default async function Home() {
           </div>
         </section>
       ))}
+
+      <section id="ramos-reales" className="bg-brand-cream py-14">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-coral-dark">Fotos y videos reales</p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl text-brand-teal">
+              Ramos reales, armados a mano en nuestra tienda
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-foreground/70">
+              Lo que ves es lo que llega. Toca un ramo para ver su video y pídelo por WhatsApp.
+            </p>
+          </div>
+          <RealProductsGallery items={realProducts} />
+        </div>
+      </section>
 
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-teal-light via-white to-brand-coral-light py-14">
         <div className="relative mx-auto max-w-5xl px-4">
