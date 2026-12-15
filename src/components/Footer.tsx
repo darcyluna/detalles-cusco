@@ -49,7 +49,7 @@ export default async function Footer() {
           </p>
           <p className="text-sm text-white/80">WhatsApp: {WHATSAPP_DISPLAY}</p>
           <p className="text-sm text-white/80">{BUSINESS_ADDRESS}</p>
-          <p className="text-sm text-white/80">Atención 24/7 por WhatsApp</p>
+          <p className="text-sm text-white/80">Entrega en 1 hora en Cusco</p>
           <div className="mt-4 flex gap-4 text-sm">
             <a
               href={INSTAGRAM_URL}
