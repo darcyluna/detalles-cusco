@@ -24,8 +24,8 @@ export default function DraggableDashboard({ panels }: { panels: Panel[] }) {
         const savedOrder: string[] = JSON.parse(saved);
         const valid = savedOrder.filter((id) => panels.some((p) => p.id === id));
         const missing = panels.map((p) => p.id).filter((id) => !valid.includes(id));
-        if (valid.length) setOrder([...valid, ...missing]);
         // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (valid.length) setOrder([...valid, ...missing]);
       } catch {
         /* ignore malformed saved order */
       }
@@ -64,13 +64,14 @@ export default function DraggableDashboard({ panels }: { panels: Panel[] }) {
         return (
           <section
             key={panel.id}
+            id={panel.id}
             onDragOver={(e) => {
               e.preventDefault();
               setOverId(panel.id);
             }}
             onDragLeave={() => setOverId((cur) => (cur === panel.id ? null : cur))}
             onDrop={() => handleDrop(panel.id)}
-            className={`rounded-3xl bg-white/70 p-4 shadow-md ring-1 ring-black/5 backdrop-blur-sm transition sm:p-6 ${
+            className={`scroll-mt-4 rounded-2xl border border-black/5 bg-white p-4 shadow-sm transition sm:p-5 ${
               draggingId === panel.id ? "opacity-50" : ""
             } ${overId === panel.id && draggingId && draggingId !== panel.id ? "ring-2 ring-brand-coral" : ""}`}
           >
@@ -85,8 +86,7 @@ export default function DraggableDashboard({ panels }: { panels: Panel[] }) {
               title="Arrastra para reordenar este panel"
             >
               <span className="text-foreground/30">⠿</span>
-              <span className="text-xl">{panel.emoji}</span>
-              <h2 className="font-display text-lg text-brand-teal">{panel.title}</h2>
+              <h2 className="text-base font-semibold text-brand-teal">{panel.title}</h2>
             </div>
             {panel.node}
           </section>

@@ -15,43 +15,45 @@ const COLUMNS: {
     status: "nuevo",
     label: "Nuevo",
     emoji: "🆕",
-    wrapper: "rounded-2xl border-2 border-dashed border-brand-sky/30 bg-brand-sky-light p-3 min-h-[120px] transition-colors",
-    heading: "flex items-center gap-1.5 font-display text-sm font-semibold text-brand-sky",
+    wrapper: "rounded-xl border-t-4 border-brand-sky bg-brand-neutral/70 p-2.5 min-h-[120px] transition-colors",
+    heading: "flex items-center gap-1.5 text-sm font-semibold text-brand-sky",
     countBadge: "rounded-full bg-white px-2 py-0.5 text-xs font-bold text-brand-sky",
   },
   {
     status: "en_preparacion",
     label: "En preparación",
     emoji: "🧁",
-    wrapper: "rounded-2xl border-2 border-dashed border-brand-sun/30 bg-brand-sun-light p-3 min-h-[120px] transition-colors",
-    heading: "flex items-center gap-1.5 font-display text-sm font-semibold text-brand-sun",
+    wrapper: "rounded-xl border-t-4 border-brand-sun bg-brand-neutral/70 p-2.5 min-h-[120px] transition-colors",
+    heading: "flex items-center gap-1.5 text-sm font-semibold text-brand-sun",
     countBadge: "rounded-full bg-white px-2 py-0.5 text-xs font-bold text-brand-sun",
   },
   {
     status: "en_camino",
     label: "En camino",
     emoji: "🛵",
-    wrapper: "rounded-2xl border-2 border-dashed border-brand-violet/30 bg-brand-violet-light p-3 min-h-[120px] transition-colors",
-    heading: "flex items-center gap-1.5 font-display text-sm font-semibold text-brand-violet",
+    wrapper: "rounded-xl border-t-4 border-brand-violet bg-brand-neutral/70 p-2.5 min-h-[120px] transition-colors",
+    heading: "flex items-center gap-1.5 text-sm font-semibold text-brand-violet",
     countBadge: "rounded-full bg-white px-2 py-0.5 text-xs font-bold text-brand-violet",
   },
   {
     status: "entregado",
     label: "Entregado",
     emoji: "✅",
-    wrapper: "rounded-2xl border-2 border-dashed border-brand-leaf/30 bg-brand-leaf-light p-3 min-h-[120px] transition-colors",
-    heading: "flex items-center gap-1.5 font-display text-sm font-semibold text-brand-leaf",
+    wrapper: "rounded-xl border-t-4 border-brand-leaf bg-brand-neutral/70 p-2.5 min-h-[120px] transition-colors",
+    heading: "flex items-center gap-1.5 text-sm font-semibold text-brand-leaf",
     countBadge: "rounded-full bg-white px-2 py-0.5 text-xs font-bold text-brand-leaf",
   },
   {
     status: "cancelado",
     label: "Cancelado",
     emoji: "🚫",
-    wrapper: "rounded-2xl border-2 border-dashed border-brand-coral/30 bg-brand-coral-light p-3 min-h-[120px] transition-colors",
-    heading: "flex items-center gap-1.5 font-display text-sm font-semibold text-brand-coral-dark",
+    wrapper: "rounded-xl border-t-4 border-brand-coral bg-brand-neutral/70 p-2.5 min-h-[120px] transition-colors",
+    heading: "flex items-center gap-1.5 text-sm font-semibold text-brand-coral-dark",
     countBadge: "rounded-full bg-white px-2 py-0.5 text-xs font-bold text-brand-coral-dark",
   },
 ];
+
+const CLOSED_LIMIT = 6;
 
 function waLink(phone: string, text: string) {
   const digits = phone.replace(/[^0-9]/g, "");
@@ -62,6 +64,7 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
   const [orders, setOrders] = useState(initialOrders);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Partial<Record<Order["status"], boolean>>>({});
 
   async function moveOrder(id: string, status: Order["status"]) {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
@@ -80,7 +83,10 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {COLUMNS.map((col) => {
-        const items = orders.filter((o) => o.status === col.status);
+        const all = orders.filter((o) => o.status === col.status);
+        // Las columnas cerradas crecen sin fin: se muestran solo las más recientes salvo que se expandan.
+        const isClosed = col.status === "entregado" || col.status === "cancelado";
+        const items = isClosed && !expanded[col.status] ? all.slice(0, CLOSED_LIMIT) : all;
         return (
           <div
             key={col.status}
@@ -95,9 +101,9 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
           >
             <div className="mb-3 flex items-center justify-between">
               <p className={col.heading}>
-                <span>{col.emoji}</span> {col.label}
+                {col.label}
               </p>
-              <span className={col.countBadge}>{items.length}</span>
+              <span className={col.countBadge}>{all.length}</span>
             </div>
 
             <div className="space-y-2">
@@ -110,32 +116,32 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
                     setDraggingId(o.id);
                   }}
                   onDragEnd={() => setDraggingId(null)}
-                  className={`cursor-grab rounded-xl bg-white p-3 text-xs shadow-sm active:cursor-grabbing ${
+                  className={`cursor-grab rounded-lg border border-black/5 bg-white p-2.5 text-xs shadow-sm active:cursor-grabbing ${
                     draggingId === o.id ? "opacity-40" : ""
                   } ${savingId === o.id ? "animate-pulse" : ""}`}
                 >
-                  <p className="font-display text-sm text-brand-teal">
-                    #{o.id} — {o.customerName}
+                  <p className="text-sm font-semibold text-foreground">
+                    #{o.id} · {o.customerName}
                   </p>
                   <p className="mt-1 text-foreground/70">
                     {o.items.map((i) => `${i.quantity}x ${i.productName}`).join(", ")}
                   </p>
-                  <p className="mt-1 text-foreground/60">📍 {o.zone}</p>
+                  <p className="mt-1 text-foreground/60">📍 {o.zone} · {o.deliveryTiming === "now" ? "Lo antes posible" : `${o.deliveryDate} ${o.deliverySlot}`}</p>
                   {o.source === "whatsapp_bot" && (
-                    <p className="mt-1 text-[11px] font-semibold text-brand-leaf">🤖 Pedido de Detallito (WhatsApp)</p>
+                    <p className="mt-1 text-[11px] font-semibold text-brand-teal">Vía WhatsApp (bot)</p>
                   )}
                   <p
                     className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                       o.paymentStatus === "confirmado"
-                        ? "bg-brand-leaf-light text-brand-leaf"
-                        : "bg-brand-sun-light text-brand-sun"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-brand-coral-light text-brand-coral-dark"
                     }`}
                   >
-                    {o.paymentStatus === "confirmado" ? "✅ Pago confirmado" : "⏳ Pago por verificar"}
+                    {o.paymentStatus === "confirmado" ? "Pago confirmado" : "Pago por verificar"}
                   </p>
                   {o.paymentProof && (
-                    <div className="mt-1 rounded-lg bg-brand-violet-light p-2 text-[11px] text-foreground/80">
-                      <p className="font-semibold text-brand-violet">🧾 Voucher</p>
+                    <details className="mt-1 rounded-md bg-brand-neutral p-1.5 text-[11px] text-foreground/80">
+                      <summary className="cursor-pointer font-semibold text-brand-teal">Ver voucher</summary>
                       {o.paymentProof.amount !== undefined && <p>Monto: S/ {o.paymentProof.amount.toFixed(2)}</p>}
                       {o.paymentProof.payerName && <p>Nombre: {o.paymentProof.payerName}</p>}
                       {(o.paymentProof.date || o.paymentProof.time) && (
@@ -153,7 +159,7 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
                           Ver captura
                         </a>
                       )}
-                    </div>
+                    </details>
                   )}
                   {o.note && <p className="mt-1 whitespace-pre-line text-[11px] text-brand-coral-dark">{o.note}</p>}
                   <div className="mt-2 flex items-center justify-between">
@@ -165,14 +171,23 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full bg-brand-leaf-light px-2 py-1 font-semibold text-brand-leaf hover:brightness-95"
+                      className="rounded-full border border-brand-teal/20 px-2 py-0.5 font-semibold text-brand-teal hover:bg-brand-teal-light"
                     >
-                      💬 WhatsApp
+                      WhatsApp
                     </a>
                   </div>
                 </div>
               ))}
-              {items.length === 0 && (
+              {all.length > items.length && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => ({ ...prev, [col.status]: true }))}
+                  className="w-full rounded-lg py-1.5 text-[11px] font-semibold text-brand-teal hover:bg-white"
+                >
+                  Ver {all.length - items.length} más
+                </button>
+              )}
+              {all.length === 0 && (
                 <p className="py-4 text-center text-[11px] text-foreground/40">Arrastra pedidos aquí</p>
               )}
             </div>
