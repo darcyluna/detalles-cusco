@@ -16,7 +16,12 @@ import { cleanText, isBotAuthorized, normalizePhone, parseMonthDay } from "@/lib
  * Autenticación: cabecera `Authorization: Bearer <BOT_API_TOKEN>`.
  */
 
+/** Solo el dueño puede agendar. Configurable con OWNER_PHONE. */
+const OWNER_PHONE = normalizePhone(process.env.OWNER_PHONE) ?? "51974268968";
+
 type ContactBody = {
+  /** Número de quien escribe a Zoe ({{phone}} en SendPulse). */
+  requestedBy?: string;
   phone?: string;
   name?: string;
   person?: string;
@@ -36,6 +41,10 @@ export async function POST(request: NextRequest) {
     body = (await request.json()) as ContactBody;
   } catch {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
+  }
+
+  if (normalizePhone(cleanText(body.requestedBy, 40)) !== OWNER_PHONE) {
+    return NextResponse.json({ error: "Solo el dueño puede agendar contactos." }, { status: 403 });
   }
 
   const phone = normalizePhone(cleanText(body.phone, 40));

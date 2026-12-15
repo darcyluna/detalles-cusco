@@ -77,10 +77,11 @@ usa un bloque de IA "modo dueño" que extrae los datos y llama a:
 `POST https://detallescusco.com/api/bot/contacts` (mismo `Authorization: Bearer <BOT_API_TOKEN>`)
 
 ```json
-{"phone": "974 268 968", "name": "Rosa", "person": "Lucía", "relationship": "hija",
+{"requestedBy": "{{phone}}", "phone": "974 268 968", "name": "Rosa", "person": "Lucía", "relationship": "hija",
  "occasion": "graduación", "date": "20 de diciembre", "note": "enviarle 2 opciones"}
 ```
 
+- Solo acepta si `requestedBy` es el número del dueño (`OWNER_PHONE`, por defecto 51974268968); si no, 403.
 - Guarda/actualiza el número en **Clientes** del CRM y añade la nota con fecha.
 - Si `date` se entiende (20/12, 2026-12-20, 20 de diciembre, 20 dic), crea un
   recordatorio que aparece en **Recordatorios** de `/admin` con su botón de WhatsApp.
