@@ -7,7 +7,7 @@ export default function ContactPage() {
       <h1 className="font-display text-3xl text-brand-teal">Hablemos por WhatsApp</h1>
       <p className="mt-3 text-foreground/70">
         Todo nuestro proceso de ventas, personalización y coordinación de delivery en
-        Cusco se hace a través de WhatsApp, disponible las 24 horas.
+        Cusco se hace a través de WhatsApp, con entrega en 1 hora.
       </p>
 
       <a
@@ -25,8 +25,8 @@ export default function ContactPage() {
           <p className="mt-1 text-sm text-foreground/70">{BUSINESS_ADDRESS}</p>
         </div>
         <div className="rounded-xl border border-brand-teal-light bg-white p-5">
-          <p className="font-display text-brand-teal">Horario de atención</p>
-          <p className="mt-1 text-sm text-foreground/70">Agente de WhatsApp disponible 24/7.</p>
+          <p className="font-display text-brand-teal">Tiempo de entrega</p>
+          <p className="mt-1 text-sm text-foreground/70">Pide por WhatsApp y recibe tu pedido en 1 hora.</p>
         </div>
         <div className="rounded-xl border border-brand-teal-light bg-white p-5">
           <p className="font-display text-brand-teal">Pedidos</p>

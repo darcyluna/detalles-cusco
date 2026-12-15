@@ -20,9 +20,9 @@ const SECTION_BACKGROUNDS = [
 
 const TRUST_STATS = [
   { Icon: IconTruck, label: "Delivery propio", sub: "en todo Cusco" },
-  { Icon: IconBolt, label: "Entrega el mismo día", sub: "pide ahora o agenda" },
+  { Icon: IconBolt, label: "Entrega en 1 hora", sub: "o agenda fecha y hora" },
   { Icon: IconFlower, label: "Flores 100% frescas", sub: "seleccionadas a mano" },
-  { Icon: IconChat, label: "Atención 24/7", sub: "por WhatsApp" },
+  { Icon: IconChat, label: "Pedidos por WhatsApp", sub: "te ayudamos a elegir" },
 ];
 
 const HERO_BADGES = [
@@ -273,7 +273,7 @@ export default async function Home() {
         <div className="pointer-events-none absolute right-0 bottom-0 h-56 w-56 rounded-full bg-brand-coral/25 blur-3xl animate-float-slow-reverse" />
         <div className="relative mx-auto max-w-4xl px-4 py-16 text-center">
           <h2 className="font-display text-2xl sm:text-3xl">
-            Nuestro asesor por WhatsApp te atiende las 24 horas
+            Escríbenos por WhatsApp y te lo entregamos en 1 hora
           </h2>
           <p className="mt-3 text-white/75">
             Pregunta por un producto, personaliza tu pedido y agenda la entrega en
