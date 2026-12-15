@@ -4,6 +4,7 @@ import { getPublishedCategories, getProductsByCategory, getProductBySlug } from 
 import ProductCard from "@/components/ProductCard";
 import Testimonials from "@/components/Testimonials";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
 
 // Catalog can change anytime from /admin.
@@ -19,7 +20,7 @@ const SECTION_BACKGROUNDS = [
 
 const TRUST_STATS = [
   { Icon: IconTruck, label: "Delivery propio", sub: "en todo Cusco" },
-  { Icon: IconBolt, label: "Entrega el mismo día", sub: "en ~45 min" },
+  { Icon: IconBolt, label: "Entrega el mismo día", sub: "pide ahora o agenda" },
   { Icon: IconFlower, label: "Flores 100% frescas", sub: "seleccionadas a mano" },
   { Icon: IconChat, label: "Atención 24/7", sub: "por WhatsApp" },
 ];
@@ -220,6 +221,45 @@ export default async function Home() {
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="envios" className="bg-white py-14">
+        <div className="mx-auto max-w-5xl px-4">
+          <div className="text-center">
+            <h2 className="font-display text-2xl sm:text-3xl text-brand-teal">Envíos en Cusco</h2>
+            <p className="mt-2 text-foreground/70">
+              Tarifa fija por zona, entregado por nuestro propio equipo. El costo se suma al confirmar tu pedido.
+            </p>
+          </div>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {DELIVERY_ZONES.map((z) => (
+              <li
+                key={z.name}
+                className="flex items-center justify-between rounded-2xl border border-brand-teal/10 bg-brand-cream px-4 py-3"
+              >
+                <div>
+                  <p className="font-semibold text-brand-teal">{z.name}</p>
+                  <p className="text-xs text-foreground/60">Entrega inmediata desde ~{formatEta(z.etaMinutes)}</p>
+                </div>
+                <p className="font-display text-lg font-bold text-brand-coral">
+                  {z.fee === 0 ? "Gratis" : `S/ ${z.fee}`}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-center text-sm text-foreground/70">
+            {NIGHT_DELIVERY_NOTE} ¿Tu zona no aparece?{" "}
+            <a
+              href={buildWhatsAppLink("Hola, quiero cotizar un envío a mi zona en Cusco.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-brand-coral hover:underline"
+            >
+              Cotízala por WhatsApp
+            </a>
+            .
+          </p>
         </div>
       </section>
 
