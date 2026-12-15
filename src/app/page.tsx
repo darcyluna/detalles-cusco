@@ -7,9 +7,10 @@ import RealProductsGallery from "@/components/RealProductsGallery";
 import PromoBanner from "@/components/PromoBanner";
 import ReviewsCta from "@/components/ReviewsCta";
 import ZoeReels from "@/components/ZoeReels";
+import CinematicHero from "@/components/CinematicHero";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
-import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
+import { IconTruck, IconBolt, IconFlower, IconChat, IconGraduationCap } from "@/components/icons";
 
 // Catalog can change anytime from /admin.
 export const dynamic = "force-dynamic";
@@ -27,12 +28,6 @@ const TRUST_STATS = [
   { Icon: IconBolt, label: "Entrega en 1 hora", sub: "o agenda fecha y hora" },
   { Icon: IconFlower, label: "Flores 100% frescas", sub: "seleccionadas a mano" },
   { Icon: IconChat, label: "Pedidos por WhatsApp", sub: "te ayudamos a elegir" },
-];
-
-const HERO_BADGES = [
-  { Icon: IconShieldCheck, label: "Pago seguro Yape/Plin" },
-  { Icon: IconStarBadge, label: "Tarjeta dedicatoria incluida" },
-  { Icon: IconFlower, label: "Envío anónimo si lo prefieres" },
 ];
 
 export default async function Home() {
@@ -53,79 +48,16 @@ export default async function Home() {
   return (
     <>
       <PromoBanner />
-      {/* HERO */}
+      <CinematicHero
+        productName={heroProduct?.name ?? "Ramo Sol de Cusco"}
+        productHref={`/producto/${heroProduct?.slug ?? "ramo-sol-de-cusco"}`}
+      />
       <div className="relative overflow-hidden bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/15 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-0 h-64 w-64 rounded-full bg-brand-teal/10 blur-3xl" />
 
-        <section className="relative mx-auto max-w-6xl px-4 py-12 sm:py-20">
-          <div className="grid items-center gap-10 sm:grid-cols-2">
-            <div className="animate-fade-in-up">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.15em] text-brand-coral shadow-sm backdrop-blur-sm">
-                <IconFlower className="h-3.5 w-3.5" /> Vendemos momentos
-              </span>
-              <h1 className="mt-4 font-display text-4xl sm:text-6xl leading-[1.05] text-brand-teal">
-                Flores y regalos que{" "}
-                <span className="block text-brand-coral">sí llegan a tiempo</span>{" "}
-                en Cusco
-              </h1>
-              <p className="mt-5 max-w-md text-foreground/70 leading-relaxed">
-                Cada pedido lo entrega nuestro propio equipo, directo a la puerta de
-                quien quieres sorprender. Elige, personaliza y coordina todo por
-                WhatsApp — sin apps, sin vueltas.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="animate-pulse-glow inline-flex items-center gap-2 rounded-full bg-brand-coral px-7 py-3.5 font-semibold text-white shadow-lg hover:bg-brand-coral-dark hover:scale-[1.03] transition-all"
-                >
-                  <IconChat className="h-4.5 w-4.5" /> Pedir por WhatsApp
-                </a>
-                <Link
-                  href={categories[0] ? `/${categories[0].slug}` : "/"}
-                  className="rounded-full border-2 border-brand-teal bg-white/70 px-7 py-3.5 font-semibold text-brand-teal backdrop-blur-sm hover:bg-brand-teal hover:text-white hover:scale-[1.03] transition-all"
-                >
-                  Ver catálogo
-                </Link>
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-2">
-                {HERO_BADGES.map(({ Icon, label }) => (
-                  <span
-                    key={label}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-brand-teal shadow-sm backdrop-blur-sm"
-                  >
-                    <Icon className="h-3.5 w-3.5" /> {label}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {heroProduct?.image && (
-              <div
-                className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-brand-neutral animate-fade-in-up shadow-2xl ring-4 ring-white"
-                style={{ animationDelay: "120ms" }}
-              >
-                <Image
-                  src={heroProduct.image}
-                  alt={heroProduct.name}
-                  fill
-                  sizes="(min-width: 640px) 50vw, 100vw"
-                  className="object-cover"
-                  priority
-                />
-                <div className="absolute left-4 top-4 inline-flex animate-bounce-gentle items-center gap-1.5 rounded-full bg-brand-coral px-4 py-2 text-xs font-bold uppercase tracking-wide text-white shadow-lg">
-                  <IconStarBadge className="h-3.5 w-3.5" /> Más pedido
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
         {/* TRUST STRIP */}
-        <section className="relative mx-auto max-w-6xl px-4 pb-10">
+        <section className="relative mx-auto max-w-6xl px-4 pb-10 pt-10">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {TRUST_STATS.map((s) => (
               <div key={s.label} className="rounded-2xl border border-brand-teal/10 bg-white/85 p-4 text-center shadow-sm sm:text-left">
