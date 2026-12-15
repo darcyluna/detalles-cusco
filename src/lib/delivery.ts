@@ -84,7 +84,7 @@ export function formatEta(etaMinutes: number) {
 
 /** Después de este horario la atención sigue por WhatsApp, pero la entrega se coordina antes. */
 export const NIGHT_DELIVERY_NOTE =
-  "Atendemos por WhatsApp las 24 horas. Las entregas después de las 9:00 p. m. se coordinan previamente.";
+  "Las entregas después de las 9:00 p. m. se coordinan previamente por WhatsApp.";
 
 export const DELIVERY_TIME_WINDOWS = [
   "09:00–11:00",

@@ -71,7 +71,7 @@ Respuesta:
 
 ## Modo dueño: agendar contactos y recordatorios
 
-Cuando el número del dueño (51974268968) le escribe a Zoe, el flujo de SendPulse
+Cuando el número del dueño (51974268968) le escribe a Sofía, el flujo de SendPulse
 usa un bloque de IA "modo dueño" que extrae los datos y llama a:
 
 `POST https://detallescusco.com/api/bot/contacts` (mismo `Authorization: Bearer <BOT_API_TOKEN>`)

@@ -6,6 +6,9 @@ import { SITE_URL } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/regalos-para-empresas`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/flores-a-cusco-desde-lima`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/nosotros`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITE_URL}/contacto`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/envios-y-garantia`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/privacidad`, changeFrequency: "yearly", priority: 0.3 },

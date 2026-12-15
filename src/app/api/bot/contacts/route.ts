@@ -4,9 +4,9 @@ import { addSpecialDate, upsertCustomer } from "@/lib/customers";
 import { cleanText, isBotAuthorized, normalizePhone, parseMonthDay } from "@/lib/bot-api";
 
 /**
- * "Modo dueño" de Zoe (agente de WhatsApp en SendPulse).
+ * "Modo dueño" de Sofía (agente de WhatsApp en SendPulse).
  *
- * Cuando el dueño de la tienda le escribe a Zoe algo como
+ * Cuando el dueño de la tienda le escribe a Sofía algo como
  * "agenda el 974 268 968, quiere 2 opciones para la graduación de su hija
  * el 20 de diciembre", SendPulse llama a este endpoint y:
  *  1. guarda o actualiza el número en Clientes del CRM, con la nota;
@@ -20,7 +20,7 @@ import { cleanText, isBotAuthorized, normalizePhone, parseMonthDay } from "@/lib
 const OWNER_PHONE = normalizePhone(process.env.OWNER_PHONE) ?? "51974268968";
 
 type ContactBody = {
-  /** Número de quien escribe a Zoe ({{phone}} en SendPulse). */
+  /** Número de quien escribe a Sofía ({{phone}} en SendPulse). */
   requestedBy?: string;
   phone?: string;
   name?: string;

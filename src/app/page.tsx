@@ -5,6 +5,8 @@ import ProductCard from "@/components/ProductCard";
 import Testimonials from "@/components/Testimonials";
 import RealProductsGallery from "@/components/RealProductsGallery";
 import { realProductsWithVideo } from "@/data/real-products";
+import PromoBanner from "@/components/PromoBanner";
+import ReviewsCta from "@/components/ReviewsCta";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
@@ -22,9 +24,9 @@ const SECTION_BACKGROUNDS = [
 
 const TRUST_STATS = [
   { Icon: IconTruck, label: "Delivery propio", sub: "en todo Cusco" },
-  { Icon: IconBolt, label: "Entrega el mismo día", sub: "pide ahora o agenda" },
+  { Icon: IconBolt, label: "Entrega en 1 hora", sub: "o agenda fecha y hora" },
   { Icon: IconFlower, label: "Flores 100% frescas", sub: "seleccionadas a mano" },
-  { Icon: IconChat, label: "Atención 24/7", sub: "por WhatsApp" },
+  { Icon: IconChat, label: "Pedidos por WhatsApp", sub: "te ayudamos a elegir" },
 ];
 
 const HERO_BADGES = [
@@ -48,6 +50,7 @@ export default async function Home() {
 
   return (
     <>
+      <PromoBanner />
       {/* HERO */}
       <div className="relative overflow-hidden bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/15 blur-3xl" />
@@ -284,13 +287,14 @@ export default async function Home() {
       </section>
 
       <Testimonials />
+      <ReviewsCta />
 
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-teal via-brand-teal to-brand-teal-dark text-white">
         <div className="pointer-events-none absolute -left-10 top-0 h-48 w-48 rounded-full bg-white/10 blur-3xl animate-float-slow" />
         <div className="pointer-events-none absolute right-0 bottom-0 h-56 w-56 rounded-full bg-brand-coral/25 blur-3xl animate-float-slow-reverse" />
         <div className="relative mx-auto max-w-4xl px-4 py-16 text-center">
           <h2 className="font-display text-2xl sm:text-3xl">
-            Nuestro asesor por WhatsApp te atiende las 24 horas
+            Escríbenos por WhatsApp y te lo entregamos en 1 hora
           </h2>
           <p className="mt-3 text-white/75">
             Pregunta por un producto, personaliza tu pedido y agenda la entrega en

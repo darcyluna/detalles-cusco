@@ -1,0 +1,79 @@
+import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
+import { SITE_URL } from "@/lib/site";
+
+/**
+ * Herramientas de solo lectura sobre el catálogo publicado, pensadas para
+ * el agente de WhatsApp (Sofía en SendPulse) vía MCP. Así Sofía siempre ve los
+ * mismos productos, precios y fotos que la web, sin copiarlos a mano.
+ */
+
+function normalize(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+}
+
+function absoluteImage(image?: string) {
+  if (!image) return undefined;
+  return /^https?:\/\//.test(image) ? image : `${SITE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
+}
+
+function formatProduct(p: Product, categoryName: string) {
+  const price = `S/ ${p.price}`;
+  const before = p.compareAtPrice ? ` (antes S/ ${p.compareAtPrice})` : "";
+  const badge = p.badge ? ` [${p.badge}]` : "";
+  const includes = p.includes?.length ? ` Incluye: ${p.includes.join(", ")}.` : "";
+  return [
+    `- ${p.name}, ${price}${before}${badge}`,
+    `  Categoría: ${categoryName}. ${p.description}${includes}`.trim(),
+    `  Foto: ${absoluteImage(p.image) ?? "sin foto"}`,
+  ].join("\n");
+}
+
+export type CatalogSearch = {
+  consulta?: string;
+  categoria?: string;
+  precio_max?: number;
+};
+
+export async function searchCatalog(input: CatalogSearch): Promise<string> {
+  const [products, categories] = await Promise.all([getAllPublishedProducts(), getAllCategories()]);
+  const categoryName = new Map(categories.map((c) => [c.slug, c.name]));
+
+  let list = products;
+  if (input.categoria) {
+    const wanted = normalize(input.categoria);
+    list = list.filter(
+      (p) =>
+        normalize(p.categorySlug).includes(wanted) ||
+        normalize(categoryName.get(p.categorySlug) ?? "").includes(wanted)
+    );
+  }
+  if (input.precio_max && Number.isFinite(input.precio_max)) {
+    list = list.filter((p) => p.price <= Number(input.precio_max));
+  }
+  if (input.consulta) {
+    const words = normalize(input.consulta).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+    if (words.length) {
+      const scored = list
+        .map((p) => {
+          const hay = normalize(
+            [p.name, p.description, p.includes?.join(" "), categoryName.get(p.categorySlug), p.badge]
+              .filter(Boolean)
+              .join(" ")
+          );
+          return { p, score: words.filter((w) => hay.includes(w)).length };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score);
+      list = scored.map((x) => x.p);
+    }
+  }
+
+  if (list.length === 0) {
+    return "No encontré productos con ese filtro. Prueba sin filtros para ver todo el catálogo.";
+  }
+  const header = `Catálogo actual de detallescusco.com (${list.length} productos, precios en soles):`;
+  return [header, ...list.slice(0, 40).map((p) => formatProduct(p, categoryName.get(p.categorySlug) ?? p.categorySlug))].join("\n");
+}

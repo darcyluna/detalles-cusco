@@ -18,7 +18,7 @@ export default async function Header() {
                 <IconTruck className="h-3.5 w-3.5" /> Delivery propio en Cusco
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <IconChat className="h-3.5 w-3.5" /> Atención 24/7 por WhatsApp
+                <IconChat className="h-3.5 w-3.5" /> Entrega en 1 hora en Cusco
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <IconFlower className="h-3.5 w-3.5" /> Flores 100% frescas

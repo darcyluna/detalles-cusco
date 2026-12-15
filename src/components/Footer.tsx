@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getPublishedCategories } from "@/lib/catalog";
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { BUSINESS_ADDRESS } from "@/lib/business";
-import { INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/site";
+import { INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL } from "@/lib/site";
 
 export default async function Footer() {
   const categories = await getPublishedCategories();
@@ -31,6 +31,11 @@ export default async function Footer() {
               </li>
             ))}
             <li>
+              <Link href="/nosotros" className="hover:text-brand-coral-light">
+                Nosotros
+              </Link>
+            </li>
+            <li>
               <Link href="/blog" className="hover:text-brand-coral-light">
                 Blog
               </Link>
@@ -38,6 +43,16 @@ export default async function Footer() {
             <li>
               <Link href="/envios-y-garantia" className="hover:text-brand-coral-light">
                 Envíos y garantía
+              </Link>
+            </li>
+            <li>
+              <Link href="/regalos-para-empresas" className="hover:text-brand-coral-light">
+                Regalos para empresas
+              </Link>
+            </li>
+            <li>
+              <Link href="/flores-a-cusco-desde-lima" className="hover:text-brand-coral-light">
+                Envía flores a Cusco desde lejos
               </Link>
             </li>
           </ul>
@@ -49,7 +64,7 @@ export default async function Footer() {
           </p>
           <p className="text-sm text-white/80">WhatsApp: {WHATSAPP_DISPLAY}</p>
           <p className="text-sm text-white/80">{BUSINESS_ADDRESS}</p>
-          <p className="text-sm text-white/80">Atención 24/7 por WhatsApp</p>
+          <p className="text-sm text-white/80">Entrega en 1 hora en Cusco</p>
           <div className="mt-4 flex gap-4 text-sm">
             <a
               href={INSTAGRAM_URL}
@@ -66,6 +81,14 @@ export default async function Footer() {
               className="text-white/80 hover:text-brand-coral-light"
             >
               Facebook
+            </a>
+            <a
+              href={TIKTOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 hover:text-brand-coral-light"
+            >
+              TikTok
             </a>
           </div>
         </div>

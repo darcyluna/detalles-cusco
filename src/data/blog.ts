@@ -55,7 +55,7 @@ export const blogPosts: BlogPost[] = [
       { type: "h2", text: "3. Tiempo real de entrega" },
       {
         type: "p",
-        text: "Para pedidos dentro de Cusco con entrega inmediata, el tiempo promedio es de alrededor de 45 minutos desde que se confirma el pago. También puedes agendar fecha y hora exacta si la sorpresa es para un momento específico, como un cumpleaños o una graduación.",
+        text: "Para pedidos dentro de Cusco con entrega inmediata, la entrega es en 1 hora desde que se confirma el pago. También puedes agendar fecha y hora exacta si la sorpresa es para un momento específico, como un cumpleaños o una graduación.",
       },
       { type: "h2", text: "4. Cómo se ve lo que vas a recibir" },
       {
