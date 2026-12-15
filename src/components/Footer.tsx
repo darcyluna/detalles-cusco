@@ -35,6 +35,11 @@ export default async function Footer() {
                 Blog
               </Link>
             </li>
+            <li>
+              <Link href="/#envios" className="hover:text-brand-coral-light">
+                Envíos y tarifas
+              </Link>
+            </li>
           </ul>
         </div>
 

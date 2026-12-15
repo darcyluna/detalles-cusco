@@ -7,7 +7,7 @@ export type DeliveryZone = {
 
 /**
  * Zonas y tarifas de delivery en Cusco. Tarifas confirmadas por el negocio
- * (15 dic 2026): Santiago 12, Wanchaq 10, San Sebastián 13, San Jerónimo 17,
+ * (15 dic 2026, actualizado): Santiago 12, Wanchaq 10, San Sebastián 14, San Jerónimo 17,
  * Universidad Continental 20, Arco Tica Tica 18, Cusco Cercado 10 y recojo
  * en tienda gratis. Otras zonas se cotizan después de revisar la ubicación.
  *
@@ -18,7 +18,7 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
   { name: "Recojo en tienda", fee: 0, etaMinutes: 60 },
   { name: "Wanchaq", fee: 10, etaMinutes: 60 },
   { name: "Santiago", fee: 12, etaMinutes: 60 },
-  { name: "San Sebastián", fee: 13, etaMinutes: 75 },
+  { name: "San Sebastián", fee: 14, etaMinutes: 75 },
   { name: "San Jerónimo", fee: 17, etaMinutes: 75 },
   { name: "Arco Tica Tica", fee: 18, etaMinutes: 75 },
   { name: "Universidad Continental", fee: 20, etaMinutes: 90 },
@@ -81,6 +81,10 @@ export function formatEta(etaMinutes: number) {
   const mins = etaMinutes % 60;
   return mins > 0 ? `${hours} h ${mins} min` : `${hours} h`;
 }
+
+/** Después de este horario la atención sigue por WhatsApp, pero la entrega se coordina antes. */
+export const NIGHT_DELIVERY_NOTE =
+  "Atendemos por WhatsApp las 24 horas. Las entregas después de las 9:00 p. m. se coordinan previamente.";
 
 export const DELIVERY_TIME_WINDOWS = [
   "09:00–11:00",
