@@ -249,16 +249,19 @@ export default async function Home() {
             ))}
           </ul>
           <p className="mt-6 text-center text-sm text-foreground/70">
-            {NIGHT_DELIVERY_NOTE} ¿Tu zona no aparece?{" "}
+            {NIGHT_DELIVERY_NOTE} Enviamos a todo Cusco y a todo el Perú: si tu zona no aparece,{" "}
             <a
-              href={buildWhatsAppLink("Hola, quiero cotizar un envío a mi zona en Cusco.")}
+              href={buildWhatsAppLink("Hola, quiero cotizar un envío. La dirección de entrega es: ")}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-brand-coral hover:underline"
             >
-              Cotízala por WhatsApp
-            </a>
-            .
+              envíanos la dirección por WhatsApp
+            </a>{" "}
+            y te confirmamos el precio. Si tu pedido llega mal, lo reponemos sin costo.{" "}
+            <Link href="/envios-y-garantia" className="font-semibold text-brand-teal hover:underline">
+              Ver envíos y garantía
+            </Link>
           </p>
         </div>
       </section>
