@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BUSINESS_NAME, BUSINESS_ADDRESS } from "@/lib/business";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { TIKTOK_URL, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Nosotros: florería cusqueña de detalles hechos a mano",
@@ -10,6 +11,17 @@ export const metadata: Metadata = {
     "Conoce a Detalles Cusco: flores y regalos armados a mano y entregados en Cusco en 1 hora. Nuestra misión, visión y valores.",
   alternates: { canonical: "/nosotros" },
 };
+
+const EPISODES = [
+  { day: "18 dic", title: "Nuestra misión" },
+  { day: "19 dic", title: "Puntualidad" },
+  { day: "20 dic", title: "Cariño en el detalle" },
+  { day: "21 dic", title: "Honestidad" },
+  { day: "22 dic", title: "Cercanía" },
+  { day: "23 dic", title: "Creatividad" },
+  { day: "24 dic", title: "Nuestra visión" },
+  { day: "25 dic", title: "Detrás de cámaras" },
+];
 
 const VALUES = [
   { title: "Puntualidad", text: "Lo que prometemos, lo cumplimos: entrega en 1 hora." },
@@ -72,6 +84,38 @@ export default function AboutPage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 py-14">
+        <div className="text-center">
+          <h2 className="font-display text-3xl text-brand-teal">Serie &quot;Así somos&quot;</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-foreground/70">
+            8 videos cortos, uno por día del 18 al 25 de diciembre a las 8:30 p. m., con historias
+            reales de nuestro equipo. Míralos en TikTok con #asisomosdetallescusco.
+          </p>
+        </div>
+        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {EPISODES.map((e, i) => (
+            <li key={e.title} className="rounded-2xl border border-brand-teal/10 bg-white p-4">
+              <p className="text-xs font-semibold text-brand-coral">Episodio {i + 1} · {e.day}</p>
+              <p className="mt-1 font-semibold text-brand-teal">{e.title}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-semibold">
+          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-teal px-6 py-3 text-white hover:bg-brand-teal-dark">
+            Ver en TikTok
+          </a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-brand-teal px-6 py-3 text-brand-teal hover:bg-brand-teal hover:text-white">
+            Instagram
+          </a>
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-brand-teal px-6 py-3 text-brand-teal hover:bg-brand-teal hover:text-white">
+            Facebook
+          </a>
+        </div>
+        <p className="mt-4 text-center text-xs text-foreground/50">
+          La serie la presenta Zoe, nuestro personaje virtual: contenido generado por IA.
+        </p>
       </section>
 
       <section className="bg-brand-teal text-white">

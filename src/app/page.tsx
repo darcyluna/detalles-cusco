@@ -3,6 +3,8 @@ import Image from "next/image";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import Testimonials from "@/components/Testimonials";
+import PromoBanner from "@/components/PromoBanner";
+import ReviewsCta from "@/components/ReviewsCta";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
@@ -46,6 +48,7 @@ export default async function Home() {
 
   return (
     <>
+      <PromoBanner />
       {/* HERO */}
       <div className="relative overflow-hidden bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/15 blur-3xl" />
@@ -267,6 +270,7 @@ export default async function Home() {
       </section>
 
       <Testimonials />
+      <ReviewsCta />
 
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-teal via-brand-teal to-brand-teal-dark text-white">
         <div className="pointer-events-none absolute -left-10 top-0 h-48 w-48 rounded-full bg-white/10 blur-3xl animate-float-slow" />
