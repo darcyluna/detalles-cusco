@@ -9,10 +9,10 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy Detallito, de Detalles Cusco 🌸 ¿Estás buscando un detalle para alguien especial? Cuéntame para quién es y te ayudo a elegir.",
+    "¡Hola! Soy Zoe, de ventas en Detalles Cusco 🌸 Te acompaño y te asesoro con tu pedido, para la ocasión que sea. Y si no lo tenemos, te lo personalizamos para que llegue tal cual lo imaginaste. ¿Para quién es el detalle?",
 };
 
-const STORAGE_KEY = "detalles-cusco-detallito-chat";
+const STORAGE_KEY = "detalles-cusco-zoe-chat";
 
 export default function SiteChatWidget() {
   const [open, setOpen] = useState(false);
@@ -89,8 +89,8 @@ export default function SiteChatWidget() {
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
           <DetallitoAvatar className="h-9 w-9" />
           <div className="flex-1">
-            <p className="font-display text-base leading-tight">Detallito</p>
-            <p className="text-[11px] text-white/70">Asistente de Detalles Cusco</p>
+            <p className="font-display text-base leading-tight">Zoe</p>
+            <p className="text-[11px] text-white/70">Ventas · Detalles Cusco</p>
           </div>
           <button
             onClick={() => setOpen(false)}
@@ -118,7 +118,7 @@ export default function SiteChatWidget() {
           {loading && (
             <div className="flex justify-start">
               <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-foreground/50 shadow-sm">
-                Detallito está escribiendo…
+                Zoe está escribiendo…
               </div>
             </div>
           )}
@@ -158,7 +158,7 @@ export default function SiteChatWidget() {
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Cerrar a Detallito" : "Abrir a Detallito"}
+        aria-label={open ? "Cerrar el chat con Zoe" : "Abrir el chat con Zoe"}
         className="fixed bottom-24 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-105"
       >
         {open ? (
