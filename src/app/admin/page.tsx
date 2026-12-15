@@ -9,6 +9,16 @@ import OrdersKanban from "@/components/admin/OrdersKanban";
 import CustomersPanel from "@/components/admin/CustomersPanel";
 import RemindersPanel from "@/components/admin/RemindersPanel";
 import DraggableDashboard from "@/components/admin/DraggableDashboard";
+import { computeDashboardMetrics } from "@/lib/admin-metrics";
+import {
+  KpiRow,
+  SalesChart,
+  StatusPipeline,
+  TopProducts,
+  ZonesAndChannels,
+  DeliveriesCard,
+  AttentionCard,
+} from "@/components/admin/Overview";
 
 export default function AdminPage() {
   return (
@@ -16,15 +26,6 @@ export default function AdminPage() {
       <AdminContent />
     </Suspense>
   );
-}
-
-function daysUntil(monthDay: string) {
-  const [month, day] = monthDay.split("-").map(Number);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(today.getFullYear(), month - 1, day);
-  if (target < today) target.setFullYear(target.getFullYear() + 1);
-  return Math.ceil((target.getTime() - today.getTime()) / 86_400_000);
 }
 
 async function AdminContent() {
@@ -38,72 +39,62 @@ async function AdminContent() {
   ]);
 
   const sortedOrders = [...orders].reverse();
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const ordersToday = orders.filter((o) => o.createdAt.slice(0, 10) === todayKey).length;
-  const revenue = orders
-    .filter((o) => o.status !== "cancelado")
-    .reduce((sum, o) => sum + o.total, 0);
-  const urgentReminders = specialDates.filter((d) => daysUntil(d.monthDay) <= 3).length;
+  const m = computeDashboardMetrics(orders, customers, specialDates);
+  const todayLabel = new Date().toLocaleDateString("es-PE", {
+    timeZone: "America/Lima",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
-  const stats = [
-    { label: "Pedidos totales", value: orders.length, emoji: "📦", bg: "bg-brand-sky-light", fg: "text-brand-sky" },
-    { label: "Pedidos hoy", value: ordersToday, emoji: "🌞", bg: "bg-brand-sun-light", fg: "text-brand-sun" },
-    { label: "Ingresos", value: `S/ ${revenue.toFixed(0)}`, emoji: "💰", bg: "bg-brand-leaf-light", fg: "text-brand-leaf" },
-    { label: "Clientes CRM", value: customers.length, emoji: "👥", bg: "bg-brand-violet-light", fg: "text-brand-violet" },
-    { label: "Recordatorios urgentes", value: urgentReminders, emoji: "🎂", bg: "bg-brand-coral-light", fg: "text-brand-coral-dark" },
-  ];
+  const navLink =
+    "rounded-lg px-3 py-1.5 text-sm font-medium text-foreground/70 hover:bg-brand-teal-light hover:text-brand-teal transition-colors";
 
   return (
-    <div
-      className="min-h-screen"
-      style={{
-        background:
-          "radial-gradient(circle at 10% 0%, var(--color-sky-light) 0%, transparent 45%), radial-gradient(circle at 90% 10%, var(--color-sun-light) 0%, transparent 40%), radial-gradient(circle at 50% 100%, var(--color-violet-light) 0%, transparent 45%), var(--color-cream)",
-      }}
-    >
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div className="border-b border-black/5 bg-white">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-coral-dark">Panel interno</p>
-            <h1 className="font-display text-3xl text-brand-teal">¡Hola! Así va Detalles Cusco hoy 🌸</h1>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-coral-dark">Panel interno · CRM</p>
+            <h1 className="text-lg font-semibold text-brand-teal">
+              Detalles Cusco <span className="font-normal text-foreground/45">· {todayLabel}</span>
+            </h1>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin/conversations"
-              className="rounded-full bg-brand-violet px-4 py-2 text-sm font-semibold text-white shadow-sm hover:brightness-110 transition-all"
-            >
-              💬 Conversaciones
-            </Link>
-            <Link
-              href="/admin/products"
-              className="rounded-full bg-brand-teal px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-teal-dark transition-colors"
-            >
-              🛠️ Editar catálogo
-            </Link>
+          <nav className="flex flex-wrap items-center gap-1">
+            <a href="#pedidos" className={navLink}>Pedidos</a>
+            <a href="#clientes" className={navLink}>Clientes</a>
+            <Link href="/admin/conversations" className={navLink}>Conversaciones</Link>
+            <Link href="/admin/products" className={navLink}>Catálogo</Link>
             <LogoutButton />
-          </div>
+          </nav>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5">
+        <KpiRow m={m} />
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <DeliveriesCard m={m} />
+          <AttentionCard m={m} />
+          <SalesChart m={m} />
+          <StatusPipeline m={m} />
         </div>
 
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {stats.map((s) => (
-            <div key={s.label} className={`rounded-2xl ${s.bg} p-4 shadow-sm`}>
-              <p className="text-2xl">{s.emoji}</p>
-              <p className={`mt-1 font-display text-2xl font-bold ${s.fg}`}>{s.value}</p>
-              <p className="text-xs text-foreground/60">{s.label}</p>
-            </div>
-          ))}
+        <div className="grid gap-4 md:grid-cols-2">
+          <TopProducts m={m} />
+          <ZonesAndChannels m={m} />
         </div>
 
-        <p className="mb-4 text-xs text-foreground/40">
-          💡 Tip: arrastra el ⠿ de cada panel para reordenarlos a tu gusto, y arrastra las tarjetas de pedidos entre
-          columnas para actualizar su estado.
+        <p className="pt-2 text-xs text-foreground/45">
+          Detalle: arrastra el ⠿ de cada bloque para reordenarlo y las tarjetas de pedidos entre columnas para cambiar su
+          estado.
         </p>
 
         <DraggableDashboard
           panels={[
             {
               id: "pedidos",
-              title: `Pedidos (${orders.length}) — arrastra entre columnas`,
+              title: `Pedidos (${orders.length})`,
               emoji: "📦",
               accent: "sky",
               node: <OrdersKanban initialOrders={sortedOrders} />,
