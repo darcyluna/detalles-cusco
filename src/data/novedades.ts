@@ -46,7 +46,8 @@ darle me gusta al post del sorteo y etiquetar a 2 amigos en los comentarios.
 Se puede participar hasta el martes 22 de diciembre a las 6:00 pm y el
 ganador se anuncia ese mismo martes 22 a las 8:00 pm en nuestras redes.
 Solo para Cusco ciudad, y el premio se entrega antes del 24 de diciembre.
-Antes del 18, si preguntan, cuenta que el sorteo se viene el viernes.`,
+Si preguntan por sorteos, concursos o promos, cuéntales siempre del sorteo
+(antes del 18, que sale este viernes) e invítalos a seguirnos para no perdérselo.`,
   },
   {
     titulo: "Navidad: reservas para el 24 y 25",
