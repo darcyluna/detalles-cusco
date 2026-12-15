@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { RealProduct } from "@/data/real-products";
+import type { Product } from "@/lib/catalog";
+
+type GalleryItem = Product & { occasion?: string };
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 
-export default function RealProductsGallery({ items }: { items: RealProduct[] }) {
-  const [open, setOpen] = useState<RealProduct | null>(null);
+export default function GalleryItemsGallery({ items }: { items: GalleryItem[] }) {
+  const [open, setOpen] = useState<GalleryItem | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -40,7 +42,9 @@ export default function RealProductsGallery({ items }: { items: RealProduct[] })
                 </svg>
               </span>
             </button>
-            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand-coral-dark">{p.occasion}</p>
+            {p.occasion && (
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand-coral-dark">{p.occasion}</p>
+            )}
             <h3 className="font-display text-lg leading-snug text-brand-teal">
               <Link href={`/producto/${p.slug}`} className="hover:text-brand-coral">{p.name}</Link>
             </h3>

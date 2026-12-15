@@ -1,12 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
+import { getPublishedCategories, getProductsByCategory, getProductBySlug, getAllPublishedProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import Testimonials from "@/components/Testimonials";
 import RealProductsGallery from "@/components/RealProductsGallery";
-import { realProductsWithVideo } from "@/data/real-products";
 import PromoBanner from "@/components/PromoBanner";
 import ReviewsCta from "@/components/ReviewsCta";
+import ZoeReels from "@/components/ZoeReels";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
@@ -40,6 +40,8 @@ export default async function Home() {
   const heroProduct =
     (await getProductBySlug("ramo-sol-de-cusco")) ??
     (await getProductsByCategory(categories[0]?.slug ?? ""))[0];
+
+  const videoProducts = (await getAllPublishedProducts()).filter((p) => p.video);
 
   const categoryCovers = await Promise.all(
     categories.map(async (c) => ({ slug: c.slug, cover: (await getProductsByCategory(c.slug))[0] }))
@@ -168,6 +170,8 @@ export default async function Home() {
         </section>
       </div>
 
+      <ZoeReels />
+
       {categorySections.map(({ category: c, items }, sectionIndex) => (
         <section
           key={c.slug}
@@ -205,7 +209,7 @@ export default async function Home() {
               Lo que ves es lo que llega. Toca un ramo para ver su video y pídelo por WhatsApp.
             </p>
           </div>
-          <RealProductsGallery items={realProductsWithVideo} />
+          <RealProductsGallery items={videoProducts} />
         </div>
       </section>
 

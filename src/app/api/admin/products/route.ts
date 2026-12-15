@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   }
   const body = (await request.json()) as ProductInput;
 
-  if (!body.slug || !body.categorySlug || !body.name || !body.price) {
+  if (!body.slug || !body.categorySlug || !body.name || body.price == null || Number(body.price) < 0) {
     return NextResponse.json({ error: "Faltan campos obligatorios." }, { status: 400 });
   }
 
