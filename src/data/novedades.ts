@@ -37,7 +37,7 @@ export const REDES = {
 export const NOVEDADES: Novedad[] = [
   {
     titulo: "Sorteo de Navidad",
-    desde: "2026-12-15",
+    desde: "2026-12-14",
     hasta: "2026-12-23",
     detalle: `Sorteamos un ramo de girasoles en Instagram y Facebook.
 El post del sorteo sale el viernes 18 de diciembre a las 7:30 pm.
