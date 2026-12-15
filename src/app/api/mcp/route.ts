@@ -3,7 +3,7 @@ import { searchCatalog } from "@/lib/catalog-tools";
 
 /**
  * Servidor MCP mínimo (transporte HTTP, respuestas JSON) con el catálogo de
- * la web, para el agente de IA de SendPulse (Zoe). Solo lectura y solo
+ * la web, para el agente de IA de SendPulse (Sofía). Solo lectura y solo
  * datos públicos: los mismos productos, precios y fotos que ve cualquier
  * visitante. Se registra en SendPulse → Agentes de IA → Servidores MCP con
  * la URL https://detallescusco.com/api/mcp.
