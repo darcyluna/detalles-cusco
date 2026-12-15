@@ -69,6 +69,9 @@ async function main() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
 
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS source TEXT;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_proof JSONB;
+
     CREATE TABLE IF NOT EXISTS order_items (
       id SERIAL PRIMARY KEY,
       order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
