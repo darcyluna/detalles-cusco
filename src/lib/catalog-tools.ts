@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 /**
  * Herramientas de solo lectura sobre el catálogo publicado, pensadas para
- * el agente de WhatsApp (Zoe en SendPulse) vía MCP. Así Zoe siempre ve los
+ * el agente de WhatsApp (Sofía en SendPulse) vía MCP. Así Sofía siempre ve los
  * mismos productos, precios y fotos que la web, sin copiarlos a mano.
  */
 
