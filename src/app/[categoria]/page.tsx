@@ -27,7 +27,7 @@ export async function generateMetadata({
 
 const CATEGORY_VIDEOS: Record<string, { src: string; caption: string }> = {
   graduaciones: {
-    src: "/videos/graduaciones-promo.mp4",
+    src: "/videos/real/v09.mp4",
     caption: "Así entregamos cada detalle de graduación en Cusco 🎓",
   },
 };

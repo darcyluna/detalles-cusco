@@ -4,7 +4,7 @@ import { getPublishedCategories, getProductsByCategory, getProductBySlug } from 
 import ProductCard from "@/components/ProductCard";
 import Testimonials from "@/components/Testimonials";
 import RealProductsGallery from "@/components/RealProductsGallery";
-import { realProducts } from "@/data/real-products";
+import { realProductsWithVideo } from "@/data/real-products";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBadge, IconGraduationCap } from "@/components/icons";
@@ -36,7 +36,7 @@ const HERO_BADGES = [
 export default async function Home() {
   const categories = await getPublishedCategories();
   const heroProduct =
-    (await getProductBySlug("girasoles-romance-premium")) ??
+    (await getProductBySlug("ramo-sol-de-cusco")) ??
     (await getProductsByCategory(categories[0]?.slug ?? ""))[0];
 
   const categoryCovers = await Promise.all(
@@ -202,7 +202,7 @@ export default async function Home() {
               Lo que ves es lo que llega. Toca un ramo para ver su video y pídelo por WhatsApp.
             </p>
           </div>
-          <RealProductsGallery items={realProducts} />
+          <RealProductsGallery items={realProductsWithVideo} />
         </div>
       </section>
 
@@ -210,7 +210,7 @@ export default async function Home() {
         <div className="relative mx-auto max-w-5xl px-4">
           <div className="grid items-center gap-6 rounded-[2rem] bg-white/70 p-6 shadow-xl backdrop-blur-sm sm:grid-cols-[auto_1fr] sm:p-10">
             <video
-              src="/videos/graduaciones-promo.mp4"
+              src="/videos/real/v09.mp4"
               autoPlay
               muted
               loop

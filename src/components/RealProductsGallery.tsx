@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { RealProduct } from "@/data/real-products";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 
@@ -27,7 +28,7 @@ export default function RealProductsGallery({ items }: { items: RealProduct[] })
               aria-label={`Ver video del ${p.name}`}
             >
               <Image
-                src={p.photo}
+                src={p.image ?? ""}
                 alt={`${p.name} armado en Detalles Cusco`}
                 fill
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
@@ -40,15 +41,26 @@ export default function RealProductsGallery({ items }: { items: RealProduct[] })
               </span>
             </button>
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand-coral-dark">{p.occasion}</p>
-            <h3 className="font-display text-lg leading-snug text-brand-teal">{p.name}</h3>
-            <a
-              href={buildWhatsAppLink(`Hola, me interesa el ${p.name} que vi en la web. ¿Precio y disponibilidad?`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 inline-flex text-sm font-semibold text-brand-coral hover:text-brand-coral-dark"
-            >
-              Consultar precio por WhatsApp →
-            </a>
+            <h3 className="font-display text-lg leading-snug text-brand-teal">
+              <Link href={`/producto/${p.slug}`} className="hover:text-brand-coral">{p.name}</Link>
+            </h3>
+            {p.priceOnRequest ? (
+              <a
+                href={buildWhatsAppLink(`Hola, me interesa el ${p.name} que vi en la web. ¿Precio y disponibilidad?`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex text-sm font-semibold text-brand-coral hover:text-brand-coral-dark"
+              >
+                Consultar precio por WhatsApp →
+              </a>
+            ) : (
+              <Link
+                href={`/producto/${p.slug}`}
+                className="mt-1 inline-flex text-sm font-semibold text-brand-coral hover:text-brand-coral-dark"
+              >
+                S/ {p.price.toFixed(2)} · Ver y pedir →
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -64,8 +76,8 @@ export default function RealProductsGallery({ items }: { items: RealProduct[] })
           <div className="relative w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             <video
               key={open.id}
-              src={open.video}
-              poster={open.photo}
+              src={open.video ?? undefined}
+              poster={open.image}
               autoPlay
               muted
               loop

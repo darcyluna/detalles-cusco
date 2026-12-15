@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { realProducts } from "@/data/real-products";
 
 export type Category = {
   slug: string;
@@ -19,6 +20,10 @@ export type Product = {
   emoji: string;
   image?: string;
   badge?: "Nuevo" | "Más pedido" | "Edición limitada";
+  /** Video vertical del producto real (opcional). */
+  video?: string;
+  /** Sin precio fijo todavía: se consulta por WhatsApp y no va al carrito. */
+  priceOnRequest?: boolean;
 };
 
 type ProductRow = {
@@ -58,16 +63,30 @@ export async function getAllCategories(): Promise<Category[]> {
   return rows;
 }
 
-/** Categories that have at least one published (has-a-photo) product. */
-export async function getPublishedCategories(): Promise<Category[]> {
-  const rows = await query<Category>(
-    `SELECT DISTINCT c.slug, c.name, c.tagline, c.emoji, c.sort_order
-     FROM categories c
-     JOIN products p ON p.category_slug = c.slug
-     WHERE p.image IS NOT NULL
-     ORDER BY c.sort_order`
+// Las fotos del catálogo inicial (public/products/*) fueron hechas con IA.
+// darcy decidió (15-12-2026) mostrar solo productos REALES: se ocultan en la
+// tienda pública (siguen en /admin y en la base de datos) y se muestran los
+// ramos reales de src/data/real-products.ts más cualquier producto que se
+// suba desde /admin con foto propia.
+function isAiCatalogImage(image: string | null | undefined): boolean {
+  return !!image && image.startsWith("/products/");
+}
+
+async function publishedDbProducts(): Promise<Product[]> {
+  const rows = await query<ProductRow>(
+    `SELECT * FROM products WHERE image IS NOT NULL ORDER BY sort_order`
   );
-  return rows;
+  return rows.map(mapProduct).filter((p) => !isAiCatalogImage(p.image));
+}
+
+/** Categories that have at least one published product. */
+export async function getPublishedCategories(): Promise<Category[]> {
+  const [categories, products] = await Promise.all([
+    getAllCategories(),
+    getAllPublishedProducts(),
+  ]);
+  const used = new Set(products.map((p) => p.categorySlug));
+  return categories.filter((c) => used.has(c.slug));
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | undefined> {
@@ -79,26 +98,25 @@ export async function getCategoryBySlug(slug: string): Promise<Category | undefi
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<Product[]> {
-  const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE category_slug = $1 AND image IS NOT NULL ORDER BY sort_order`,
-    [categorySlug]
-  );
-  return rows.map(mapProduct);
+  const products = await getAllPublishedProducts();
+  return products.filter((p) => p.categorySlug === categorySlug);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
+  const real = realProducts.find((p) => p.slug === slug);
+  if (real) return real;
   const rows = await query<ProductRow>(
     `SELECT * FROM products WHERE slug = $1 AND image IS NOT NULL`,
     [slug]
   );
-  return rows[0] ? mapProduct(rows[0]) : undefined;
+  const product = rows[0] ? mapProduct(rows[0]) : undefined;
+  return product && !isAiCatalogImage(product.image) ? product : undefined;
 }
 
 export async function getAllPublishedProducts(): Promise<Product[]> {
-  const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE image IS NOT NULL ORDER BY sort_order`
-  );
-  return rows.map(mapProduct);
+  const db = await publishedDbProducts();
+  const realSlugs = new Set(realProducts.map((p) => p.slug));
+  return [...realProducts, ...db.filter((p) => !realSlugs.has(p.slug))];
 }
 
 // --- Admin-only: includes unpublished (no-photo) products too ---
