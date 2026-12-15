@@ -49,15 +49,15 @@ Solo para Cusco ciudad, y el premio se entrega antes del 24 de diciembre.
 Antes del 18, si preguntan, cuenta que el sorteo se viene el viernes.`,
   },
   {
-    titulo: "Navidad: reservas para el 24",
+    titulo: "Navidad: reservas para el 24 y 25",
     desde: "2026-12-14",
     hasta: "2026-12-25",
     detalle: `Temporada de Navidad. Lo que más se está pidiendo son la
 Cesta Navideña de Lujo y la Caja Navideña con Flores y Espumante (consulta
 sus precios en la categoría navidad, tienen precio de oferta). Se pueden
-reservar ya para entregar el 24 a la hora que el cliente elija; los cupos
-por zona son limitados, así que conviene reservar con tiempo por WhatsApp.
-Para el 25 no prometas entrega: di que lo confirmen por WhatsApp.`,
+reservar ya para entregar el 24 o el 25 a la hora que el cliente elija; los
+cupos por zona son limitados, así que conviene reservar con tiempo por
+WhatsApp. El 24 y el 25 de diciembre sí atendemos y entregamos.`,
   },
   {
     titulo: "Regalos para empresas",
@@ -78,13 +78,12 @@ con su dedicatoria y le mandamos foto de la entrega.`,
   {
     titulo: "Año Nuevo en amarillo",
     desde: "2026-12-26",
-    hasta: "2026-12-31",
+    hasta: "2027-01-01",
     detalle: `En Perú se recibe el año de amarillo: recomendamos girasoles
 para la buena suerte (Girasoles Ternura Premium y Girasoles Romance
 Premium) y la caja con flores y espumante para brindar. Hay delivery el 31
 en todo Cusco; el 31 los pedidos se toman hasta la tarde para entregar el
-mismo día. Para el 1 de enero no prometas entrega: que lo confirmen por
-WhatsApp.`,
+mismo día. El 1 de enero también atendemos y entregamos.`,
   },
   {
     titulo: "Graduaciones de verano",
