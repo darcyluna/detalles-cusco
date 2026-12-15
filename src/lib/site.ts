@@ -9,4 +9,12 @@ export const SITE_URL =
     : (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100");
 
 export const INSTAGRAM_URL = "https://www.instagram.com/info.detallescusco/";
+export const TIKTOK_URL = "https://www.tiktok.com/@detalles.cusco75";
+
+/**
+ * Enlace para dejar reseña en Google (Perfil de Empresa). Vacío mientras el
+ * perfil no exista: el botón de reseñas se oculta solo.
+ */
+export const GOOGLE_REVIEW_URL = "";
+
 export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597108231328";

@@ -10,7 +10,7 @@ import SiteChatWidget from "@/components/SiteChatWidget";
 import { CartProvider } from "@/lib/cart-context";
 import { BUSINESS_NAME, BUSINESS_ADDRESS } from "@/lib/business";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
-import { SITE_URL, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/site";
+import { SITE_URL, INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL } from "@/lib/site";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -67,7 +67,7 @@ const localBusinessJsonLd = {
   },
   areaServed: "Cusco, Perú",
   openingHours: "Mo-Su 00:00-23:59",
-  sameAs: [INSTAGRAM_URL, FACEBOOK_URL],
+  sameAs: [INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
