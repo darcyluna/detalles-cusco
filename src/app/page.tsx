@@ -9,24 +9,25 @@ import { IconTruck, IconBolt, IconFlower, IconChat, IconShieldCheck, IconStarBad
 // Catalog can change anytime from /admin.
 export const dynamic = "force-dynamic";
 
+// Solo colores de marca (verde petróleo, coral y crema) en la tienda.
 const SECTION_BACKGROUNDS = [
-  "bg-brand-sky-light/40",
-  "bg-brand-sun-light/50",
-  "bg-brand-violet-light/35",
-  "bg-brand-leaf-light/40",
+  "bg-white",
+  "bg-brand-teal-light/60",
+  "bg-brand-cream",
+  "bg-brand-coral-light/40",
 ];
 
 const TRUST_STATS = [
-  { Icon: IconTruck, label: "Delivery propio", sub: "en todo Cusco", bg: "bg-brand-sky-light", fg: "text-brand-sky" },
-  { Icon: IconBolt, label: "Entrega el mismo día", sub: "en ~45 min", bg: "bg-brand-sun-light", fg: "text-brand-sun" },
-  { Icon: IconFlower, label: "Flores 100% frescas", sub: "seleccionadas a mano", bg: "bg-brand-violet-light", fg: "text-brand-violet" },
-  { Icon: IconChat, label: "Atención 24/7", sub: "por WhatsApp", bg: "bg-brand-leaf-light", fg: "text-brand-leaf" },
+  { Icon: IconTruck, label: "Delivery propio", sub: "en todo Cusco" },
+  { Icon: IconBolt, label: "Entrega el mismo día", sub: "en ~45 min" },
+  { Icon: IconFlower, label: "Flores 100% frescas", sub: "seleccionadas a mano" },
+  { Icon: IconChat, label: "Atención 24/7", sub: "por WhatsApp" },
 ];
 
 const HERO_BADGES = [
-  { Icon: IconTruck, label: "Delivery propio" },
-  { Icon: IconBolt, label: "Entrega hoy mismo" },
   { Icon: IconShieldCheck, label: "Pago seguro Yape/Plin" },
+  { Icon: IconStarBadge, label: "Tarjeta dedicatoria incluida" },
+  { Icon: IconFlower, label: "Envío anónimo si lo prefieres" },
 ];
 
 export default async function Home() {
@@ -45,10 +46,9 @@ export default async function Home() {
   return (
     <>
       {/* HERO */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#FFE3EA] via-[#FFF0DC] to-[#E6F7FF]">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/25 blur-3xl animate-float-slow" />
-        <div className="pointer-events-none absolute -right-16 top-10 h-64 w-64 rounded-full bg-brand-sun/30 blur-3xl animate-float-slow-reverse" />
-        <div className="pointer-events-none absolute bottom-0 left-1/3 h-56 w-56 rounded-full bg-brand-violet/20 blur-3xl animate-float-slow" />
+      <div className="relative overflow-hidden bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/15 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 bottom-0 h-64 w-64 rounded-full bg-brand-teal/10 blur-3xl" />
 
         <section className="relative mx-auto max-w-6xl px-4 py-12 sm:py-20">
           <div className="grid items-center gap-10 sm:grid-cols-2">
@@ -120,9 +120,9 @@ export default async function Home() {
         <section className="relative mx-auto max-w-6xl px-4 pb-10">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {TRUST_STATS.map((s) => (
-              <div key={s.label} className={`rounded-2xl ${s.bg} p-4 text-center shadow-sm sm:text-left`}>
-                <s.Icon className={`h-6 w-6 ${s.fg}`} />
-                <p className={`mt-2 font-display text-sm font-bold ${s.fg}`}>{s.label}</p>
+              <div key={s.label} className="rounded-2xl border border-brand-teal/10 bg-white/85 p-4 text-center shadow-sm sm:text-left">
+                <s.Icon className="h-6 w-6 text-brand-coral" />
+                <p className="mt-2 font-display text-sm font-bold text-brand-teal">{s.label}</p>
                 <p className="text-xs text-foreground/60">{s.sub}</p>
               </div>
             ))}
@@ -188,8 +188,7 @@ export default async function Home() {
         </section>
       ))}
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-brand-violet-light via-white to-brand-sun-light py-14">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand-violet/15 blur-3xl animate-float-slow" />
+      <section className="relative overflow-hidden bg-gradient-to-br from-brand-teal-light via-white to-brand-coral-light py-14">
         <div className="relative mx-auto max-w-5xl px-4">
           <div className="grid items-center gap-6 rounded-[2rem] bg-white/70 p-6 shadow-xl backdrop-blur-sm sm:grid-cols-[auto_1fr] sm:p-10">
             <video
@@ -198,6 +197,8 @@ export default async function Home() {
               muted
               loop
               playsInline
+              preload="metadata"
+              aria-label="Video: así entregamos los regalos de graduación en Cusco"
               className="mx-auto h-80 w-auto max-w-full rounded-2xl shadow-lg ring-4 ring-white"
             />
             <div className="text-center sm:text-left">

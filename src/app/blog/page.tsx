@@ -11,10 +11,8 @@ export const metadata: Metadata = {
 };
 
 const CARD_ACCENTS = [
-  "bg-brand-sky-light text-brand-sky",
-  "bg-brand-sun-light text-brand-sun",
-  "bg-brand-violet-light text-brand-violet",
-  "bg-brand-leaf-light text-brand-leaf",
+  "bg-brand-teal-light text-brand-teal",
+  "bg-brand-coral-light text-brand-coral-dark",
 ];
 
 export default function BlogIndexPage() {
@@ -23,7 +21,7 @@ export default function BlogIndexPage() {
   );
 
   return (
-    <div className="bg-gradient-to-b from-brand-sky-light/40 via-white to-white">
+    <div className="bg-gradient-to-b from-brand-teal-light/60 via-white to-white">
       <div className="mx-auto max-w-5xl px-4 py-14">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-coral">
           Guías e ideas
