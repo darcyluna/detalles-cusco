@@ -9,7 +9,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy Zoe, de ventas en Detalles Cusco 🌸 Te acompaño y te asesoro con tu pedido, para la ocasión que sea. Y si no lo tenemos, te lo personalizamos para que llegue tal cual lo imaginaste. ¿Para quién es el detalle?",
+    "¡Hola! Soy Sofía, de ventas en Detalles Cusco 🌸 Te acompaño y te asesoro con tu pedido, para la ocasión que sea. Y si no lo tenemos, te lo personalizamos para que llegue tal cual lo imaginaste. ¿Para quién es el detalle?",
 };
 
 const STORAGE_KEY = "detalles-cusco-zoe-chat";
@@ -89,7 +89,7 @@ export default function SiteChatWidget() {
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
           <DetallitoAvatar className="h-9 w-9" />
           <div className="flex-1">
-            <p className="font-display text-base leading-tight">Zoe</p>
+            <p className="font-display text-base leading-tight">Sofía</p>
             <p className="text-[11px] text-white/70">Ventas · Detalles Cusco</p>
           </div>
           <button
@@ -118,7 +118,7 @@ export default function SiteChatWidget() {
           {loading && (
             <div className="flex justify-start">
               <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-foreground/50 shadow-sm">
-                Zoe está escribiendo…
+                Sofía está escribiendo…
               </div>
             </div>
           )}
@@ -158,7 +158,7 @@ export default function SiteChatWidget() {
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Cerrar el chat con Zoe" : "Abrir el chat con Zoe"}
+        aria-label={open ? "Cerrar el chat con Sofía" : "Abrir el chat con Sofía"}
         className="fixed bottom-24 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-105"
       >
         {open ? (
