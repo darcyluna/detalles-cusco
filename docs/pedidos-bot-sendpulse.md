@@ -1,0 +1,70 @@
+# Pedidos de Detallito (SendPulse) → CRM con voucher de Yape
+
+Cuando un cliente manda por WhatsApp la captura de su Yape/Plin, Detallito
+(agente de IA en SendPulse) lee el voucher y el flujo envía el pedido al
+CRM de la web. El pedido aparece en `/admin` en la columna **Nuevo**, con
+la etiqueta **⏳ Pago por verificar** y los datos del voucher.
+
+> Una captura puede ser falsa o editada. Antes de despachar, revisa en la
+> app de Yape que el abono exista con ese **número de operación** y monto.
+
+## Endpoint
+
+`POST https://detallescusco.com/api/bot/orders`
+
+Cabeceras:
+
+- `Authorization: Bearer <BOT_API_TOKEN>` (variable de entorno en Vercel)
+- `Content-Type: application/json`
+
+Cuerpo (todo texto, se aceptan variables vacías de SendPulse):
+
+```json
+{
+  "customerName": "{{nombre_cliente}}",
+  "customerPhone": "{{phone}}",
+  "product": "{{producto}}",
+  "quantity": "1",
+  "zone": "{{distrito}}",
+  "address": "{{direccion}}",
+  "recipientName": "{{destinatario}}",
+  "deliveryDate": "{{fecha_entrega}}",
+  "deliverySlot": "{{hora_entrega}}",
+  "giftMessage": "{{tarjeta}}",
+  "note": "{{nota}}",
+  "payment": {
+    "amount": "{{yape_monto}}",
+    "payerName": "{{yape_nombre}}",
+    "date": "{{yape_fecha}}",
+    "time": "{{yape_hora}}",
+    "securityCode": "{{yape_codigo}}",
+    "operationNumber": "{{yape_operacion}}",
+    "imageUrl": "{{yape_imagen}}"
+  }
+}
+```
+
+Obligatorios: `customerPhone` y `product`. El producto se busca por slug o
+por nombre en el catálogo; la zona se reconoce aunque venga sin tildes
+("san jeronimo", "arco ticatica", "continental") y suma su tarifa.
+
+Respuesta:
+
+```json
+{ "duplicated": false, "order": { "id": "DC-00012", "total": 186, "deliveryFee": 17, "paymentStatus": "por_verificar" }, "warnings": [] }
+```
+
+- Si el número de operación ya existe, no crea otro pedido y responde
+  `duplicated: true` con el pedido existente.
+- `warnings` avisa si el monto del voucher no coincide con el total, si la
+  zona no tiene tarifa o si el producto no está en el catálogo. Esos avisos
+  también quedan en la nota del pedido.
+
+## Configuración
+
+1. Vercel → Settings → Environment Variables: crear `BOT_API_TOKEN` con un
+   valor largo y aleatorio, y volver a desplegar.
+2. SendPulse → flujo de WhatsApp: tras la salida "pago enviado" del bloque
+   Agente de IA, añadir un bloque **Solicitud API** con la URL, cabeceras y
+   cuerpo de arriba, guardando `order.id` en una variable para responder al
+   cliente "Tu pedido #DC-… quedó registrado; en minutos confirmamos tu pago".

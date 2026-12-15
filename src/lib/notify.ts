@@ -30,7 +30,23 @@ export async function notifyDispatchTeam(order: Order) {
     order.note ? `Nota: ${order.note}` : "",
     "",
     `Pago: ${order.paymentMethod} (${order.paymentStatus}) · Total S/ ${order.total.toFixed(2)}`,
+    ...voucherLines(order),
   ].filter(Boolean);
 
   await sendWhatsAppMessage(internalNumber, lines.join("\n"));
+}
+
+function voucherLines(order: Order): string[] {
+  const p = order.paymentProof;
+  if (!p) return [];
+  return [
+    "",
+    "🧾 *Voucher enviado por el cliente (verificar en Yape antes de despachar):*",
+    p.amount !== undefined ? `Monto: S/ ${p.amount.toFixed(2)}` : "",
+    p.payerName ? `Nombre: ${p.payerName}` : "",
+    p.date || p.time ? `Fecha: ${[p.date, p.time].filter(Boolean).join(" ")}` : "",
+    p.operationNumber ? `N.º operación: ${p.operationNumber}` : "",
+    p.securityCode ? `Código de seguridad: ${p.securityCode}` : "",
+    p.imageUrl ? `Captura: ${p.imageUrl}` : "",
+  ].filter(Boolean);
 }

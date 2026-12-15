@@ -6,22 +6,65 @@ export type DeliveryZone = {
 };
 
 /**
- * Placeholder delivery zones, fees and ETAs for Cusco. Ajusta nombres,
- * tarifas y tiempos reales de cobertura antes de lanzar — estos valores
- * son un punto de partida razonable, no datos confirmados del negocio.
+ * Zonas y tarifas de delivery en Cusco. Tarifas confirmadas por el negocio
+ * (15 dic 2026): Santiago 12, Wanchaq 10, San Sebastián 13, San Jerónimo 17,
+ * Universidad Continental 20, Arco Tica Tica 18 y recojo en tienda gratis.
+ * Centro Histórico, San Blas y Saylla siguen siendo valores provisionales.
  *
  * El cliente puede elegir entrega inmediata (se despacha apenas se
- * confirma el pago) o agendar una fecha/hora futura desde el checkout.
+ * confirma el pago, mínimo 1 hora) o agendar una fecha/hora futura.
  */
 export const DELIVERY_ZONES: DeliveryZone[] = [
-  { name: "Wanchaq", fee: 10, etaMinutes: 45 },
-  { name: "Centro Histórico", fee: 12, etaMinutes: 45 },
-  { name: "San Blas", fee: 12, etaMinutes: 45 },
+  { name: "Recojo en tienda", fee: 0, etaMinutes: 60 },
+  { name: "Wanchaq", fee: 10, etaMinutes: 60 },
   { name: "Santiago", fee: 12, etaMinutes: 60 },
-  { name: "San Sebastián", fee: 15, etaMinutes: 75 },
-  { name: "San Jerónimo", fee: 15, etaMinutes: 75 },
+  { name: "San Sebastián", fee: 13, etaMinutes: 75 },
+  { name: "San Jerónimo", fee: 17, etaMinutes: 75 },
+  { name: "Arco Tica Tica", fee: 18, etaMinutes: 75 },
+  { name: "Universidad Continental", fee: 20, etaMinutes: 90 },
+  { name: "Centro Histórico", fee: 12, etaMinutes: 60 },
+  { name: "San Blas", fee: 12, etaMinutes: 60 },
   { name: "Saylla", fee: 20, etaMinutes: 90 },
 ];
+
+function normalizeZone(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const ZONE_ALIASES: Record<string, string> = {
+  continental: "Universidad Continental",
+  "u continental": "Universidad Continental",
+  ticatica: "Arco Tica Tica",
+  "tica tica": "Arco Tica Tica",
+  tienda: "Recojo en tienda",
+  recojo: "Recojo en tienda",
+  wanchaq: "Wanchaq",
+  huanchac: "Wanchaq",
+};
+
+/** Busca una zona por nombre exacto o, si no, ignorando tildes, mayúsculas y espacios ("san jeronimo", "arco ticatica"). */
+export function findZoneLoose(name: string) {
+  const exact = getZoneByName(name);
+  if (exact) return exact;
+  const n = normalizeZone(name);
+  if (!n) return undefined;
+  const compact = (t: string) => t.replace(/ /g, "");
+  const byName =
+    DELIVERY_ZONES.find((z) => compact(normalizeZone(z.name)) === compact(n)) ??
+    DELIVERY_ZONES.find(
+      (z) =>
+        compact(n).includes(compact(normalizeZone(z.name))) ||
+        (n.length >= 5 && compact(normalizeZone(z.name)).includes(compact(n)))
+    );
+  if (byName) return byName;
+  const alias = Object.keys(ZONE_ALIASES).find((a) => n === a || n.includes(a) || compact(n).includes(compact(a)));
+  return alias ? getZoneByName(ZONE_ALIASES[alias]) : undefined;
+}
 
 export function getZoneByName(name: string) {
   return DELIVERY_ZONES.find((z) => z.name === name);

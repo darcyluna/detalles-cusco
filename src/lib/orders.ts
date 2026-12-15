@@ -9,6 +9,19 @@ export type OrderItem = {
   customization?: string;
 };
 
+/** Datos leídos de la captura de pago (Yape/Plin) que envía el cliente por WhatsApp. */
+export type PaymentProof = {
+  amount?: number;
+  payerName?: string;
+  date?: string;
+  time?: string;
+  securityCode?: string;
+  operationNumber?: string;
+  destination?: string;
+  phoneLast3?: string;
+  imageUrl?: string;
+};
+
 export type Order = {
   id: string;
   customerName: string;
@@ -32,6 +45,9 @@ export type Order = {
   paymentStatus: "pendiente" | "por_verificar" | "confirmado";
   status: "nuevo" | "en_preparacion" | "en_camino" | "entregado" | "cancelado";
   createdAt: string;
+  /** "web" (checkout) o "whatsapp_bot" (Detallito en SendPulse). */
+  source?: string;
+  paymentProof?: PaymentProof;
 };
 
 type OrderRow = {
@@ -57,6 +73,8 @@ type OrderRow = {
   payment_status: Order["paymentStatus"];
   status: Order["status"];
   created_at: string;
+  source?: string | null;
+  payment_proof?: PaymentProof | null;
 };
 
 type OrderItemRow = {
@@ -94,10 +112,46 @@ function mapOrder(row: OrderRow, items: OrderItem[]): Order {
     paymentStatus: row.payment_status,
     status: row.status,
     createdAt: new Date(row.created_at).toISOString(),
+    source: row.source ?? undefined,
+    paymentProof: row.payment_proof ?? undefined,
   };
 }
 
+let extraColumnsReady: Promise<void> | null = null;
+
+/**
+ * Añade (una sola vez por instancia, de forma idempotente) las columnas
+ * que usan los pedidos que llegan del bot de WhatsApp, para no depender
+ * de correr scripts/migrate.ts a mano en producción.
+ */
+export function ensureOrderExtraColumns(): Promise<void> {
+  if (!extraColumnsReady) {
+    extraColumnsReady = query(
+      `ALTER TABLE orders
+         ADD COLUMN IF NOT EXISTS source TEXT,
+         ADD COLUMN IF NOT EXISTS payment_proof JSONB`
+    )
+      .then(() => undefined)
+      .catch((err) => {
+        extraColumnsReady = null;
+        throw err;
+      });
+  }
+  return extraColumnsReady;
+}
+
+/** Busca un pedido que ya use ese número de operación de Yape/Plin (evita registrar dos veces el mismo voucher). */
+export async function findOrderByOperationNumber(operationNumber: string): Promise<Order | undefined> {
+  await ensureOrderExtraColumns();
+  const rows = await query<{ id: string }>(
+    "SELECT id FROM orders WHERE payment_proof->>'operationNumber' = $1 LIMIT 1",
+    [operationNumber]
+  );
+  return rows[0] ? getOrder(rows[0].id) : undefined;
+}
+
 export async function createOrder(input: Omit<Order, "id" | "status" | "createdAt">): Promise<Order> {
+  await ensureOrderExtraColumns();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -112,8 +166,9 @@ export async function createOrder(input: Omit<Order, "id" | "status" | "createdA
       `INSERT INTO orders
          (id, customer_name, customer_phone, subtotal, delivery_fee, total, zone, address,
           coords_lat, coords_lng, recipient_name, recipient_phone, is_surprise, delivery_timing,
-          delivery_date, delivery_slot, note, gift_message, payment_method, payment_status, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'nuevo')`,
+          delivery_date, delivery_slot, note, gift_message, payment_method, payment_status, status,
+          source, payment_proof)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,'nuevo',$21,$22)`,
       [
         id,
         input.customerName,
@@ -135,6 +190,8 @@ export async function createOrder(input: Omit<Order, "id" | "status" | "createdA
         input.giftMessage ?? null,
         input.paymentMethod,
         input.paymentStatus,
+        input.source ?? "web",
+        input.paymentProof ? JSON.stringify(input.paymentProof) : null,
       ]
     );
 

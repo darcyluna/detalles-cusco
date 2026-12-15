@@ -121,6 +121,41 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
                     {o.items.map((i) => `${i.quantity}x ${i.productName}`).join(", ")}
                   </p>
                   <p className="mt-1 text-foreground/60">📍 {o.zone}</p>
+                  {o.source === "whatsapp_bot" && (
+                    <p className="mt-1 text-[11px] font-semibold text-brand-leaf">🤖 Pedido de Detallito (WhatsApp)</p>
+                  )}
+                  <p
+                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      o.paymentStatus === "confirmado"
+                        ? "bg-brand-leaf-light text-brand-leaf"
+                        : "bg-brand-sun-light text-brand-sun"
+                    }`}
+                  >
+                    {o.paymentStatus === "confirmado" ? "✅ Pago confirmado" : "⏳ Pago por verificar"}
+                  </p>
+                  {o.paymentProof && (
+                    <div className="mt-1 rounded-lg bg-brand-violet-light p-2 text-[11px] text-foreground/80">
+                      <p className="font-semibold text-brand-violet">🧾 Voucher</p>
+                      {o.paymentProof.amount !== undefined && <p>Monto: S/ {o.paymentProof.amount.toFixed(2)}</p>}
+                      {o.paymentProof.payerName && <p>Nombre: {o.paymentProof.payerName}</p>}
+                      {(o.paymentProof.date || o.paymentProof.time) && (
+                        <p>Fecha: {[o.paymentProof.date, o.paymentProof.time].filter(Boolean).join(" ")}</p>
+                      )}
+                      {o.paymentProof.operationNumber && <p>N.º operación: {o.paymentProof.operationNumber}</p>}
+                      {o.paymentProof.securityCode && <p>Código: {o.paymentProof.securityCode}</p>}
+                      {o.paymentProof.imageUrl && (
+                        <a
+                          href={o.paymentProof.imageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-brand-violet underline"
+                        >
+                          Ver captura
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  {o.note && <p className="mt-1 whitespace-pre-line text-[11px] text-brand-coral-dark">{o.note}</p>}
                   <div className="mt-2 flex items-center justify-between">
                     <span className="font-semibold text-brand-coral-dark">S/ {o.total.toFixed(2)}</span>
                     <a
