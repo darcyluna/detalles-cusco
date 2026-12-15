@@ -8,8 +8,8 @@ export type DeliveryZone = {
 /**
  * Zonas y tarifas de delivery en Cusco. Tarifas confirmadas por el negocio
  * (15 dic 2026): Santiago 12, Wanchaq 10, San Sebastián 13, San Jerónimo 17,
- * Universidad Continental 20, Arco Tica Tica 18 y recojo en tienda gratis.
- * Centro Histórico, San Blas y Saylla siguen siendo valores provisionales.
+ * Universidad Continental 20, Arco Tica Tica 18, Cusco Cercado 10 y recojo
+ * en tienda gratis. Otras zonas se cotizan después de revisar la ubicación.
  *
  * El cliente puede elegir entrega inmediata (se despacha apenas se
  * confirma el pago, mínimo 1 hora) o agendar una fecha/hora futura.
@@ -22,9 +22,7 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
   { name: "San Jerónimo", fee: 17, etaMinutes: 75 },
   { name: "Arco Tica Tica", fee: 18, etaMinutes: 75 },
   { name: "Universidad Continental", fee: 20, etaMinutes: 90 },
-  { name: "Centro Histórico", fee: 12, etaMinutes: 60 },
-  { name: "San Blas", fee: 12, etaMinutes: 60 },
-  { name: "Saylla", fee: 20, etaMinutes: 90 },
+  { name: "Cusco Cercado", fee: 10, etaMinutes: 60 },
 ];
 
 function normalizeZone(name: string) {
@@ -43,6 +41,9 @@ const ZONE_ALIASES: Record<string, string> = {
   "tica tica": "Arco Tica Tica",
   tienda: "Recojo en tienda",
   recojo: "Recojo en tienda",
+  cercado: "Cusco Cercado",
+  centro: "Cusco Cercado",
+  "centro historico": "Cusco Cercado",
   wanchaq: "Wanchaq",
   huanchac: "Wanchaq",
 };
