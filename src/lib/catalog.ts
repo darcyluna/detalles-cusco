@@ -187,13 +187,17 @@ export type ProductInput = {
   emoji: string;
   image?: string | null;
   badge?: Product["badge"] | null;
+  /** URL o ruta del video real (p. ej. /videos/ramo.mp4). Si no se envía, se conserva el actual. */
+  video?: string | null;
 };
 
 export async function adminUpdateProduct(id: string, input: ProductInput): Promise<void> {
+  await ensureRealProducts();
   await query(
     `UPDATE products SET
        slug = $2, category_slug = $3, name = $4, description = $5, includes = $6,
        price = $7, compare_at_price = $8, emoji = $9, image = $10, badge = $11,
+       video = CASE WHEN $12::boolean THEN $13 ELSE video END,
        updated_at = now()
      WHERE id = $1`,
     [
@@ -208,16 +212,19 @@ export async function adminUpdateProduct(id: string, input: ProductInput): Promi
       input.emoji,
       input.image ?? null,
       input.badge ?? null,
+      input.video !== undefined,
+      input.video || null,
     ]
   );
 }
 
 export async function adminCreateProduct(input: ProductInput): Promise<string> {
+  await ensureRealProducts();
   const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   await query(
     `INSERT INTO products
-       (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, sort_order)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,
+       (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
        (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products))`,
     [
       id,
@@ -231,6 +238,7 @@ export async function adminCreateProduct(input: ProductInput): Promise<string> {
       input.emoji,
       input.image ?? null,
       input.badge ?? null,
+      input.video || null,
     ]
   );
   return id;
