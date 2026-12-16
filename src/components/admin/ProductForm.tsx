@@ -29,6 +29,7 @@ export default function ProductForm({
   const [emoji, setEmoji] = useState(initialProduct?.emoji ?? "🌸");
   const [image, setImage] = useState(initialProduct?.image ?? "");
   const [badge, setBadge] = useState(initialProduct?.badge ?? "");
+  const [video, setVideo] = useState(initialProduct?.video ?? "");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -73,6 +74,7 @@ export default function ProductForm({
       emoji,
       image: image || null,
       badge: badge || null,
+      video: video.trim() || null,
     };
 
     const res = await fetch(
@@ -214,6 +216,25 @@ export default function ProductForm({
             ))}
           </select>
         </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground/60">
+          Video real (opcional)
+        </label>
+        <input
+          type="text"
+          placeholder="/videos/ramo.mp4 o https://..."
+          className="w-full rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+          value={video}
+          onChange={(e) => setVideo(e.target.value)}
+        />
+        <p className="mt-1 text-[11px] text-foreground/50">
+          Se muestra en la ficha del producto. Déjalo vacío si no hay video.
+        </p>
+        {video.trim() && (
+          <video src={video.trim()} controls muted playsInline className="mt-2 max-h-56 rounded-lg bg-black" />
+        )}
       </div>
 
       <div>
