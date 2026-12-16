@@ -10,6 +10,7 @@ import {
 import { getProductBySlug, getAllPublishedProducts } from "@/lib/catalog";
 import { findZoneLoose } from "@/lib/delivery";
 import { notifyDispatchTeam } from "@/lib/notify";
+import { scheduleOrderSync, setOrderReferral } from "@/lib/notion-sync";
 
 /**
  * Entrada de pedidos desde el bot de WhatsApp (Detallito en SendPulse).
@@ -40,6 +41,8 @@ type BotOrderBody = {
   giftMessage?: string;
   note?: string;
   paymentMethod?: Order["paymentMethod"];
+  /** Por dónde nos conoció el cliente (Instagram, TikTok, recomendación…). */
+  origin?: string;
   payment?: PaymentProof & { amount?: number | string };
 };
 
@@ -186,6 +189,9 @@ export async function POST(request: NextRequest) {
   });
 
   await notifyDispatchTeam(order);
+  const origin = clean(body.origin, 80);
+  if (origin) await setOrderReferral(order.id, origin);
+  scheduleOrderSync(order.id);
 
   return NextResponse.json({
     duplicated: false,

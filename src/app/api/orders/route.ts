@@ -4,6 +4,7 @@ import { getProductBySlug } from "@/lib/catalog";
 import { getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { addSpecialDate } from "@/lib/customers";
 import { notifyDispatchTeam } from "@/lib/notify";
+import { scheduleOrderSync } from "@/lib/notion-sync";
 
 type OrderRequestBody = {
   customerName: string;
@@ -107,6 +108,7 @@ export async function POST(request: NextRequest) {
   }
 
   await notifyDispatchTeam(order);
+  scheduleOrderSync(order.id);
 
   return NextResponse.json({ order });
 }
