@@ -18,7 +18,13 @@ import {
   ZonesAndChannels,
   DeliveriesCard,
   AttentionCard,
+  Card,
+  ZonesTable,
+  WhenTheyBuy,
+  StrategyInsights,
 } from "@/components/admin/Overview";
+import { computeGeoInsights } from "@/lib/admin-geo";
+import DeliveryMap from "@/components/admin/DeliveryMap";
 
 export default function AdminPage() {
   return (
@@ -40,6 +46,7 @@ async function AdminContent() {
 
   const sortedOrders = [...orders].reverse();
   const m = computeDashboardMetrics(orders, customers, specialDates);
+  const g = computeGeoInsights(orders);
   const todayLabel = new Date().toLocaleDateString("es-PE", {
     timeZone: "America/Lima",
     weekday: "long",
@@ -61,6 +68,7 @@ async function AdminContent() {
             </h1>
           </div>
           <nav className="flex flex-wrap items-center gap-1">
+            <a href="#mapa" className={navLink}>Mapa</a>
             <a href="#pedidos" className={navLink}>Pedidos</a>
             <a href="#clientes" className={navLink}>Clientes</a>
             <Link href="/admin/conversations" className={navLink}>Conversaciones</Link>
@@ -83,6 +91,20 @@ async function AdminContent() {
         <div className="grid gap-4 md:grid-cols-2">
           <TopProducts m={m} />
           <ZonesAndChannels m={m} />
+        </div>
+
+        <div id="mapa" className="grid scroll-mt-4 gap-4 lg:grid-cols-3">
+          <Card title="Mapa de entregas" className="lg:col-span-2">
+            <DeliveryMap points={g.points} zones={g.zones} todayKey={m.todayKey} />
+          </Card>
+          <StrategyInsights g={g} />
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ZonesTable g={g} />
+          </div>
+          <WhenTheyBuy g={g} />
         </div>
 
         <p className="pt-2 text-xs text-foreground/45">

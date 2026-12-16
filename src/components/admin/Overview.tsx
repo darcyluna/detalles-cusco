@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { STATUS_META, type DashboardMetrics } from "@/lib/admin-metrics";
+import type { GeoInsights } from "@/lib/admin-geo";
 
 const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
 
@@ -337,6 +338,155 @@ export function AttentionCard({ m }: { m: DashboardMetrics }) {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/* ---------- Mapa y estrategia por zonas ---------- */
+
+
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+
+export function ZonesTable({ g }: { g: GeoInsights }) {
+  return (
+    <Card title="Ventas por zona (histórico)">
+      {g.zones.length === 0 ? (
+        <p className="text-sm text-foreground/45">Aún no hay pedidos.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-[11px] uppercase tracking-wider text-foreground/45">
+                <th className="pb-2 font-semibold">Zona</th>
+                <th className="pb-2 text-right font-semibold">Pedidos</th>
+                <th className="pb-2 text-right font-semibold">Ventas</th>
+                <th className="pb-2 text-right font-semibold">% ventas</th>
+                <th className="pb-2 text-right font-semibold">Ticket</th>
+                <th className="pb-2 text-right font-semibold">Clientes</th>
+                <th className="pb-2 text-right font-semibold" title="Pedidos de los últimos 30 días vs. los 30 anteriores">
+                  30 días
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/5">
+              {g.zones.map((z) => {
+                const diff = z.last30 - z.prev30;
+                return (
+                  <tr key={z.zone}>
+                    <td className="py-1.5 pr-2 font-medium text-foreground/85">{z.zone}</td>
+                    <td className="py-1.5 text-right tabular-nums">{z.orders}</td>
+                    <td className="py-1.5 text-right tabular-nums">{soles(z.revenue)}</td>
+                    <td className="py-1.5 text-right tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="hidden h-1.5 w-12 rounded-full bg-brand-neutral sm:inline-block">
+                          <span className="block h-1.5 rounded-full bg-brand-teal" style={{ width: pct(z.share) }} />
+                        </span>
+                        {pct(z.share)}
+                      </span>
+                    </td>
+                    <td className="py-1.5 text-right tabular-nums">{soles(z.avgTicket)}</td>
+                    <td className="py-1.5 text-right tabular-nums">{z.customers}</td>
+                    <td className="py-1.5 text-right tabular-nums">
+                      {z.last30}{" "}
+                      <span
+                        className={`text-xs ${
+                          diff > 0 ? "text-emerald-700" : diff < 0 ? "text-brand-coral-dark" : "text-foreground/40"
+                        }`}
+                      >
+                        {diff > 0 ? `▲${diff}` : diff < 0 ? `▼${-diff}` : "="}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function WhenTheyBuy({ g }: { g: GeoInsights }) {
+  const maxW = Math.max(1, ...g.weekday.map((d) => d.orders));
+  const maxH = Math.max(1, ...g.hours.map((d) => d.orders));
+  return (
+    <Card title="Cuándo compran">
+      <div className="flex h-24 items-end gap-2">
+        {g.weekday.map((d) => (
+          <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+            <span className="text-[10px] tabular-nums text-foreground/50">{d.orders}</span>
+            <div className="w-full rounded-t bg-brand-teal/80" style={{ height: `${Math.max(3, (d.orders / maxW) * 100)}%` }} />
+            <span className="text-[10px] text-foreground/55">{d.label}</span>
+          </div>
+        ))}
+      </div>
+      <ul className="mt-4 space-y-1.5 text-sm">
+        {g.hours.map((h) => (
+          <li key={h.label} className="flex items-center gap-2">
+            <span className="w-28 shrink-0 text-xs text-foreground/65">{h.label}</span>
+            <span className="h-1.5 flex-1 rounded-full bg-brand-neutral">
+              <span className="block h-1.5 rounded-full bg-brand-coral" style={{ width: `${(h.orders / maxH) * 100}%` }} />
+            </span>
+            <span className="w-6 text-right text-xs tabular-nums">{h.orders}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-black/5 pt-3 text-center">
+        <div>
+          <p className="text-lg font-bold text-brand-teal">{pct(g.repeatRate)}</p>
+          <p className="text-[11px] text-foreground/55">clientes que repiten</p>
+        </div>
+        <div>
+          <p className="text-lg font-bold text-brand-teal">{pct(g.scheduledShare)}</p>
+          <p className="text-[11px] text-foreground/55">pedidos agendados</p>
+        </div>
+        <div>
+          <p className="text-lg font-bold text-brand-teal">{pct(g.surpriseShare)}</p>
+          <p className="text-[11px] text-foreground/55">son sorpresa</p>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/** Lecturas automáticas para decidir dónde y cuándo invertir en publicidad o promociones. */
+export function StrategyInsights({ g }: { g: GeoInsights }) {
+  const tips: string[] = [];
+  const [top, second] = g.zones;
+  if (top) {
+    tips.push(
+      `${top.zone} es tu zona fuerte: ${pct(top.share)} de las ventas${second ? `, seguida de ${second.zone} (${pct(second.share)})` : ""}. Conviene reforzar ahí la publicidad local y la entrega rápida.`
+    );
+  }
+  const growing = [...g.zones].filter((z) => z.last30 > z.prev30).sort((a, b) => b.last30 - b.prev30 - (a.last30 - a.prev30))[0];
+  if (growing) tips.push(`${growing.zone} está creciendo (${growing.prev30} → ${growing.last30} pedidos en 30 días).`);
+  const falling = [...g.zones].filter((z) => z.last30 < z.prev30).sort((a, b) => a.last30 - a.prev30 - (b.last30 - b.prev30))[0];
+  if (falling) tips.push(`${falling.zone} bajó (${falling.prev30} → ${falling.last30}). Revisa si la competencia está entrando ahí o lanza una promo de envío.`);
+  const avgAll = g.zones.length ? g.zones.reduce((s, z) => s + z.revenue, 0) / Math.max(1, g.zones.reduce((s, z) => s + z.orders, 0)) : 0;
+  const premium = g.zones.filter((z) => z.orders >= 2 && z.avgTicket > avgAll * 1.15).sort((a, b) => b.avgTicket - a.avgTicket)[0];
+  if (premium) tips.push(`En ${premium.zone} el ticket promedio es más alto (${soles(premium.avgTicket)}): buena zona para ofrecer productos premium.`);
+  const bestDay = [...g.weekday].sort((a, b) => b.orders - a.orders)[0];
+  const bestHour = [...g.hours].sort((a, b) => b.orders - a.orders)[0];
+  if (bestDay?.orders) tips.push(`El día con más pedidos es ${bestDay.label} y la franja más fuerte es ${bestHour.label.toLowerCase()}: programa ahí tus anuncios y publicaciones.`);
+  if (g.buyers >= 5) tips.push(`${pct(g.repeatRate)} de tus clientes ya repitió. Usa los recordatorios de fechas especiales para subir la recompra.`);
+  if (g.points.length && g.exactCount / g.points.length < 0.5)
+    tips.push("Menos de la mitad de los pedidos tienen ubicación exacta. Pide la ubicación de WhatsApp para que el mapa sea más preciso.");
+
+  return (
+    <Card title="Lectura para tu estrategia">
+      {tips.length === 0 ? (
+        <p className="text-sm text-foreground/45">Cuando haya más pedidos aparecerán aquí recomendaciones por zona y horario.</p>
+      ) : (
+        <ul className="space-y-2 text-sm text-foreground/80">
+          {tips.map((t) => (
+            <li key={t} className="flex gap-2">
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-coral" />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   );
 }

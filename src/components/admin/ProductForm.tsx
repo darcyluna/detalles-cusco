@@ -180,9 +180,11 @@ export default function ProductForm({
             type="number"
             step="0.01"
             className="w-full rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+            min="0"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />
+          <p className="mt-1 text-[11px] text-foreground/50">0 = precio a consultar por WhatsApp</p>
         </div>
         <div>
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground/60">
