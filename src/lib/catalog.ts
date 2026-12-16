@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { realProducts, realProductsDic16 } from "@/data/real-products";
 
 export type Category = {
   slug: string;
@@ -19,6 +20,10 @@ export type Product = {
   emoji: string;
   image?: string;
   badge?: "Nuevo" | "Más pedido" | "Edición limitada";
+  /** Video vertical del producto real (opcional). */
+  video?: string;
+  /** Sin precio fijo todavía: se consulta por WhatsApp y no va al carrito. */
+  priceOnRequest?: boolean;
 };
 
 type ProductRow = {
@@ -33,6 +38,7 @@ type ProductRow = {
   emoji: string;
   image: string | null;
   badge: Product["badge"] | null;
+  video?: string | null;
 };
 
 function mapProduct(row: ProductRow): Product {
@@ -48,7 +54,52 @@ function mapProduct(row: ProductRow): Product {
     emoji: row.emoji,
     image: row.image ?? undefined,
     badge: row.badge ?? undefined,
+    video: row.video ?? undefined,
+    // Precio 0 = "a consultar": darcy lo fija luego desde /admin.
+    priceOnRequest: Number(row.price) <= 0,
   };
+}
+
+// --- Ramos reales: se cargan UNA vez en la base de datos para que darcy
+// edite precio, nombre y descripción desde /admin. Si luego borra uno desde
+// /admin, no vuelve a aparecer (la carga queda registrada en catalog_seeds).
+const REAL_SEEDS = [
+  { key: "real-products-2026-12-15", items: realProducts, base: -100 },
+  { key: "real-products-2026-12-16", items: realProductsDic16, base: -200 },
+];
+let seedPromise: Promise<void> | null = null;
+
+async function seedRealProducts(): Promise<void> {
+  await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS video TEXT`);
+  await query(`CREATE TABLE IF NOT EXISTS catalog_seeds (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  for (const seed of REAL_SEEDS) {
+    const claimed = await query(
+      `INSERT INTO catalog_seeds (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING key`,
+      [seed.key]
+    );
+    if (claimed.length === 0) continue;
+    for (const [i, p] of seed.items.entries()) {
+      await query(
+        `INSERT INTO products
+           (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9,$10,$11,$12)
+         ON CONFLICT (slug) DO NOTHING`,
+        [
+          p.id, p.slug, p.categorySlug, p.name, p.description, JSON.stringify(p.includes),
+          p.price, p.emoji, p.image ?? null, p.badge ?? null, p.video ?? null, seed.base + i,
+        ]
+      );
+    }
+  }
+}
+
+/** Garantiza que los ramos reales existan en la base de datos (una sola vez por instancia). */
+export function ensureRealProducts(): Promise<void> {
+  seedPromise ??= seedRealProducts().catch((err) => {
+    seedPromise = null;
+    console.error("No se pudieron cargar los ramos reales", err);
+  });
+  return seedPromise;
 }
 
 export async function getAllCategories(): Promise<Category[]> {
@@ -58,16 +109,31 @@ export async function getAllCategories(): Promise<Category[]> {
   return rows;
 }
 
-/** Categories that have at least one published (has-a-photo) product. */
-export async function getPublishedCategories(): Promise<Category[]> {
-  const rows = await query<Category>(
-    `SELECT DISTINCT c.slug, c.name, c.tagline, c.emoji, c.sort_order
-     FROM categories c
-     JOIN products p ON p.category_slug = c.slug
-     WHERE p.image IS NOT NULL
-     ORDER BY c.sort_order`
+// Las fotos del catálogo inicial (public/products/*) fueron hechas con IA.
+// darcy decidió (15-12-2026) mostrar solo productos REALES: se ocultan en la
+// tienda pública (siguen en /admin y en la base de datos) y se muestran los
+// ramos reales (cargados una vez desde src/data/real-products.ts) más
+// cualquier producto que se suba desde /admin con foto propia.
+function isAiCatalogImage(image: string | null | undefined): boolean {
+  return !!image && image.startsWith("/products/");
+}
+
+async function publishedDbProducts(): Promise<Product[]> {
+  await ensureRealProducts();
+  const rows = await query<ProductRow>(
+    `SELECT * FROM products WHERE image IS NOT NULL ORDER BY sort_order`
   );
-  return rows;
+  return rows.map(mapProduct).filter((p) => !isAiCatalogImage(p.image));
+}
+
+/** Categories that have at least one published product. */
+export async function getPublishedCategories(): Promise<Category[]> {
+  const [categories, products] = await Promise.all([
+    getAllCategories(),
+    getAllPublishedProducts(),
+  ]);
+  const used = new Set(products.map((p) => p.categorySlug));
+  return categories.filter((c) => used.has(c.slug));
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | undefined> {
@@ -79,31 +145,28 @@ export async function getCategoryBySlug(slug: string): Promise<Category | undefi
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<Product[]> {
-  const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE category_slug = $1 AND image IS NOT NULL ORDER BY sort_order`,
-    [categorySlug]
-  );
-  return rows.map(mapProduct);
+  const products = await getAllPublishedProducts();
+  return products.filter((p) => p.categorySlug === categorySlug);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
+  await ensureRealProducts();
   const rows = await query<ProductRow>(
     `SELECT * FROM products WHERE slug = $1 AND image IS NOT NULL`,
     [slug]
   );
-  return rows[0] ? mapProduct(rows[0]) : undefined;
+  const product = rows[0] ? mapProduct(rows[0]) : undefined;
+  return product && !isAiCatalogImage(product.image) ? product : undefined;
 }
 
 export async function getAllPublishedProducts(): Promise<Product[]> {
-  const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE image IS NOT NULL ORDER BY sort_order`
-  );
-  return rows.map(mapProduct);
+  return publishedDbProducts();
 }
 
 // --- Admin-only: includes unpublished (no-photo) products too ---
 
 export async function adminListProducts(): Promise<Product[]> {
+  await ensureRealProducts();
   const rows = await query<ProductRow>(`SELECT * FROM products ORDER BY sort_order`);
   return rows.map(mapProduct);
 }

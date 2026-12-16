@@ -24,7 +24,7 @@ export const blogPosts: BlogPost[] = [
       "Cómo elegir una florería con delivery en Cusco, qué zonas cubren, cuánto demora la entrega y qué revisar antes de pagar.",
     excerpt:
       "Qué revisar antes de pedir flores a domicilio en Cusco: zonas de cobertura, tiempos de entrega y cómo evitar sorpresas.",
-    coverImage: "/products/girasoles-romance-premium.png",
+    coverImage: "/real/v04.jpg",
     category: "Guías de compra",
     publishedAt: "2026-11-02",
     readingMinutes: 4,
@@ -75,7 +75,7 @@ export const blogPosts: BlogPost[] = [
       "Rangos de precio de ramos de rosas en Cusco según cantidad de flores, tipo de envoltura y si son rosas naturales o eternas.",
     excerpt:
       "Rangos de precio reales para ramos de rosas en Cusco, y qué factores hacen que un ramo cueste más o menos.",
-    coverImage: "/products/ramo-pasion-premium.png",
+    coverImage: "/real/v15.jpg",
     category: "Guías de compra",
     publishedAt: "2026-11-09",
     readingMinutes: 3,
@@ -118,7 +118,7 @@ export const blogPosts: BlogPost[] = [
       "Ideas de regalos para graduación en Cusco con delivery el mismo día: combinaciones de flores, peluches y globos que funcionan mejor.",
     excerpt:
       "Combinaciones de flores, peluches y detalles que mejor funcionan para sorprender a un graduado en Cusco.",
-    coverImage: "/products/canasta-girasoles-rosas-graduacion.png",
+    coverImage: "/real/v09.jpg",
     category: "Ideas de regalo",
     publishedAt: "2026-11-16",
     readingMinutes: 4,
@@ -160,7 +160,7 @@ export const blogPosts: BlogPost[] = [
       "Diferencias entre rosas eternas y rosas naturales: duración, cuidado, precio y para qué ocasión conviene cada una.",
     excerpt:
       "Diferencias reales entre rosas eternas y naturales, y en qué ocasión conviene elegir cada una.",
-    coverImage: "/products/ramo-eterno-princesa.png",
+    coverImage: "/real/v06.jpg",
     category: "Guías de compra",
     publishedAt: "2026-11-23",
     readingMinutes: 3,

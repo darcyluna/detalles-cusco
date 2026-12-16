@@ -4,13 +4,13 @@
   --background: #fcfbf9;
   --foreground: #1c2b28;
 
-  /* Detalles Cusco brand palette, from logo */
+  /* Detalles Cusco brand palette: exact logo colors (teal 015758, coral FB4254) */
   --color-teal: #015758;
   --color-teal-dark: #01403f;
-  --color-teal-light: #e8f1f0;
-  --color-coral: #f0525c;
-  --color-coral-dark: #d93b48;
-  --color-coral-light: #fde7e8;
+  --color-teal-light: #e6f0f0;
+  --color-coral: #fb4254;
+  --color-coral-dark: #e02a3d;
+  --color-coral-light: #ffe6e9;
   --color-cream: #fcfbf9;
   --color-neutral: #f3f1ed;
 

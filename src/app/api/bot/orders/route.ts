@@ -79,7 +79,7 @@ function normalize(text: string) {
 async function resolveItem(raw: string, quantity: number, fallbackPrice?: number): Promise<OrderItem> {
   const bySlug = await getProductBySlug(raw);
   if (bySlug) {
-    return { productSlug: bySlug.slug, productName: bySlug.name, price: bySlug.price, quantity };
+    return { productSlug: bySlug.slug, productName: bySlug.name, price: bySlug.priceOnRequest ? (fallbackPrice ?? 0) : bySlug.price, quantity };
   }
   const wanted = normalize(raw);
   const products = await getAllPublishedProducts();
@@ -87,7 +87,7 @@ async function resolveItem(raw: string, quantity: number, fallbackPrice?: number
     products.find((p) => normalize(p.name) === wanted) ??
     products.find((p) => normalize(p.name).includes(wanted) || wanted.includes(normalize(p.name)));
   if (match) {
-    return { productSlug: match.slug, productName: match.name, price: match.price, quantity };
+    return { productSlug: match.slug, productName: match.name, price: match.priceOnRequest ? (fallbackPrice ?? 0) : match.price, quantity };
   }
   return { productSlug: "sin-catalogo", productName: raw, price: fallbackPrice ?? 0, quantity };
 }

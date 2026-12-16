@@ -20,7 +20,9 @@ export async function generateMetadata({
   const product = await getProductBySlug(slug);
   if (!product) return {};
 
-  const title = `${product.name} — S/ ${product.price.toFixed(0)}`;
+  const title = product.priceOnRequest
+    ? `${product.name} — Detalles Cusco`
+    : `${product.name} — S/ ${product.price.toFixed(0)}`;
   return {
     title,
     description: product.description,
@@ -52,14 +54,19 @@ export default async function ProductPage({
     image: product.image ? `${SITE_URL}${product.image}` : undefined,
     sku: product.id,
     category: category?.name,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "PEN",
-      price: product.price,
-      availability: "https://schema.org/InStock",
-      url: `${SITE_URL}/producto/${product.slug}`,
-    },
+    offers: product.priceOnRequest
+      ? undefined
+      : {
+          "@type": "Offer",
+          priceCurrency: "PEN",
+          price: product.price,
+          availability: "https://schema.org/InStock",
+          url: `${SITE_URL}/producto/${product.slug}`,
+        },
   };
+  const whatsappMessage = product.priceOnRequest
+    ? `Hola, me interesa el ${product.name} que vi en la web. ¿Precio y disponibilidad?`
+    : productWhatsAppMessage(product.name, product.price);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
@@ -83,7 +90,8 @@ export default async function ProductPage({
       </nav>
 
       <div className="grid gap-10 sm:grid-cols-2 items-start">
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-brand-neutral">
+        <div className="space-y-4">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-brand-neutral">
           {product.image && (
             <Image
               src={product.image}
@@ -94,6 +102,20 @@ export default async function ProductPage({
               priority
             />
           )}
+        </div>
+        {product.video && (
+          <video
+            src={product.video}
+            poster={product.image}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={`Video real del ${product.name}`}
+            className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-black shadow-md"
+          />
+        )}
         </div>
 
         <div>
@@ -107,27 +129,31 @@ export default async function ProductPage({
 
           <div className="mt-5 flex items-end gap-3">
             <p className="font-display text-3xl text-brand-coral">
-              S/ {product.price.toFixed(2)}
+              {product.priceOnRequest ? "Precio por WhatsApp" : `S/ ${product.price.toFixed(2)}`}
             </p>
-            {product.compareAtPrice && (
+            {product.compareAtPrice && !product.priceOnRequest && (
               <p className="pb-1 text-lg text-foreground/40 line-through">
                 S/ {product.compareAtPrice.toFixed(2)}
               </p>
             )}
           </div>
           <p className="mt-1 text-xs text-foreground/45">
-            Imágenes referenciales, pueden existir ligeras variaciones.
+            {product.video
+              ? "Foto y video reales de un ramo armado en nuestra tienda."
+              : "Imágenes referenciales, pueden existir ligeras variaciones."}
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <AddToCartButton
-              slug={product.slug}
-              className="inline-flex items-center gap-2 rounded-md bg-brand-coral px-7 py-3.5 font-semibold text-white shadow-sm hover:bg-brand-coral-dark transition-colors"
-            >
-              Agregar al carrito
-            </AddToCartButton>
+            {!product.priceOnRequest && (
+              <AddToCartButton
+                slug={product.slug}
+                className="inline-flex items-center gap-2 rounded-md bg-brand-coral px-7 py-3.5 font-semibold text-white shadow-sm hover:bg-brand-coral-dark transition-colors"
+              >
+                Agregar al carrito
+              </AddToCartButton>
+            )}
             <a
-              href={buildWhatsAppLink(productWhatsAppMessage(product.name, product.price))}
+              href={buildWhatsAppLink(whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-md border border-brand-teal px-7 py-3.5 font-semibold text-brand-teal hover:bg-brand-teal hover:text-white transition-colors"
