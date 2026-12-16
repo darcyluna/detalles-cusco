@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { realProducts } from "@/data/real-products";
+import { realProducts, realProductsDic16 } from "@/data/real-products";
 
 export type Category = {
   slug: string;
@@ -63,28 +63,33 @@ function mapProduct(row: ProductRow): Product {
 // --- Ramos reales: se cargan UNA vez en la base de datos para que darcy
 // edite precio, nombre y descripción desde /admin. Si luego borra uno desde
 // /admin, no vuelve a aparecer (la carga queda registrada en catalog_seeds).
-const REAL_SEED_KEY = "real-products-2026-12-15";
+const REAL_SEEDS = [
+  { key: "real-products-2026-12-15", items: realProducts, base: -100 },
+  { key: "real-products-2026-12-16", items: realProductsDic16, base: -200 },
+];
 let seedPromise: Promise<void> | null = null;
 
 async function seedRealProducts(): Promise<void> {
   await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS video TEXT`);
   await query(`CREATE TABLE IF NOT EXISTS catalog_seeds (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
-  const claimed = await query(
-    `INSERT INTO catalog_seeds (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING key`,
-    [REAL_SEED_KEY]
-  );
-  if (claimed.length === 0) return;
-  for (const [i, p] of realProducts.entries()) {
-    await query(
-      `INSERT INTO products
-         (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9,$10,$11,$12)
-       ON CONFLICT (slug) DO NOTHING`,
-      [
-        p.id, p.slug, p.categorySlug, p.name, p.description, JSON.stringify(p.includes),
-        p.price, p.emoji, p.image ?? null, p.badge ?? null, p.video ?? null, -100 + i,
-      ]
+  for (const seed of REAL_SEEDS) {
+    const claimed = await query(
+      `INSERT INTO catalog_seeds (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING key`,
+      [seed.key]
     );
+    if (claimed.length === 0) continue;
+    for (const [i, p] of seed.items.entries()) {
+      await query(
+        `INSERT INTO products
+           (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9,$10,$11,$12)
+         ON CONFLICT (slug) DO NOTHING`,
+        [
+          p.id, p.slug, p.categorySlug, p.name, p.description, JSON.stringify(p.includes),
+          p.price, p.emoji, p.image ?? null, p.badge ?? null, p.video ?? null, seed.base + i,
+        ]
+      );
+    }
   }
 }
 

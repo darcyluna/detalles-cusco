@@ -10,6 +10,8 @@ import { buildWhatsAppLink } from "@/lib/whatsapp";
 
 export default function GalleryItemsGallery({ items }: { items: GalleryItem[] }) {
   const [open, setOpen] = useState<GalleryItem | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? items : items.slice(0, 12);
 
   useEffect(() => {
     if (!open) return;
@@ -21,7 +23,7 @@ export default function GalleryItemsGallery({ items }: { items: GalleryItem[] })
   return (
     <>
       <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {items.map((p) => (
+        {visible.map((p) => (
           <li key={p.id} className="group">
             <button
               type="button"
@@ -68,6 +70,17 @@ export default function GalleryItemsGallery({ items }: { items: GalleryItem[] })
           </li>
         ))}
       </ul>
+      {!showAll && items.length > visible.length && (
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="rounded-full border-2 border-brand-teal bg-white px-7 py-3 font-semibold text-brand-teal transition-all hover:bg-brand-teal hover:text-white"
+          >
+            Ver los {items.length} ramos reales
+          </button>
+        </div>
+      )}
 
       {open && (
         <div

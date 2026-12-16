@@ -33,7 +33,7 @@ const TRUST_STATS = [
 export default async function Home() {
   const categories = await getPublishedCategories();
   const heroProduct =
-    (await getProductBySlug("ramo-sol-de-cusco")) ??
+    (await getProductBySlug("ramo-rojo-gran-gala")) ??
     (await getProductsByCategory(categories[0]?.slug ?? ""))[0];
 
   const videoProducts = (await getAllPublishedProducts()).filter((p) => p.video);
@@ -49,8 +49,8 @@ export default async function Home() {
     <>
       <PromoBanner />
       <CinematicHero
-        productName={heroProduct?.name ?? "Ramo Sol de Cusco"}
-        productHref={`/producto/${heroProduct?.slug ?? "ramo-sol-de-cusco"}`}
+        productName={heroProduct?.name ?? "Ramo Rojo Gran Gala"}
+        productHref={`/producto/${heroProduct?.slug ?? "ramo-rojo-gran-gala"}`}
       />
       <div className="relative overflow-hidden bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/15 blur-3xl" />

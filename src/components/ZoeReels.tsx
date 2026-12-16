@@ -7,6 +7,10 @@ import { buildWhatsAppLink } from "@/lib/whatsapp";
 // Videos aprobados). Zoe es una presentadora generada con IA: se indica
 // siempre en pantalla. Los ramos que muestra son reales.
 const REELS = [
+  { id: "navidad-1hora", title: "¿Se te olvidó el regalo?", caption: "Tranquila: llega en 1 hora" },
+  { id: "ano-nuevo-girasoles", title: "¿Flores amarillas para el 2027?", caption: "Girasoles para recibir el año" },
+  { id: "humor-paneton", title: "¿Solo te regalan panetón?", caption: "Este año regala flores" },
+  { id: "asi-somos", title: "Así somos · Parte 1", caption: "Un pedido real, de principio a fin" },
   { id: "rosas-rojas", title: "¿Aún sin regalo?", caption: "Rosas rojas armadas a mano" },
   { id: "ramo-rosado", title: "¿Para mamá o para ti?", caption: "Rosas y margaritas en tonos suaves" },
   { id: "caja-girasoles", title: "¿Sabías esto?", caption: "Caja de girasoles, llega en 1 hora" },
