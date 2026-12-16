@@ -86,3 +86,20 @@ usa un bloque de IA "modo dueño" que extrae los datos y llama a:
 - Si `date` se entiende (20/12, 2026-12-20, 20 de diciembre, 20 dic), crea un
   recordatorio que aparece en **Recordatorios** de `/admin` con su botón de WhatsApp.
 - Respuesta: `{ok, phone, reminder: {id, monthDay} | null, dateUnderstood}`.
+
+## Copia a Notion (base Pedidos)
+
+El CRM de la web es la base principal. Cada pedido se copia solo a la base
+**Pedidos** de Notion (página "Áreas de la empresa"), que queda para consulta:
+los cambios se hacen siempre en /admin.
+
+- Al instante: cuando entra un pedido (web, WhatsApp o SendPulse) o cambia su estado.
+- Repaso diario: `/api/cron/notion-sync` a las 6:00 (hora de Lima). Con la sesión
+  de /admin abierta, entrar a esa URL fuerza un repaso al momento.
+- Columnas que llena la web: Pedido, Cliente, Teléfono, Canal de origen, Ocasión,
+  Producto, Estado, Estado de pago (la crea sola), Monto S/, Medio de pago,
+  Distrito, Fecha, Hora pedido. Las demás se llenan en Notion y nunca se pisan.
+- Canal de origen: el campo opcional `origin` del POST a `/api/bot/orders`
+  ("Instagram", "TikTok", "me recomendó una amiga"…). Sin él: "Web" o "WhatsApp directo".
+- Requiere `NOTION_TOKEN` en Vercel (integración interna de Notion conectada a
+  la página "Áreas de la empresa").
