@@ -66,8 +66,7 @@ export default function DeliveriesSection() {
             Nuestras entregas: del corazón para ti
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-foreground/70 sm:text-base">
-            Llegamos a la hora y al lugar exactos. Estas son algunas de las sonrisas que ya
-            entregamos.
+            Sonrisas reales que ya entregamos en Cusco.
           </p>
         </div>
 
