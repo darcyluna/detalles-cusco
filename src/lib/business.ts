@@ -9,9 +9,12 @@ export const BUSINESS_ADDRESS = "Av. Micaela Bastidas 404, Cusco, Perú";
 /** Horario de atención de la tienda (recojo). Los pedidos se reciben las 24 horas. */
 export const STORE_HOURS = "8:30 a. m. a 8:30 p. m.";
 
-/** Único medio de pago confirmado por ahora (Plin, transferencia y contra entrega: por confirmar). */
+/** Yape y Plin al mismo número (darcy, 17 dic). Tarjeta: solo si el cliente la pide; el equipo le pasa el dato por WhatsApp. */
 export const YAPE_NUMBER = "974 268 968";
 export const YAPE_HOLDER = "darcy luna";
+
+export const CARD_TERMS =
+  "Si prefieres pagar con tarjeta, pídelo por WhatsApp y te pasamos los datos.";
 
 export const PAYMENT_TERMS =
   "Pagas el 100 % por adelantado, o el 50 % al hacer tu pedido y el otro 50 % al recibirlo.";

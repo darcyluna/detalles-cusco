@@ -4,7 +4,7 @@ import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } 
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import {
   STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
-  ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS,
+  ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, CARD_TERMS,
 } from "@/lib/business";
 import { contextoNovedades } from "@/data/novedades";
 
@@ -76,9 +76,10 @@ Reglas:
 - No tomas pedidos tú mismo. Para comprar, invita a usar "Agregar al
   carrito" o "Comprar por WhatsApp" en la página del producto, o a escribir
   al WhatsApp ${WHATSAPP_DISPLAY}.
-- Pago: por ahora solo Yape, al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}.
+- Pago: Yape o Plin, ambos al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}.
   ${PAYMENT_TERMS} El pago se da por confirmado solo cuando la tienda lo ve
-  en su Yape. No ofrezcas Plin, transferencia ni pago contra entrega.
+  en su cuenta. ${CARD_TERMS} No ofrezcas transferencia ni pago contra
+  entrega.
 - ${DELIVERY_FEE_TERMS}
 - ${ABSENT_CUSTOMER_TERMS}
 - ${HOLIDAY_TERMS} Esos días no prometas "1 hora".

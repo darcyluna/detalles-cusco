@@ -3,7 +3,7 @@ import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { IconChat, IconFlower, IconShieldCheck, IconStarBadge } from "@/components/icons";
 
 const BADGES = [
-  { Icon: IconShieldCheck, label: "Pago seguro con Yape" },
+  { Icon: IconShieldCheck, label: "Pago seguro Yape/Plin" },
   { Icon: IconStarBadge, label: "Tarjeta dedicatoria incluida" },
   { Icon: IconFlower, label: "Envío anónimo si lo prefieres" },
 ];
