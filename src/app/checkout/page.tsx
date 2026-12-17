@@ -8,7 +8,7 @@ import { useCart } from "@/lib/cart-context";
 import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
 import { trackEvent } from "@/components/Analytics";
-import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS, HOLIDAY_TERMS } from "@/lib/business";
+import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, CARD_TERMS, DELIVERY_FEE_TERMS, HOLIDAY_TERMS } from "@/lib/business";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   ssr: false,
@@ -22,14 +22,12 @@ const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
 type PaymentMethod = "yape_plin" | "transferencia" | "efectivo";
 type DeliveryTiming = "now" | "scheduled";
 
-// Por ahora solo Yape (Ficha del negocio, 17 dic). Plin, transferencia y
-// contra entrega quedan por confirmar: se vuelven a agregar aquí cuando darcy
-// los apruebe.
+// Yape y Plin al mismo número; tarjeta solo a pedido (darcy, 17 dic).
 const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; hint: string }[] = [
   {
     value: "yape_plin",
-    label: "Yape",
-    hint: `Yapea al ${YAPE_NUMBER} (a nombre de ${YAPE_HOLDER}) y envíanos la captura por WhatsApp. ${PAYMENT_TERMS}`,
+    label: "Yape o Plin",
+    hint: `Yapea o plinea al ${YAPE_NUMBER} (a nombre de ${YAPE_HOLDER}) y envíanos la captura por WhatsApp. ${PAYMENT_TERMS} ${CARD_TERMS}`,
   },
 ];
 

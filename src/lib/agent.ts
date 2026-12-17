@@ -28,10 +28,12 @@ Reglas:
   datos de entrega (zona, dirección) → método de pago → confirmación.
 - Antes de crear el pedido, resume todo y pide confirmación explícita del
   cliente.
-- Pago: por ahora solo Yape, al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}
+- Pago: Yape o Plin, ambos al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}
   (NO es el número de este chat). ${PAYMENT_TERMS} Pídele que envíe la
-  captura del Yape por este mismo chat; el pago se da por confirmado solo
-  cuando la tienda lo ve en su Yape.
+  captura por este mismo chat; el pago se da por confirmado solo cuando la
+  tienda lo ve en su cuenta. Si el cliente pide pagar con tarjeta, dile que
+  sí y usa escalate_to_human para que el equipo le pase los datos; nunca
+  inventes datos de tarjeta ni de cuentas.
 - ${DELIVERY_FEE_TERMS}
 - ${ABSENT_CUSTOMER_TERMS}
 - ${HOLIDAY_TERMS} Esos días no prometas "1 hora".

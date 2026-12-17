@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BUSINESS_NAME, BUSINESS_ADDRESS, STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS,
-  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, COMPLAINT_POLICY,
+  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, COMPLAINT_POLICY, CARD_TERMS,
 } from "@/lib/business";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { buildWhatsAppLink, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
@@ -10,7 +10,7 @@ import { buildWhatsAppLink, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 export const metadata: Metadata = {
   title: "Envíos, pagos y reclamos",
   description:
-    "Tarifas de delivery de flores y regalos en Cusco por zona, envíos a todo el Perú, pagos con Yape y qué hacemos si tu pedido no llega como esperabas.",
+    "Tarifas de delivery de flores y regalos en Cusco por zona, envíos a todo el Perú, pagos con Yape o Plin y qué hacemos si tu pedido no llega como esperabas.",
   alternates: { canonical: "/envios-y-garantia" },
   robots: { index: true, follow: true },
 };
@@ -60,7 +60,7 @@ export default function ShippingAndGuaranteePage() {
               Tienda y recojo: {BUSINESS_ADDRESS}, de {STORE_HOURS}.
             </li>
             <li>
-              Pago con Yape al <strong>{YAPE_NUMBER}</strong> (a nombre de {YAPE_HOLDER}). {PAYMENT_TERMS}
+              Pago con Yape o Plin al <strong>{YAPE_NUMBER}</strong> (a nombre de {YAPE_HOLDER}). {PAYMENT_TERMS} {CARD_TERMS}
             </li>
             <li>{ABSENT_CUSTOMER_TERMS}</li>
           </ul>
