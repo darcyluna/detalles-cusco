@@ -2,13 +2,8 @@ import Link from "next/link";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import HeroDeliveryVideo from "@/components/HeroDeliveryVideo";
 import { HERO_ENTREGA } from "@/data/entregas";
-import { IconChat, IconFlower, IconShieldCheck, IconStarBadge } from "@/components/icons";
+import { IconChat } from "@/components/icons";
 
-const BADGES = [
-  { Icon: IconShieldCheck, label: "Pago seguro Yape/Plin" },
-  { Icon: IconStarBadge, label: "Tarjeta dedicatoria incluida" },
-  { Icon: IconFlower, label: "Envío anónimo si lo prefieres" },
-];
 
 
 /**
@@ -54,16 +49,15 @@ export default function CinematicHero() {
 
         <div className="relative self-end pb-8 pt-64 lg:order-1 lg:self-center lg:p-0">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/30 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-coral" /> Ramos reales · hechos en Cusco
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-coral" /> Entregas reales en Cusco
           </span>
           <h1 className="mt-4 font-display text-[2.15rem] leading-[1.05] drop-shadow-lg sm:text-5xl lg:text-6xl">
             Llegamos a la hora
             <span className="block text-brand-coral">y al lugar exactos</span>
             en Cusco
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 drop-shadow sm:text-base">
-            Cada detalle va del corazón a sus manos: lo armamos a mano y lo
-            entregamos en 1 hora. Mira una entrega real y coordina todo por WhatsApp.
+          <p className="mt-4 max-w-md text-base font-semibold text-white/90 drop-shadow sm:text-lg">
+            Del corazón a sus manos. Pide hoy, llega en 1 hora.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
@@ -80,23 +74,6 @@ export default function CinematicHero() {
             >
               Ver ramos reales
             </Link>
-          </div>
-          <Link
-            href="#nuestras-entregas"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 hover:underline lg:hidden"
-          >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-brand-coral" />
-            Ver más entregas reales →
-          </Link>
-          <div className="mt-7 hidden flex-wrap gap-2 sm:flex">
-            {BADGES.map(({ Icon, label }) => (
-              <span
-                key={label}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/20 backdrop-blur-sm"
-              >
-                <Icon className="h-3.5 w-3.5" /> {label}
-              </span>
-            ))}
           </div>
         </div>
       </div>
