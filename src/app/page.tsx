@@ -8,6 +8,9 @@ import PromoBanner from "@/components/PromoBanner";
 import ReviewsCta from "@/components/ReviewsCta";
 import ZoeReels from "@/components/ZoeReels";
 import CinematicHero from "@/components/CinematicHero";
+import EnamoraSection from "@/components/EnamoraSection";
+import SchoolsBanner from "@/components/SchoolsBanner";
+import { ENAMORA_CATEGORY, ENTRY_PRODUCT } from "@/data/lines";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { IconTruck, IconBolt, IconFlower, IconChat, IconGraduationCap } from "@/components/icons";
@@ -36,13 +39,19 @@ export default async function Home() {
     (await getProductBySlug("ramo-rojo-gran-gala")) ??
     (await getProductsByCategory(categories[0]?.slug ?? ""))[0];
 
+  const enamoraProducts = await getProductsByCategory(ENAMORA_CATEGORY.slug);
+  const entryProduct = await getProductBySlug(ENTRY_PRODUCT.slug);
+
   const videoProducts = (await getAllPublishedProducts()).filter((p) => p.video);
 
   const categoryCovers = await Promise.all(
     categories.map(async (c) => ({ slug: c.slug, cover: (await getProductsByCategory(c.slug))[0] }))
   );
   const categorySections = await Promise.all(
-    categories.map(async (c) => ({ category: c, items: (await getProductsByCategory(c.slug)).slice(0, 4) }))
+    categories
+      // La línea ENAMORA ya tiene su propia sección arriba.
+      .filter((c) => c.slug !== ENAMORA_CATEGORY.slug)
+      .map(async (c) => ({ category: c, items: (await getProductsByCategory(c.slug)).slice(0, 4) }))
   );
 
   return (
@@ -101,6 +110,9 @@ export default async function Home() {
           </div>
         </section>
       </div>
+
+      <EnamoraSection enamora={enamoraProducts} entry={entryProduct} />
+      <SchoolsBanner />
 
       <ZoeReels />
 

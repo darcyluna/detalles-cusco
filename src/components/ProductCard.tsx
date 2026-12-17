@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Product } from "@/lib/catalog";
 import AddToCartButton from "./AddToCartButton";
-import { buildWhatsAppLink, productWhatsAppMessage } from "@/lib/whatsapp";
+import { buildWhatsAppLink, productInquiryMessage } from "@/lib/whatsapp";
 
 export default function ProductCard({ product }: { product: Product }) {
   return (
@@ -44,11 +44,7 @@ export default function ProductCard({ product }: { product: Product }) {
       />
       )}
       <a
-        href={buildWhatsAppLink(
-          product.priceOnRequest
-            ? `Hola, me interesa el ${product.name} que vi en la web. ¿Precio y disponibilidad?`
-            : productWhatsAppMessage(product.name, product.price)
-        )}
+        href={buildWhatsAppLink(productInquiryMessage(product))}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-md bg-[#25D366]/10 px-3 py-2 text-xs font-semibold text-[#128C4A] hover:bg-[#25D366]/20 transition-colors"
