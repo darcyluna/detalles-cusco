@@ -28,16 +28,16 @@ export default function CinematicHero() {
       />
       <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-brand-teal-dark via-brand-teal-dark/80 to-brand-teal-dark/30 lg:block" />
 
-      <div className="mx-auto grid min-h-[84svh] max-w-6xl items-center gap-10 px-4 lg:min-h-[86vh] lg:grid-cols-[1.25fr_0.75fr] lg:py-12">
+      <div className="mx-auto grid max-w-6xl items-center gap-6 lg:gap-10 px-4 lg:min-h-[86vh] lg:grid-cols-[1.25fr_0.75fr] lg:py-12">
         {/* Video principal: pantalla completa en celular, marco vertical en computadora */}
-        <div className="absolute inset-0 -z-10 lg:relative lg:inset-auto lg:z-0 lg:order-2 lg:mx-auto lg:aspect-[9/16] lg:h-[66vh] lg:max-h-[700px] lg:overflow-hidden lg:rounded-[2rem] lg:shadow-2xl lg:ring-1 lg:ring-white/30">
+        <div className="relative -mx-4 h-[64svh] overflow-hidden lg:mx-auto lg:order-2 lg:aspect-[9/16] lg:h-[66vh] lg:max-h-[700px] lg:overflow-hidden lg:rounded-[2rem] lg:shadow-2xl lg:ring-1 lg:ring-white/30">
           <HeroDeliveryVideo
             src={`/videos/entregas/${HERO_ENTREGA.id}.mp4`}
             poster={`/entregas/${HERO_ENTREGA.id}.jpg`}
             label={`Video de una entrega real: ${HERO_ENTREGA.title}`}
           />
           {/* Oscurecido para leer el texto en celular */}
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-teal-dark from-25% via-brand-teal-dark/70 via-50% to-transparent to-80% lg:hidden" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-brand-teal-dark to-transparent lg:hidden" />
           <a
             href="#nuestras-entregas"
             className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-brand-teal shadow-lg backdrop-blur hover:bg-white lg:inline-flex"
@@ -47,11 +47,11 @@ export default function CinematicHero() {
           </a>
         </div>
 
-        <div className="relative self-end pb-8 pt-64 lg:order-1 lg:self-center lg:p-0">
+        <div className="relative pb-10 lg:order-1 lg:self-center lg:p-0">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/30 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-coral" /> Entregas reales en Cusco
           </span>
-          <h1 className="mt-4 font-display text-[2.15rem] leading-[1.05] drop-shadow-lg sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 font-display text-[1.9rem] leading-[1.05] drop-shadow-lg sm:text-5xl lg:text-6xl">
             Llegamos a la hora
             <span className="block text-brand-coral">y al lugar exactos</span>
             en Cusco
