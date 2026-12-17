@@ -4,6 +4,7 @@ import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } 
 import { createOrder, type Order } from "@/lib/orders";
 import { addSpecialDate } from "@/lib/customers";
 import { notifyDispatchTeam } from "@/lib/notify";
+import { scheduleOrderSync } from "@/lib/notion-sync";
 import { contextoNovedades } from "@/data/novedades";
 
 const SYSTEM_PROMPT = `Eres el asistente de ventas de Detalles Cusco, una tienda
@@ -235,6 +236,7 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<To
         paymentStatus: "por_verificar",
       });
       await notifyDispatchTeam(order);
+      scheduleOrderSync(order.id);
       return { order };
     }
     case "save_special_date": {
