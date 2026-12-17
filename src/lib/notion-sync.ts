@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { query } from "@/lib/db";
 import { getOrder, listOrders, type Order } from "@/lib/orders";
+import { listCustomers, type Customer } from "@/lib/customers";
 
 /**
  * Copia de una sola vía: CRM de la web (Postgres) → base "Pedidos" de Notion.
@@ -107,6 +108,13 @@ function ensureSyncColumns(): Promise<void> {
          ADD COLUMN IF NOT EXISTS notion_hash TEXT,
          ADD COLUMN IF NOT EXISTS referral TEXT`
     )
+      .then(() =>
+        query(
+          `ALTER TABLE customers
+             ADD COLUMN IF NOT EXISTS notion_page_id TEXT,
+             ADD COLUMN IF NOT EXISTS notion_hash TEXT`
+        )
+      )
       .then(() => undefined)
       .catch((err) => {
         columnsReady = null;
@@ -293,16 +301,95 @@ export async function setOrderReferral(orderId: string, referral: string) {
   await query("UPDATE orders SET referral = $2 WHERE id = $1", [orderId, referral.slice(0, 80)]);
 }
 
-/** Repaso completo: envía todo pedido nuevo o con cambios. */
+/**
+ * Contactos del CRM que todavía no compraron: van a Pedidos como una fila
+ * en estado "Consulta" (título CL-<teléfono>), para que Notion muestre a
+ * todos los clientes y no solo a los que ya tienen pedido.
+ */
+export function buildContactProperties(customer: Customer) {
+  const { date } = limaParts(customer.createdAt);
+  const channel = CHANNELS.find((c) => c.rx.test(customer.notes ?? ""))?.label ?? "WhatsApp directo";
+  return {
+    Pedido: { title: [{ type: "text", text: { content: `CL-${customer.phone}` } }] },
+    Cliente: text(customer.name),
+    Teléfono: { phone_number: customer.phone || null },
+    "Canal de origen": select(channel),
+    Estado: select("Consulta"),
+    Fecha: { date: { start: date } },
+  };
+}
+
+type ContactSyncState = { notion_page_id: string | null; notion_hash: string | null };
+
+export async function syncContactToNotion(customer: Customer): Promise<"created" | "updated" | "unchanged"> {
+  await ensureSyncColumns();
+  const [state] = await query<ContactSyncState>(
+    "SELECT notion_page_id, notion_hash FROM customers WHERE phone = $1",
+    [customer.phone]
+  );
+  const properties = buildContactProperties(customer);
+  const hash = createHash("sha1").update(JSON.stringify(properties)).digest("hex");
+  if (state?.notion_page_id && state.notion_hash === hash) return "unchanged";
+
+  let pageId = state?.notion_page_id ?? (await findPageByOrderId(`CL-${customer.phone}`));
+  let result: "created" | "updated";
+  if (pageId) {
+    try {
+      // Si el equipo ya cambió el estado en Notion (Cotizado, Perdido…), no se pisa.
+      const { Estado: _estado, ...rest } = properties;
+      void _estado;
+      await notion(`pages/${pageId}`, "PATCH", { properties: rest });
+      result = "updated";
+    } catch (err) {
+      if (!/40[04]/.test(String(err))) throw err;
+      pageId = undefined;
+    }
+  }
+  if (!pageId) {
+    const page = await notion<{ id: string }>("pages", "POST", {
+      parent: { database_id: databaseId() },
+      properties,
+    });
+    pageId = page.id;
+    result = "created";
+  }
+  await query("UPDATE customers SET notion_page_id = $2, notion_hash = $3 WHERE phone = $1", [
+    customer.phone,
+    pageId,
+    hash,
+  ]);
+  return result!;
+}
+
+/** Repaso completo: envía todo pedido nuevo o con cambios, y los contactos que solo consultaron. */
 export async function syncAllOrdersToNotion() {
-  const orders = await listOrders();
-  const summary = { total: orders.length, created: 0, updated: 0, unchanged: 0, failed: 0, errors: [] as string[] };
+  const [orders, customers] = await Promise.all([listOrders(), listCustomers()]);
+  const buyers = new Set(orders.map((o) => o.customerPhone));
+  const contacts = customers.filter((c) => c.totalOrders === 0 && !buyers.has(c.phone));
+  const summary = {
+    total: orders.length + contacts.length,
+    orders: orders.length,
+    contacts: contacts.length,
+    created: 0,
+    updated: 0,
+    unchanged: 0,
+    failed: 0,
+    errors: [] as string[],
+  };
   for (const order of orders) {
     try {
       summary[await syncOrderToNotion(order)]++;
     } catch (err) {
       summary.failed++;
       if (summary.errors.length < 5) summary.errors.push(`${order.id}: ${String(err)}`);
+    }
+  }
+  for (const contact of contacts) {
+    try {
+      summary[await syncContactToNotion(contact)]++;
+    } catch (err) {
+      summary.failed++;
+      if (summary.errors.length < 5) summary.errors.push(`CL-${contact.phone}: ${String(err)}`);
     }
   }
   return summary;

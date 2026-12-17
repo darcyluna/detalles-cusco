@@ -197,6 +197,14 @@ export default function CustomersPanel({ initialCustomers }: { initialCustomers:
         >
           {copied ? "¡Copiados!" : "📋 Copiar números"}
         </button>
+        <a
+          href="/api/admin/export"
+          download
+          className="rounded-full border border-brand-violet/30 bg-white px-3 py-1 font-semibold text-brand-violet hover:brightness-95"
+          title="Descarga todo el CRM (Cliente, Teléfono, Producto, Monto, Fecha) en CSV"
+        >
+          ⬇ Exportar CSV
+        </a>
       </div>
 
       {showForm && (
