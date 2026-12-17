@@ -42,7 +42,7 @@ export default async function Footer() {
             </li>
             <li>
               <Link href="/envios-y-garantia" className="hover:text-brand-coral-light">
-                Envíos y garantía
+                Envíos, pagos y reclamos
               </Link>
             </li>
             <li>

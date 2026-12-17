@@ -226,9 +226,9 @@ export default async function Home() {
             >
               envíanos la dirección por WhatsApp
             </a>{" "}
-            y te confirmamos el precio. Si tu pedido llega mal, lo reponemos sin costo.{" "}
+            y te confirmamos el precio.{" "}
             <Link href="/envios-y-garantia" className="font-semibold text-brand-teal hover:underline">
-              Ver envíos y garantía
+              Ver envíos, pagos y reclamos
             </Link>
           </p>
         </div>

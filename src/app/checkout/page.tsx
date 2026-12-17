@@ -6,8 +6,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } from "@/lib/delivery";
-import { buildWhatsAppLink, orderWhatsAppMessage, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
+import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
 import { trackEvent } from "@/components/Analytics";
+import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS, HOLIDAY_TERMS } from "@/lib/business";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   ssr: false,
@@ -21,21 +22,14 @@ const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
 type PaymentMethod = "yape_plin" | "transferencia" | "efectivo";
 type DeliveryTiming = "now" | "scheduled";
 
+// Por ahora solo Yape (Ficha del negocio, 17 dic). Plin, transferencia y
+// contra entrega quedan por confirmar: se vuelven a agregar aquí cuando darcy
+// los apruebe.
 const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; hint: string }[] = [
   {
     value: "yape_plin",
-    label: "Yape / Plin",
-    hint: `Yapea o plinea al ${WHATSAPP_DISPLAY} (mismo número de WhatsApp) y envíanos la captura por chat.`,
-  },
-  {
-    value: "transferencia",
-    label: "Transferencia bancaria",
-    hint: "Te enviamos el número de cuenta por WhatsApp.",
-  },
-  {
-    value: "efectivo",
-    label: "Efectivo / Yape contra entrega",
-    hint: "Pagas directamente al repartidor al recibir tu pedido.",
+    label: "Yape",
+    hint: `Yapea al ${YAPE_NUMBER} (a nombre de ${YAPE_HOLDER}) y envíanos la captura por WhatsApp. ${PAYMENT_TERMS}`,
   },
 ];
 
@@ -438,6 +432,9 @@ export default function CheckoutPage() {
           <p className="text-xs text-foreground/50 text-center">
             Al confirmar, se abrirá WhatsApp con el resumen de tu pedido para coordinar el
             pago y la entrega con nuestro equipo.
+          </p>
+          <p className="text-xs text-foreground/50 text-center">
+            {DELIVERY_FEE_TERMS} {HOLIDAY_TERMS}
           </p>
         </form>
 

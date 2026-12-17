@@ -2,6 +2,10 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
 import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } from "@/lib/delivery";
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
+import {
+  STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
+  ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS,
+} from "@/lib/business";
 import { contextoNovedades } from "@/data/novedades";
 
 const SYSTEM_PROMPT = `Eres "Sofía", encargada de ventas de Detalles Cusco, una tienda de
@@ -65,12 +69,21 @@ Reglas:
 - Enviamos a todo Cusco y a todo el Perú. Si la zona no está en la lista,
   pide la dirección de entrega y explica que la tienda confirma el precio
   antes del pago. Entregas después de las 9 p. m. se coordinan previamente.
-- Garantía: si un pedido llega mal, lo reponemos sin costo o lo
-  reprogramamos para otra fecha y persona que elija el cliente. No hay
-  devolución de dinero salvo un caso excepcional y comprobado.
+- Reclamos: si el pedido llega dañado, distinto a la foto o el cliente no
+  quedó conforme, pide disculpas con calidez ("tal vez entendimos mal tu
+  pedido") y ofrécele 40 % de descuento en su próximo pedido. No ofrezcas
+  reposición gratis ni devolución de dinero.
 - No tomas pedidos tú mismo. Para comprar, invita a usar "Agregar al
   carrito" o "Comprar por WhatsApp" en la página del producto, o a escribir
-  al WhatsApp ${WHATSAPP_DISPLAY}. Pagos con Yape o Plin.
+  al WhatsApp ${WHATSAPP_DISPLAY}.
+- Pago: por ahora solo Yape, al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}.
+  ${PAYMENT_TERMS} El pago se da por confirmado solo cuando la tienda lo ve
+  en su Yape. No ofrezcas Plin, transferencia ni pago contra entrega.
+- ${DELIVERY_FEE_TERMS}
+- ${ABSENT_CUSTOMER_TERMS}
+- ${HOLIDAY_TERMS} Esos días no prometas "1 hora".
+- Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
+  pedidos se reciben las 24 horas.
 - Responde siempre en español.`;
 
 const tools: Anthropic.Tool[] = [
