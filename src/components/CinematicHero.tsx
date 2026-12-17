@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import HeroDeliveryVideo from "@/components/HeroDeliveryVideo";
+import { HERO_ENTREGA } from "@/data/entregas";
 import { IconChat, IconFlower, IconShieldCheck, IconStarBadge } from "@/components/icons";
 
 const BADGES = [
@@ -8,24 +10,20 @@ const BADGES = [
   { Icon: IconFlower, label: "Envío anónimo si lo prefieres" },
 ];
 
-type Props = {
-  productName: string;
-  productHref: string;
-};
 
 /**
- * Portada a pantalla completa con un video cinematográfico real (sin IA)
- * de un ramo de la tienda. En celular el video ocupa toda la pantalla;
+ * Portada a pantalla completa con el video de una entrega real (con voz en
+ * off generada con IA, indicada en el video), pedido de darcy del 17 dic. En celular el video ocupa toda la pantalla;
  * en computadora va en un marco vertical sobre el mismo video desenfocado.
  */
-export default function CinematicHero({ productName, productHref }: Props) {
+export default function CinematicHero() {
   return (
     <section className="relative isolate overflow-hidden bg-brand-teal-dark text-white">
       {/* Fondo desenfocado (solo computadora) */}
       <video
-        className="absolute inset-0 -z-20 hidden h-full w-full scale-110 object-cover lg:block"
-        src="/videos/hero/hero-bg.mp4"
-        poster="/hero/hero-bg.jpg"
+        className="absolute inset-0 -z-20 hidden h-full w-full scale-110 object-cover blur-2xl lg:block"
+        src={`/videos/entregas/${HERO_ENTREGA.id}.mp4`}
+        poster={`/entregas/${HERO_ENTREGA.id}.jpg`}
         autoPlay
         muted
         loop
@@ -38,26 +36,20 @@ export default function CinematicHero({ productName, productHref }: Props) {
       <div className="mx-auto grid min-h-[84svh] max-w-6xl items-center gap-10 px-4 lg:min-h-[86vh] lg:grid-cols-[1.25fr_0.75fr] lg:py-12">
         {/* Video principal: pantalla completa en celular, marco vertical en computadora */}
         <div className="absolute inset-0 -z-10 lg:relative lg:inset-auto lg:z-0 lg:order-2 lg:mx-auto lg:aspect-[9/16] lg:h-[66vh] lg:max-h-[700px] lg:overflow-hidden lg:rounded-[2rem] lg:shadow-2xl lg:ring-1 lg:ring-white/30">
-          <video
-            className="h-full w-full object-cover"
-            src="/videos/hero/hero-v.mp4"
-            poster="/hero/hero-v.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-label={`Video real del ${productName}`}
+          <HeroDeliveryVideo
+            src={`/videos/entregas/${HERO_ENTREGA.id}.mp4`}
+            poster={`/entregas/${HERO_ENTREGA.id}.jpg`}
+            label={`Video de una entrega real: ${HERO_ENTREGA.title}`}
           />
           {/* Oscurecido para leer el texto en celular */}
           <div className="absolute inset-0 bg-gradient-to-t from-brand-teal-dark from-25% via-brand-teal-dark/70 via-50% to-transparent to-80% lg:hidden" />
-          <Link
-            href={productHref}
+          <a
+            href="#nuestras-entregas"
             className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-brand-teal shadow-lg backdrop-blur hover:bg-white lg:inline-flex"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-brand-coral" />
-            Video real · {productName}
-          </Link>
+            Entrega real · {HERO_ENTREGA.title}
+          </a>
         </div>
 
         <div className="relative self-end pb-8 pt-64 lg:order-1 lg:self-center lg:p-0">
@@ -65,13 +57,13 @@ export default function CinematicHero({ productName, productHref }: Props) {
             <span className="h-1.5 w-1.5 rounded-full bg-brand-coral" /> Ramos reales · hechos en Cusco
           </span>
           <h1 className="mt-4 font-display text-[2.15rem] leading-[1.05] drop-shadow-lg sm:text-5xl lg:text-6xl">
-            Flores y regalos que
-            <span className="block text-brand-coral">sí llegan a tiempo</span>
+            Llegamos a la hora
+            <span className="block text-brand-coral">y al lugar exactos</span>
             en Cusco
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 drop-shadow sm:text-base">
-            Lo que ves es lo que llega: armamos cada ramo a mano y nuestro propio
-            equipo lo entrega en 1 hora. Elige y coordina todo por WhatsApp.
+            Cada detalle va del corazón a sus manos: lo armamos a mano y lo
+            entregamos en 1 hora. Mira una entrega real y coordina todo por WhatsApp.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
@@ -90,11 +82,11 @@ export default function CinematicHero({ productName, productHref }: Props) {
             </Link>
           </div>
           <Link
-            href={productHref}
+            href="#nuestras-entregas"
             className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline-offset-4 hover:underline lg:hidden"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-brand-coral" />
-            En el video: {productName} →
+            Ver más entregas reales →
           </Link>
           <div className="mt-7 hidden flex-wrap gap-2 sm:flex">
             {BADGES.map(({ Icon, label }) => (

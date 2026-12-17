@@ -7,6 +7,7 @@ import RealProductsGallery from "@/components/RealProductsGallery";
 import PromoBanner from "@/components/PromoBanner";
 import ReviewsCta from "@/components/ReviewsCta";
 import ZoeReels from "@/components/ZoeReels";
+import DeliveriesSection from "@/components/DeliveriesSection";
 import CinematicHero from "@/components/CinematicHero";
 import EnamoraSection from "@/components/EnamoraSection";
 import SchoolsBanner from "@/components/SchoolsBanner";
@@ -35,9 +36,6 @@ const TRUST_STATS = [
 
 export default async function Home() {
   const categories = await getPublishedCategories();
-  const heroProduct =
-    (await getProductBySlug("ramo-rojo-gran-gala")) ??
-    (await getProductsByCategory(categories[0]?.slug ?? ""))[0];
 
   const enamoraProducts = await getProductsByCategory(ENAMORA_CATEGORY.slug);
   const entryProduct = await getProductBySlug(ENTRY_PRODUCT.slug);
@@ -57,10 +55,7 @@ export default async function Home() {
   return (
     <>
       <PromoBanner />
-      <CinematicHero
-        productName={heroProduct?.name ?? "Ramo Rojo Gran Gala"}
-        productHref={`/producto/${heroProduct?.slug ?? "ramo-rojo-gran-gala"}`}
-      />
+      <CinematicHero />
       <div className="relative overflow-hidden bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
         <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-coral/15 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-0 h-64 w-64 rounded-full bg-brand-teal/10 blur-3xl" />
@@ -114,6 +109,7 @@ export default async function Home() {
       <EnamoraSection enamora={enamoraProducts} entry={entryProduct} />
       <SchoolsBanner />
 
+      <DeliveriesSection />
       <ZoeReels />
 
       {categorySections.map(({ category: c, items }, sectionIndex) => (
