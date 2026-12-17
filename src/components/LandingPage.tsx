@@ -58,7 +58,7 @@ export default function LandingPage(p: Props) {
           <p className="mt-6 text-sm text-foreground/70">
             Revisa tarifas y cobertura en{" "}
             <Link href="/envios-y-garantia" className="font-semibold text-brand-coral hover:underline">
-              Envíos y garantía
+              Envíos, pagos y reclamos
             </Link>
             .
           </p>

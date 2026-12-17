@@ -23,10 +23,9 @@ export default function RemoteGiftPage() {
       ]}
       pointsTitle="Lo que debes saber"
       points={[
-        "Entregamos en toda la ciudad de Cusco con nuestro propio equipo.",
+        "Entregamos en toda la ciudad de Cusco.",
         "La tarjeta dedicatoria va incluida y el envío puede ser anónimo.",
         "Puedes agendar la entrega para una fecha especial, como un cumpleaños.",
-        "Si el pedido llega mal, lo reponemos sin costo.",
       ]}
       whatsappMessage="Hola, estoy fuera de Cusco y quiero enviar un regalo. La entrega es en: "
       ctaLabel="Pedir por WhatsApp"

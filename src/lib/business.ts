@@ -25,3 +25,7 @@ export const ABSENT_CUSTOMER_TERMS =
 /** 24, 25 y 31 de diciembre: se atiende, pero sin promesa de "1 hora". */
 export const HOLIDAY_TERMS =
   "El 24, 25 y 31 de diciembre atendemos, pero el delivery se coordina previamente o puedes recoger en tienda.";
+
+/** Política de reclamos (darcy, 17 dic): disculpa + 40 % en el próximo pedido. */
+export const COMPLAINT_POLICY =
+  "Si tu pedido llega dañado o distinto a la foto, te pedimos disculpas y te damos 40 % de descuento en tu próximo pedido.";

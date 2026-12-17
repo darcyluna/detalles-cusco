@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BUSINESS_NAME, BUSINESS_ADDRESS, STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS,
-  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS,
+  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, COMPLAINT_POLICY,
 } from "@/lib/business";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { buildWhatsAppLink, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
-  title: "Envíos y garantía de reposición",
+  title: "Envíos, pagos y reclamos",
   description:
-    "Tarifas de delivery de flores y regalos en Cusco por zona, envíos a todo el Perú y nuestra garantía: si tu pedido llega mal, lo reponemos sin costo.",
+    "Tarifas de delivery de flores y regalos en Cusco por zona, envíos a todo el Perú, pagos con Yape y qué hacemos si tu pedido no llega como esperabas.",
   alternates: { canonical: "/envios-y-garantia" },
   robots: { index: true, follow: true },
 };
@@ -21,7 +21,7 @@ export default function ShippingAndGuaranteePage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-coral">{BUSINESS_NAME}</p>
-      <h1 className="mt-2 font-display text-3xl text-brand-teal">Envíos y garantía de reposición</h1>
+      <h1 className="mt-2 font-display text-3xl text-brand-teal">Envíos, pagos y reclamos</h1>
       <p className="mt-2 text-xs text-foreground/50">Última actualización: {LAST_UPDATED}</p>
 
       <div className="mt-8 space-y-8 text-foreground/80 leading-relaxed">
@@ -83,19 +83,10 @@ export default function ShippingAndGuaranteePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 font-display text-xl text-brand-teal">Garantía de reposición</h2>
+          <h2 className="mb-3 font-display text-xl text-brand-teal">Si tu pedido no llegó como esperabas</h2>
           <p>
-            Si tu pedido llega en mal estado, escríbenos al {WHATSAPP_DISPLAY} con una foto y elige
-            una de estas opciones:
-          </p>
-          <ul className="mt-3 list-disc space-y-1.5 pl-5">
-            <li>Lo reponemos sin ningún costo.</li>
-            <li>Lo reprogramamos para otra fecha especial, para la persona que tú elijas.</li>
-          </ul>
-          <p className="mt-3">
-            No hacemos devoluciones de dinero, porque cada producto sale revisado de nuestra tienda y
-            lo entregamos nosotros mismos. Solo en un caso excepcional y comprobado se evaluará la
-            devolución del dinero.
+            Escríbenos al {WHATSAPP_DISPLAY} con una foto. {COMPLAINT_POLICY} No hacemos
+            devoluciones de dinero.
           </p>
         </section>
 
