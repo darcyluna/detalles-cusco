@@ -6,7 +6,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/catalog";
 
 type GalleryItem = Product & { occasion?: string };
-import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { buildWhatsAppLink, productInquiryMessage } from "@/lib/whatsapp";
 
 export default function GalleryItemsGallery({ items }: { items: GalleryItem[] }) {
   const [open, setOpen] = useState<GalleryItem | null>(null);
@@ -52,7 +52,7 @@ export default function GalleryItemsGallery({ items }: { items: GalleryItem[] })
             </h3>
             {p.priceOnRequest ? (
               <a
-                href={buildWhatsAppLink(`Hola, me interesa el ${p.name} que vi en la web. ¿Precio y disponibilidad?`)}
+                href={buildWhatsAppLink(productInquiryMessage(p))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-1 inline-flex text-sm font-semibold text-brand-coral hover:text-brand-coral-dark"
@@ -110,7 +110,7 @@ export default function GalleryItemsGallery({ items }: { items: GalleryItem[] })
               ✕
             </button>
             <a
-              href={buildWhatsAppLink(`Hola, me interesa el ${open.name} que vi en la web. ¿Precio y disponibilidad?`)}
+              href={buildWhatsAppLink(productInquiryMessage(open))}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 flex w-full justify-center rounded-full bg-brand-coral px-6 py-3 font-semibold text-white shadow-lg hover:bg-brand-coral-dark"

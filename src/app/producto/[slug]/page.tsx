@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getProductBySlug, getCategoryBySlug } from "@/lib/catalog";
-import { buildWhatsAppLink, productWhatsAppMessage } from "@/lib/whatsapp";
+import { buildWhatsAppLink, productInquiryMessage } from "@/lib/whatsapp";
 import AddToCartButton from "@/components/AddToCartButton";
 import { SITE_URL } from "@/lib/site";
 
@@ -64,9 +64,7 @@ export default async function ProductPage({
           url: `${SITE_URL}/producto/${product.slug}`,
         },
   };
-  const whatsappMessage = product.priceOnRequest
-    ? `Hola, me interesa el ${product.name} que vi en la web. ¿Precio y disponibilidad?`
-    : productWhatsAppMessage(product.name, product.price);
+  const whatsappMessage = productInquiryMessage(product);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
@@ -164,7 +162,7 @@ export default async function ProductPage({
 
           <div className="mt-8 grid grid-cols-1 divide-y divide-brand-teal-light rounded-xl border border-brand-teal-light bg-white text-sm text-foreground/70 sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
             <div className="flex items-center gap-2 px-4 py-3">
-              <span className="text-brand-teal">⟡</span> Entregas el mismo día
+              <span className="text-brand-teal">⟡</span> Entrega en 1 hora en Cusco
             </div>
             <div className="flex items-center gap-2 px-4 py-3">
               <span className="text-brand-teal">⟡</span> Envíos a todo Cusco

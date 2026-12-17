@@ -1,5 +1,6 @@
 import { query } from "@/lib/db";
 import { realProducts, realProductsDic16 } from "@/data/real-products";
+import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
   slug: string;
@@ -90,6 +91,27 @@ async function seedRealProducts(): Promise<void> {
         ]
       );
     }
+  }
+
+  // 17 dic: línea ENAMORA. Crea la categoría y pasa a ella los ramos reales
+  // de ENAMORA_SLUGS, solo si siguen en su categoría original (si darcy ya
+  // los movió o editó desde /admin, se respeta su cambio). Corre una sola vez.
+  const enamora = await query(
+    `INSERT INTO catalog_seeds (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING key`,
+    ["linea-enamora-2026-12-17"]
+  );
+  if (enamora.length > 0) {
+    await query(
+      `INSERT INTO categories (slug, name, tagline, emoji, sort_order)
+       VALUES ($1, $2, $3, $4, -1)
+       ON CONFLICT (slug) DO NOTHING`,
+      [ENAMORA_CATEGORY.slug, ENAMORA_CATEGORY.name, ENAMORA_CATEGORY.tagline, ENAMORA_CATEGORY.emoji]
+    );
+    await query(
+      `UPDATE products SET category_slug = $1, updated_at = now()
+       WHERE slug = ANY($2::text[]) AND category_slug = 'flores'`,
+      [ENAMORA_CATEGORY.slug, ENAMORA_SLUGS]
+    );
   }
 }
 

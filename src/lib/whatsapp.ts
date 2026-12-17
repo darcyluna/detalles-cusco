@@ -12,6 +12,22 @@ export function productWhatsAppMessage(productName: string, price: number) {
   )}). ¿Me ayudan a coordinar la entrega?`;
 }
 
+/**
+ * Texto de origen para el botón de WhatsApp de cada producto (orden del
+ * Gerente, 17 dic): siempre empieza con "Hola, vi este producto en la web"
+ * para que Sofía y el CRM sepan que el chat viene de la web.
+ */
+export const WEB_PRODUCT_ORIGIN = "Hola, vi este producto en la web";
+
+export function productInquiryMessage(product: {
+  name: string;
+  price: number;
+  priceOnRequest?: boolean;
+}) {
+  const price = product.priceOnRequest || product.price <= 0 ? "" : ` (S/ ${product.price.toFixed(2)})`;
+  return `${WEB_PRODUCT_ORIGIN}: ${product.name}${price}`;
+}
+
 export const GENERIC_WHATSAPP_MESSAGE =
   "Hola Detalles Cusco, quiero hacer un pedido. ¿Me ayudan?";
 
