@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BUSINESS_NAME } from "@/lib/business";
+import {
+  BUSINESS_NAME, BUSINESS_ADDRESS, STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS,
+  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS,
+} from "@/lib/business";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { buildWhatsAppLink, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 
@@ -12,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "15 de diciembre de 2026";
+const LAST_UPDATED = "17 de diciembre de 2026";
 
 export default function ShippingAndGuaranteePage() {
   return (
@@ -25,8 +28,7 @@ export default function ShippingAndGuaranteePage() {
         <section>
           <h2 className="mb-3 font-display text-xl text-brand-teal">Tarifas de envío en Cusco</h2>
           <p>
-            Cada pedido lo entrega nuestro propio equipo. La tarifa depende de la zona y se suma al
-            confirmar tu pedido.
+            La tarifa depende de la zona y se suma al confirmar tu pedido. {DELIVERY_FEE_TERMS}
           </p>
           <table className="mt-4 w-full overflow-hidden rounded-2xl text-sm">
             <thead className="bg-brand-teal text-left text-white">
@@ -47,6 +49,21 @@ export default function ShippingAndGuaranteePage() {
             </tbody>
           </table>
           <p className="mt-4">{NIGHT_DELIVERY_NOTE}</p>
+        </section>
+
+        <section>
+          <h2 className="mb-3 font-display text-xl text-brand-teal">Horarios, pagos y condiciones</h2>
+          <ul className="list-disc space-y-1.5 pl-5">
+            <li>Recibimos pedidos las 24 horas. {NIGHT_DELIVERY_NOTE}</li>
+            <li>{HOLIDAY_TERMS}</li>
+            <li>
+              Tienda y recojo: {BUSINESS_ADDRESS}, de {STORE_HOURS}.
+            </li>
+            <li>
+              Pago con Yape al <strong>{YAPE_NUMBER}</strong> (a nombre de {YAPE_HOLDER}). {PAYMENT_TERMS}
+            </li>
+            <li>{ABSENT_CUSTOMER_TERMS}</li>
+          </ul>
         </section>
 
         <section>
