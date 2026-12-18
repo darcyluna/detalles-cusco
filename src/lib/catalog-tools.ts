@@ -1,5 +1,6 @@
 import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
+import { ENTREGAS } from "@/data/entregas";
 
 /**
  * Herramientas de solo lectura sobre el catálogo publicado, pensadas para
@@ -28,6 +29,7 @@ function formatProduct(p: Product, categoryName: string) {
     `- ${p.name}, ${price}${before}${badge}`,
     `  Categoría: ${categoryName}. ${p.description}${includes}`.trim(),
     `  Foto: ${absoluteImage(p.image) ?? "sin foto"}`,
+    ...(p.video ? [`  Video: ${absoluteImage(p.video)}`] : []),
   ].join("\n");
 }
 
@@ -75,5 +77,21 @@ export async function searchCatalog(input: CatalogSearch): Promise<string> {
     return "No encontré productos con ese filtro. Prueba sin filtros para ver todo el catálogo.";
   }
   const header = `Catálogo actual de detallescusco.com (${list.length} productos, precios en soles):`;
-  return [header, ...list.slice(0, 40).map((p) => formatProduct(p, categoryName.get(p.categorySlug) ?? p.categorySlug))].join("\n");
+  return [
+    header,
+    ...list.slice(0, 40).map((p) => formatProduct(p, categoryName.get(p.categorySlug) ?? p.categorySlug)),
+    entregasReales(),
+  ].join("\n");
+}
+
+/**
+ * Videos de entregas reales a clientes (los mismos de la portada), para que
+ * Sofía muestre cómo llegan los pedidos. Todos pesan menos de 16 MB (límite
+ * de WhatsApp).
+ */
+function entregasReales(): string {
+  const items = ENTREGAS.filter((e) => e.kind === "video").map(
+    (e) => `- ${e.title}: ${SITE_URL}/videos/entregas/${e.id}.mp4${e.aiVoice ? " (voz generada con IA)" : ""}`
+  );
+  return ["", "Videos de entregas reales (para mostrar cómo llegan los pedidos):", ...items].join("\n");
 }
