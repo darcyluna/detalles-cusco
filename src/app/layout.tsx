@@ -8,7 +8,7 @@ import CartDrawer from "@/components/CartDrawer";
 import Analytics from "@/components/Analytics";
 import SiteChatWidget from "@/components/SiteChatWidget";
 import { CartProvider } from "@/lib/cart-context";
-import { BUSINESS_NAME, BUSINESS_ADDRESS } from "@/lib/business";
+import { BUSINESS_NAME } from "@/lib/business";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { SITE_URL, INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL } from "@/lib/site";
 
@@ -32,11 +32,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Detalles Cusco | Flores, Regalos y Delivery en Cusco",
+    default: "Flores a domicilio en Cusco en 1 hora | Detalles Cusco",
     template: "%s | Detalles Cusco",
   },
   description:
-    "Detalles Cusco: vendemos momentos. Flores, cestas y regalos personalizados con delivery propio en Cusco. Pide por WhatsApp.",
+    "Florería en Cusco con delivery propio: ramos, rosas, girasoles y regalos entregados en 1 hora en Cusco ciudad. Pide por WhatsApp y paga con Yape o Plin.",
   keywords: [
     "flores Cusco",
     "regalos Cusco",
@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     "detalles Cusco",
     "regalos a domicilio Cusco",
     "florería Cusco",
+    "flores a domicilio Cusco",
+    "ramos de flores Cusco",
+    "florería cerca de mí Cusco",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -53,6 +56,11 @@ export const metadata: Metadata = {
     url: SITE_URL,
   },
   robots: { index: true, follow: true },
+  // Código de Google Search Console (opción "Etiqueta HTML"). Se pone en
+  // Vercel como NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION; vacío no imprime nada.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 const localBusinessJsonLd = {
@@ -62,15 +70,28 @@ const localBusinessJsonLd = {
   image: `${SITE_URL}/logo-detalles-cusco.png`,
   url: SITE_URL,
   telephone: `+${WHATSAPP_NUMBER}`,
-  priceRange: "S/ 85 - S/ 250",
+  priceRange: "S/ 29.90 - S/ 250",
+  currenciesAccepted: "PEN",
+  paymentAccepted: "Yape, Plin, tarjeta",
   address: {
     "@type": "PostalAddress",
-    streetAddress: BUSINESS_ADDRESS,
+    streetAddress: "Av. Micaela Bastidas 404",
     addressLocality: "Cusco",
+    addressRegion: "Cusco",
     addressCountry: "PE",
   },
-  areaServed: "Cusco, Perú",
-  openingHours: "Mo-Su 00:00-23:59",
+  // Distritos donde entregamos (ver src/lib/delivery.ts).
+  areaServed: ["Cusco", "Wanchaq", "Santiago", "San Sebastián", "San Jerónimo", "Saylla", "Poroy"].map(
+    (name) => ({ "@type": "City", name }),
+  ),
+  // Horario real de la tienda (STORE_HOURS). Los pedidos por WhatsApp se
+  // reciben a toda hora, pero Google debe mostrar cuándo se puede recoger.
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: "08:30",
+    closes: "20:30",
+  },
   sameAs: [INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL],
 };
 
