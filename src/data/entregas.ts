@@ -20,11 +20,19 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
-    id: "entregas-18dic",
+    id: "rosas-puesto-18dic",
     kind: "video",
     date: "2026-12-18",
-    title: "Entregas de hoy",
-    caption: "Rosas rosadas a su puesto y globo de cumpleaños con peluche",
+    title: "Rosas rosadas en su trabajo",
+    caption: "Llevamos el ramo hasta su puesto, a la hora acordada",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "globo-cumpleanos-18dic",
+    kind: "video",
+    date: "2026-12-18",
+    title: "Cumpleaños con globo y peluche",
+    caption: "Rosas, peluche y globo de cumpleaños en la puerta indicada",
     aiLabel: "Voz de Zoe, generada con IA",
   },
   {
