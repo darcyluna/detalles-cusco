@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ENTREGAS, type Entrega } from "@/data/entregas";
+import { ENTREGAS_RECIENTES, fechaCorta, type Entrega } from "@/data/entregas";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 
 function DeliveryVideo({ e }: { e: Entrega }) {
@@ -71,7 +71,7 @@ export default function DeliveriesSection() {
         </div>
 
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {ENTREGAS.map((e) => (
+          {ENTREGAS_RECIENTES.map((e) => (
             <li
               key={e.id}
               className={`relative overflow-hidden rounded-2xl bg-brand-teal-dark shadow-lg ring-1 ring-black/5 ${
@@ -91,9 +91,16 @@ export default function DeliveriesSection() {
                   />
                 )}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 pt-10 text-white">
+                  {e.date && (
+                    <p className="mb-1 inline-block rounded-full bg-brand-coral px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide">
+                      Entregado el {fechaCorta(e.date)}
+                    </p>
+                  )}
                   <p className="text-sm font-semibold">{e.title}</p>
                   <p className="text-xs text-white/80">{e.caption}</p>
-                  {e.aiVoice && <p className="mt-1 text-[10px] text-white/70">Voz generada con IA</p>}
+                  {(e.aiVoice || e.aiLabel) && (
+                    <p className="mt-1 text-[10px] text-white/70">{e.aiLabel ?? "Voz generada con IA"}</p>
+                  )}
                 </div>
               </div>
             </li>

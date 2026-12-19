@@ -1,6 +1,6 @@
 import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
-import { ENTREGAS } from "@/data/entregas";
+import { ENTREGAS_RECIENTES } from "@/data/entregas";
 
 /**
  * Herramientas de solo lectura sobre el catálogo publicado, pensadas para
@@ -90,8 +90,8 @@ export async function searchCatalog(input: CatalogSearch): Promise<string> {
  * de WhatsApp).
  */
 function entregasReales(): string {
-  const items = ENTREGAS.filter((e) => e.kind === "video").map(
-    (e) => `- ${e.title}: ${SITE_URL}/videos/entregas/${e.id}.mp4${e.aiVoice ? " (voz generada con IA)" : ""}`
+  const items = ENTREGAS_RECIENTES.filter((e) => e.kind === "video").map(
+    (e) => `- ${e.title}: ${SITE_URL}/videos/entregas/${e.id}.mp4${e.aiLabel ? ` (${e.aiLabel})` : e.aiVoice ? " (voz generada con IA)" : ""}`
   );
   return ["", "Videos de entregas reales (para mostrar cómo llegan los pedidos):", ...items].join("\n");
 }

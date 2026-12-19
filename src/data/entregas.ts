@@ -12,11 +12,24 @@ export type Entrega = {
   caption: string;
   /** La voz del video es generada con IA (se indica en pantalla). */
   aiVoice?: boolean;
+  /** Etiqueta de IA más específica (p. ej. presentadora Zoe). Reemplaza a "Voz generada con IA". */
+  aiLabel?: string;
+  /** Día de la entrega (AAAA-MM-DD). Las más nuevas salen primero. */
+  date?: string;
 };
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "entregas-18dic",
+    kind: "video",
+    date: "2026-12-18",
+    title: "Entregas de hoy",
+    caption: "Rosas rosadas a su puesto y globo de cumpleaños con peluche",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "graduacion",
+    date: "2026-12-17",
     kind: "video",
     title: "Graduación · 2:00 p. m.",
     caption: "Girasoles, lirios y peluche graduado, a la hora exacta",
@@ -24,18 +37,21 @@ export const ENTREGAS: Entrega[] = [
   },
   {
     id: "sorpresa",
+    date: "2026-12-17",
     kind: "video",
     title: "Sorpresa en el salón",
     caption: "Ramo, peluche gigante y chocolates, directo a su sitio",
   },
   {
     id: "dos-ramos",
+    date: "2026-12-17",
     kind: "video",
     title: "Dos ramos, una visita",
     caption: "Girasoles y rosas rosadas, en la puerta indicada",
   },
   {
     id: "rosas-girasoles",
+    date: "2026-12-17",
     kind: "foto",
     title: "Rosas y girasoles",
     caption: "Entregado en la puerta de su casa",
@@ -43,4 +59,14 @@ export const ENTREGAS: Entrega[] = [
 ];
 
 /** Video de la portada (con voz en off). */
-export const HERO_ENTREGA = ENTREGAS[0];
+export const HERO_ENTREGA = ENTREGAS.find((e) => e.id === "graduacion") ?? ENTREGAS[0];
+
+/** Entregas para el collage: las más recientes primero (regla de darcy: se suben el mismo día). */
+export const ENTREGAS_RECIENTES = [...ENTREGAS].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+export function fechaCorta(date?: string) {
+  if (!date) return undefined;
+  const [, m, d] = date.split("-").map(Number);
+  return `${d} ${MESES[m - 1]}`;
+}
