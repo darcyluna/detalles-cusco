@@ -141,7 +141,26 @@ const INSUMOS_ACTUALES_SLUGS = [
   "canasta-aniversario-globo-dulces",
 ];
 
+/**
+ * Precios dictados por darcy en tandas (sin delivery). Cada tanda se aplica
+ * una sola vez con su propia clave; después, /admin manda.
+ */
+const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
+  {
+    key: "precios-tanda-2-2026-12-22",
+    precios: { "ramo-sol-y-oro": 49.9, "ramo-cielo-azul": 49.9, "ramo-lila-girasol": 49.9 },
+  },
+];
+
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  ...PRECIOS_DICTADOS.map(({ key, precios }) => ({
+    key,
+    run: async () => {
+      for (const [slug, price] of Object.entries(precios)) {
+        await query(`UPDATE products SET price = $2, updated_at = now() WHERE slug = $1`, [slug, price]);
+      }
+    },
+  })),
   {
     key: "insumos-actuales-2026-12-22",
     run: async () => {
