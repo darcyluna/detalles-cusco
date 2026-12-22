@@ -96,8 +96,8 @@ export const realProducts: RealProduct[] = [
   real({
     id: "real-v16", slug: "canasta-aniversario-globo-dulces", categorySlug: "ramo-con-peluche",
     name: "Canasta Aniversario con Globo y Dulces", occasion: "Aniversario, sorpresa completa",
-    description: "Canasta con peluche, chocolates y dulces, flores y globo burbuja «Feliz Aniversario».",
-    includes: ["Globo burbuja personalizado", "Peluche", "Chocolates y dulces", "Flores", DELIVERY],
+    description: "Canasta con peluche, dulces, flores y globo burbuja «Feliz Aniversario».",
+    includes: ["Globo burbuja personalizado", "Peluche", "Dulces", "Flores", DELIVERY],
     image: "/real/v16.jpg", video: "/videos/real/v16.mp4",
   }),
   real({
@@ -151,8 +151,8 @@ export const realProductsDic16: RealProduct[] = [
   real({
     id: "real-i5426", slug: "ramo-eterno-pinguino-rojo", categorySlug: "ramo-con-peluche",
     name: "Ramo Eterno Pingüino Rojo", occasion: "Ternura, novios, cumpleaños",
-    description: "Rosas eternas rojas de satén con un pingüino de peluche y chocolates. Dulce y duradero.",
-    includes: ["Rosas eternas rojas de satén", "Pingüino de peluche con gorrito", "Chocolates incluidos", DELIVERY],
+    description: "Rosas eternas rojas de satén con un pingüino de peluche. Dulce y duradero.",
+    includes: ["Rosas eternas rojas de satén", "Pingüino de peluche con gorrito", DELIVERY],
     image: "/real/i5426.jpg", video: "/videos/real/i5426.mp4",
   }),
   real({
@@ -284,8 +284,8 @@ export const realProductsDic16: RealProduct[] = [
   real({
     id: "real-i5481", slug: "ramo-lirios-amarillos-rosas", categorySlug: "flores",
     name: "Ramo Lirios Amarillos", occasion: "Cumpleaños, gracias, mamá",
-    description: "Lirios amarillos, rosas rojas, crisantemos blancos y astromelias en envoltura roja.",
-    includes: ["Lirios amarillos y rosas rojas", "Crisantemos blancos y astromelias", "Envoltura roja", DELIVERY],
+    description: "Lirios amarillos, rosas rojas y astromelias en envoltura roja.",
+    includes: ["Lirios amarillos y rosas rojas", "Astromelias", "Envoltura roja", DELIVERY],
     image: "/real/i5481.jpg", video: "/videos/real/i5481.mp4",
   }),
   real({
