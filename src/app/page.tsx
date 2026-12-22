@@ -10,7 +10,6 @@ import ZoeReels from "@/components/ZoeReels";
 import DeliveriesSection from "@/components/DeliveriesSection";
 import CinematicHero from "@/components/CinematicHero";
 import EnamoraSection from "@/components/EnamoraSection";
-import SchoolsBanner from "@/components/SchoolsBanner";
 import { ENAMORA_CATEGORY, ENTRY_PRODUCT } from "@/data/lines";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
@@ -107,7 +106,6 @@ export default async function Home() {
       </div>
 
       <EnamoraSection enamora={enamoraProducts} entry={entryProduct} />
-      <SchoolsBanner />
 
       <DeliveriesSection />
       <ZoeReels />
