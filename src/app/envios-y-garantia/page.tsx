@@ -70,7 +70,7 @@ export default function ShippingAndGuaranteePage() {
         <section>
           <h2 className="mb-3 font-display text-xl text-brand-teal">Otras zonas de Cusco</h2>
           <p>
-            Entregamos solo en Cusco ciudad. Si tu zona no está en la lista, envíanos la
+            Entregamos solo en Cusco ciudad. Si vives en Lima, en otra ciudad o en el extranjero, puedes pedir y pagar desde allá para alguien que esté en Cusco. Si tu zona no está en la lista, envíanos la
             dirección de entrega por WhatsApp y te confirmamos el precio antes de que pagues.
           </p>
           <a
