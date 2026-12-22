@@ -381,7 +381,7 @@ export const products: Product[] = [
     includes: [
       "3 girasoles frescos",
       "Flor de nube (baby's breath)",
-      "Follaje verde y eucalipto",
+      "Follaje verde y hojas de té",
       "Envoltura con lazo",
       "Etiqueta Detalles Cusco",
     ],

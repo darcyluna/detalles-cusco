@@ -113,7 +113,48 @@ async function seedRealProducts(): Promise<void> {
       [ENAMORA_CATEGORY.slug, ENAMORA_SLUGS]
     );
   }
+
+  // 22 dic: ajustes dictados por darcy. Corren una sola vez; después manda /admin.
+  for (const fix of CATALOG_FIXES) {
+    const claimed = await query(
+      `INSERT INTO catalog_seeds (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING key`,
+      [fix.key]
+    );
+    if (claimed.length > 0) await fix.run();
+  }
 }
+
+/** Precios de venta de Navidad (darcy, 22 dic), sin delivery. */
+const PRECIOS_NAVIDAD_22DIC: Record<string, number> = {
+  "ramo-sol-de-cusco": 95,
+  "ramo-rojo-gran-gala": 58,
+  "ramo-rosas-rojas-girasol": 45,
+  "ramo-girasoles-rosas-rojas-premium": 48,
+  "ramo-girasol-rosas-rojas": 32,
+  "ramo-girasoles-mariposa": 45,
+};
+
+const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    key: "precios-navidad-2026-12-22",
+    run: async () => {
+      for (const [slug, price] of Object.entries(PRECIOS_NAVIDAD_22DIC)) {
+        await query(`UPDATE products SET price = $2, updated_at = now() WHERE slug = $1`, [slug, price]);
+      }
+    },
+  },
+  {
+    // darcy: no usamos eucalipto, el follaje es de hojas de té.
+    key: "f19-hojas-de-te-2026-12-22",
+    run: () =>
+      query(
+        `UPDATE products
+            SET includes = replace(includes::text, 'Follaje verde y eucalipto', 'Follaje verde y hojas de té')::jsonb,
+                updated_at = now()
+          WHERE includes::text LIKE '%eucalipto%'`
+      ),
+  },
+];
 
 /** Garantiza que los ramos reales existan en la base de datos (una sola vez por instancia). */
 export function ensureRealProducts(): Promise<void> {
