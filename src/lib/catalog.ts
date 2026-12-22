@@ -209,6 +209,18 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-graduacion-pinguino-feliz": 74.9,
     },
   },
+  {
+    key: "precios-eternos-2026-12-22",
+    precios: {
+      "ramo-eterno-pinguino-rojo": 89.9,
+      "ramo-eterno-graduado-dorado": 99.9,
+      "ramo-eterno-azul-campeon": 99.9,
+      "ramo-eterno-heroe": 119.9,
+      "ramo-eterno-reina": 149.9,
+      "ramo-eterno-cumpleanos-rojo": 249.9,
+      "ramo-eterno-quieres-ser-mi-novia": 299.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
