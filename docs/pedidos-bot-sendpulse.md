@@ -103,3 +103,17 @@ los cambios se hacen siempre en /admin.
   ("Instagram", "TikTok", "me recomendó una amiga"…). Sin él: "Web" o "WhatsApp directo".
 - Requiere `NOTION_TOKEN` en Vercel (integración interna de Notion conectada a
   la página "Áreas de la empresa").
+
+## Pago con Yape por enlace (Culqi)
+
+Cuando están `CULQI_PUBLIC_KEY` y `CULQI_SECRET_KEY` en Vercel, la respuesta de
+`POST /api/bot/orders` trae `payUrl`: un enlace firmado
+`https://detallescusco.com/pagar/<pedido>?t=<firma>` que el bot le envía al cliente.
+
+- Para registrar el pedido ANTES del pago, enviar `"paymentMethod": "link_pago"`:
+  el pedido entra con pago `pendiente` (sin voucher).
+- El cliente escribe su celular y el código de aprobación de Yape. El servidor cobra
+  el monto guardado del pedido (no el del navegador) y solo si Culqi responde
+  `venta_exitosa` con el mismo monto, el pedido pasa a pago `confirmado` y llega un
+  aviso al WhatsApp interno.
+- Con llaves `sk_test_`/`pk_test_` la página muestra "Modo de prueba".

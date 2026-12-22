@@ -11,6 +11,7 @@ import { getProductBySlug, getAllPublishedProducts } from "@/lib/catalog";
 import { findZoneLoose } from "@/lib/delivery";
 import { notifyDispatchTeam } from "@/lib/notify";
 import { scheduleOrderSync, setOrderReferral } from "@/lib/notion-sync";
+import { culqiEnabled, payUrl } from "@/lib/culqi";
 
 /**
  * Entrada de pedidos desde el bot de WhatsApp (Detallito en SendPulse).
@@ -159,7 +160,9 @@ export async function POST(request: NextRequest) {
   if (proof.amount !== undefined && Math.abs(proof.amount - total) > 0.5) {
     warnings.push(`El voucher dice S/ ${proof.amount.toFixed(2)} y el total calculado es S/ ${total.toFixed(2)}.`);
   }
-  if (!proof.operationNumber) warnings.push("Sin número de operación: revisar la captura.");
+  // "link_pago": el cliente paga después con el enlace de Yape (Culqi); no hay voucher todavía.
+  const payByLink = body.paymentMethod === "link_pago";
+  if (!proof.operationNumber && !payByLink) warnings.push("Sin número de operación: revisar la captura.");
 
   const isSurprise = body.isSurprise === true || String(body.isSurprise).toLowerCase() === "true" || String(body.isSurprise).toLowerCase() === "si";
   const deliveryDate = clean(body.deliveryDate, 40);
@@ -183,7 +186,7 @@ export async function POST(request: NextRequest) {
     giftMessage: clean(body.giftMessage, 500),
     note: [clean(body.note, 500), ...warnings.map((w) => `⚠️ ${w}`)].filter(Boolean).join("\n") || undefined,
     paymentMethod: body.paymentMethod ?? "yape_plin",
-    paymentStatus: "por_verificar",
+    paymentStatus: payByLink ? "pendiente" : "por_verificar",
     source: "whatsapp_bot",
     paymentProof: proof,
   });
@@ -196,6 +199,8 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     duplicated: false,
     order: { id: order.id, total: order.total, deliveryFee: order.deliveryFee, paymentStatus: order.paymentStatus },
+    // Enlace para pagar con Yape vía Culqi (solo si las llaves están en Vercel y hay monto).
+    payUrl: culqiEnabled() && order.total > 0 ? payUrl(order.id) : null,
     warnings,
   });
 }
