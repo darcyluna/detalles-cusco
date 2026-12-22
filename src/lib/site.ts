@@ -17,4 +17,4 @@ export const TIKTOK_URL = "https://www.tiktok.com/@detalles.cusco75";
  */
 export const GOOGLE_REVIEW_URL = "";
 
-export const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597108231328";
+export const FACEBOOK_URL = "https://www.facebook.com/1375646265641407";
