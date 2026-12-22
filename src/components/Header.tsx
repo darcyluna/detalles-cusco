@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getPublishedCategories } from "@/lib/catalog";
 import { WHATSAPP_DISPLAY, buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import CartButton from "./CartButton";
+import ProductSearch from "./ProductSearch";
 import SocialLinks from "./SocialLinks";
 import { IconTruck, IconChat, IconFlower, IconBolt } from "./icons";
 
@@ -59,6 +60,7 @@ export default async function Header() {
           >
             WhatsApp {WHATSAPP_DISPLAY}
           </a>
+          <ProductSearch />
           <CartButton />
         </div>
       </div>
