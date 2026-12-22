@@ -152,7 +152,12 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
   },
   {
     key: "precios-tanda-3-2026-12-22",
-    precios: { "caja-sol-radiante": 54.99, "ramo-fucsia-girasoles-grande": 74.99, "ramo-girasoles-fucsia": 49.99 },
+    precios: { "caja-sol-radiante": 79.9, "ramo-fucsia-girasoles-grande": 74.99, "ramo-girasoles-fucsia": 49.99 },
+  },
+  {
+    // darcy corrigió: Caja Sol Radiante es S/ 79,90 (no 54,99).
+    key: "precio-caja-sol-radiante-2026-12-22",
+    precios: { "caja-sol-radiante": 79.9 },
   },
 ];
 
