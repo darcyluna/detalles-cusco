@@ -72,6 +72,8 @@ let seedPromise: Promise<void> | null = null;
 
 async function seedRealProducts(): Promise<void> {
   await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS video TEXT`);
+  // Ocultar sin borrar: el producto queda en la base y en /admin, pero no en la tienda.
+  await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT false`);
   await query(`CREATE TABLE IF NOT EXISTS catalog_seeds (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   for (const seed of REAL_SEEDS) {
     const claimed = await query(
@@ -159,9 +161,28 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precio-caja-sol-radiante-2026-12-22",
     precios: { "caja-sol-radiante": 79.9 },
   },
+  {
+    key: "precios-tanda-4-2026-12-22",
+    precios: {
+      "ramo-amor-clasico": 68,
+      "ramo-dulce-encanto": 68,
+      "ramo-lavanda": 65,
+      "ramo-primavera-rosa": 40,
+      "ramo-rojo-clasico-mini-rosas": 49.9,
+      "ramo-romance-rosa": 49.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    // darcy (22 dic): ya no se ofrecen. Se ocultan, no se borran (hidden = false los devuelve).
+    key: "ocultar-lirios-gala-2026-12-22",
+    run: () =>
+      query(`UPDATE products SET hidden = true, updated_at = now() WHERE slug = ANY($1)`, [
+        ["ramo-lirios-amarillos-rosas", "ramo-lirios-rosados", "ramo-rosas-rojas-gala"],
+      ]),
+  },
   ...PRECIOS_DICTADOS.map(({ key, precios }) => ({
     key,
     run: async () => {
@@ -245,7 +266,7 @@ function isAiCatalogImage(image: string | null | undefined): boolean {
 async function publishedDbProducts(): Promise<Product[]> {
   await ensureRealProducts();
   const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE image IS NOT NULL ORDER BY sort_order`
+    `SELECT * FROM products WHERE image IS NOT NULL AND hidden IS NOT TRUE ORDER BY sort_order`
   );
   return rows.map(mapProduct).filter((p) => !isAiCatalogImage(p.image));
 }
@@ -276,7 +297,7 @@ export async function getProductsByCategory(categorySlug: string): Promise<Produ
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
   await ensureRealProducts();
   const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE slug = $1 AND image IS NOT NULL`,
+    `SELECT * FROM products WHERE slug = $1 AND image IS NOT NULL AND hidden IS NOT TRUE`,
     [slug]
   );
   const product = rows[0] ? mapProduct(rows[0]) : undefined;
