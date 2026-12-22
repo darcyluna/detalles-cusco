@@ -7,6 +7,17 @@ import { realProducts, realProductsDic16 } from "@/data/real-products";
 const OCCASIONS = new Map([...realProducts, ...realProductsDic16].map((p) => [p.slug, p.occasion]));
 
 /**
+ * Ramos con girasoles que se ofrecen para Navidad (darcy, 22 dic), en orden de
+ * prioridad: si la búsqueda dice "navidad", salen primero y en este orden.
+ */
+const NAVIDAD_PRIORIDAD = [
+  "ramo-rojo-gran-gala", "ramo-girasoles-rosas-rojas-premium", "ramo-girasoles-mariposa",
+  "ramo-rosas-rojas-girasol", "ramo-girasol-rosas-rojas", "ramo-sol-de-cusco",
+  "ramo-sol-y-oro", "caja-sol-radiante", "ramo-girasoles-fucsia",
+  "ramo-fucsia-girasoles-grande", "ramo-cielo-azul", "ramo-lila-girasol",
+];
+
+/**
  * Herramientas de solo lectura sobre el catálogo publicado, pensadas para
  * el agente de WhatsApp (Sofía en SendPulse) vía MCP. Así Sofía siempre ve los
  * mismos productos, precios y fotos que la web, sin copiarlos a mano.
@@ -75,6 +86,13 @@ export async function searchCatalog(input: CatalogSearch): Promise<string> {
         })
         .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score);
+      if (words.some((w) => w.startsWith("navid"))) {
+        const rank = (slug: string) => {
+          const i = NAVIDAD_PRIORIDAD.indexOf(slug);
+          return i === -1 ? Infinity : i;
+        };
+        scored.sort((a, b) => rank(a.p.slug) - rank(b.p.slug) || b.score - a.score);
+      }
       list = scored.map((x) => x.p);
     }
   }
