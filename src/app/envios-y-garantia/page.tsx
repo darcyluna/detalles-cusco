@@ -86,8 +86,12 @@ export default function ShippingAndGuaranteePage() {
         <section>
           <h2 className="mb-3 font-display text-xl text-brand-teal">Si tu pedido no llegó como esperabas</h2>
           <p>
-            Escríbenos al {WHATSAPP_DISPLAY} con una foto. {COMPLAINT_POLICY} No hacemos
-            devoluciones de dinero.
+            Escríbenos al {WHATSAPP_DISPLAY} con una foto. {COMPLAINT_POLICY} También puedes dejar tu
+            reclamo en nuestro{" "}
+            <Link href="/libro-de-reclamaciones" className="font-semibold text-brand-coral hover:underline">
+              Libro de Reclamaciones
+            </Link>
+            .
           </p>
         </section>
 

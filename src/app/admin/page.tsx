@@ -73,6 +73,7 @@ async function AdminContent() {
             <a href="#clientes" className={navLink}>Clientes</a>
             <Link href="/admin/conversations" className={navLink}>Conversaciones</Link>
             <Link href="/admin/products" className={navLink}>Catálogo</Link>
+            <Link href="/admin/reclamos" className={navLink}>Reclamos</Link>
             <LogoutButton />
           </nav>
         </div>
