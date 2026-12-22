@@ -193,7 +193,7 @@ export default async function Home() {
           <div className="text-center">
             <h2 className="font-display text-2xl sm:text-3xl text-brand-teal">Envíos en Cusco</h2>
             <p className="mt-2 text-foreground/70">
-              Tarifa fija por zona, entregado por nuestro propio equipo. El costo se suma al confirmar tu pedido.
+              Tarifa estándar por zona; puede variar según la ubicación exacta. El costo se suma al confirmar tu pedido.
             </p>
           </div>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

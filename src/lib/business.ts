@@ -20,7 +20,7 @@ export const PAYMENT_TERMS =
   "Pagas el 100 % por adelantado, o el 50 % al hacer tu pedido y el otro 50 % al recibirlo.";
 
 export const DELIVERY_FEE_TERMS =
-  "El precio del producto no incluye el delivery: el envío se suma según el distrito. Si pides varios productos para una sola dirección, pagas un solo delivery.";
+  "El precio del producto no incluye el delivery: el envío se suma según el distrito y puede variar según la ubicación exacta. Si pides varios productos para una sola dirección, pagas un solo delivery.";
 
 export const ABSENT_CUSTOMER_TERMS =
   "Si nadie recibe el pedido o la dirección está errada, reprogramar la entrega tiene un costo adicional (un nuevo envío según el distrito).";
