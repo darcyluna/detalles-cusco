@@ -1,5 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkAdminPassword, isAdminPasswordConfigured, ADMIN_COOKIE } from "@/lib/admin-auth";
+import {
+  ADMIN_COOKIE,
+  ADMIN_SESSION_SECONDS,
+  checkAdminPassword,
+  clearLoginFailures,
+  createAdminSession,
+  isAdminPasswordConfigured,
+  isLoginBlocked,
+  recordLoginFailure,
+} from "@/lib/admin-auth";
+
+function clientIp(request: NextRequest) {
+  return (
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "desconocida"
+  );
+}
 
 export async function POST(request: NextRequest) {
   if (!isAdminPasswordConfigured()) {
@@ -9,18 +26,27 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { password } = await request.json();
+  const ip = clientIp(request);
+  if (await isLoginBlocked(ip)) {
+    return NextResponse.json(
+      { error: "Demasiados intentos. Espera 15 minutos y vuelve a intentar." },
+      { status: 429 }
+    );
+  }
 
-  if (!checkAdminPassword(password)) {
+  const body = await request.json().catch(() => ({}));
+  if (!checkAdminPassword((body as { password?: unknown }).password)) {
+    await recordLoginFailure(ip);
     return NextResponse.json({ error: "Contraseña incorrecta." }, { status: 401 });
   }
 
+  await clearLoginFailures(ip);
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(ADMIN_COOKIE, "ok", {
+  response.cookies.set(ADMIN_COOKIE, createAdminSession()!, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 60 * 60 * 8, // 8 hours
+    maxAge: ADMIN_SESSION_SECONDS,
     path: "/",
   });
   return response;
