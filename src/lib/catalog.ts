@@ -150,6 +150,10 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precios-tanda-2-2026-12-22",
     precios: { "ramo-sol-y-oro": 49.9, "ramo-cielo-azul": 49.9, "ramo-lila-girasol": 49.9 },
   },
+  {
+    key: "precios-tanda-3-2026-12-22",
+    precios: { "caja-sol-radiante": 54.99, "ramo-fucsia-girasoles-grande": 74.99, "ramo-girasoles-fucsia": 49.99 },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
