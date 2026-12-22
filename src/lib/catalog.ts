@@ -221,6 +221,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-eterno-quieres-ser-mi-novia": 299.9,
     },
   },
+  {
+    // darcy aprobó subirlos para ganar ~40 %.
+    key: "precios-eternos-ajuste-2026-12-22",
+    precios: {
+      "ramo-eterno-azul-campeon": 149.9,
+      "ramo-eterno-cumpleanos-rojo": 349.9,
+      "ramo-eterno-quieres-ser-mi-novia": 429.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
