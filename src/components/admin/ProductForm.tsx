@@ -30,6 +30,7 @@ export default function ProductForm({
   const [image, setImage] = useState(initialProduct?.image ?? "");
   const [badge, setBadge] = useState(initialProduct?.badge ?? "");
   const [video, setVideo] = useState(initialProduct?.video ?? "");
+  const [stock, setStock] = useState(initialProduct?.stock?.toString() ?? "");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -75,6 +76,7 @@ export default function ProductForm({
       image: image || null,
       badge: badge || null,
       video: video.trim() || null,
+      stock: stock.trim() === "" ? null : Number(stock),
     };
 
     const res = await fetch(
@@ -215,6 +217,21 @@ export default function ProductForm({
               </option>
             ))}
           </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground/60">
+            Stock disponible (opcional)
+          </label>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Vacío = sin límite"
+            className="w-full rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+            value={stock}
+            onChange={(e) => setStock(e.target.value)}
+          />
+          <p className="mt-1 text-xs text-foreground/50">Réstale 1 en cada venta confirmada. En 0 la web dice &quot;Agotado&quot;.</p>
         </div>
       </div>
 

@@ -60,7 +60,7 @@ export default async function ProductPage({
           "@type": "Offer",
           priceCurrency: "PEN",
           price: product.price,
-          availability: "https://schema.org/InStock",
+          availability: product.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
           url: `${SITE_URL}/producto/${product.slug}`,
         },
   };
@@ -135,6 +135,13 @@ export default async function ProductPage({
               </p>
             )}
           </div>
+          {product.stock !== undefined && (
+            <p className="mt-2 text-sm font-semibold text-brand-coral-dark">
+              {product.stock > 0
+                ? `Edición limitada: solo quedan ${product.stock} ramos.`
+                : "Agotado: se vendieron todos los ramos de esta edición."}
+            </p>
+          )}
           <p className="mt-1 text-xs text-foreground/45">
             {product.video
               ? "Foto y video reales de un ramo armado en nuestra tienda."
@@ -142,7 +149,7 @@ export default async function ProductPage({
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            {!product.priceOnRequest && (
+            {!product.priceOnRequest && product.stock !== 0 && (
               <AddToCartButton
                 slug={product.slug}
                 className="inline-flex items-center gap-2 rounded-md bg-brand-coral px-7 py-3.5 font-semibold text-white shadow-sm hover:bg-brand-coral-dark transition-colors"

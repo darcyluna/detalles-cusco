@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22 } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
@@ -25,6 +25,8 @@ export type Product = {
   video?: string;
   /** Sin precio fijo todavía: se consulta por WhatsApp y no va al carrito. */
   priceOnRequest?: boolean;
+  /** Unidades disponibles. undefined = sin límite; 0 = agotado. */
+  stock?: number;
 };
 
 type ProductRow = {
@@ -40,6 +42,7 @@ type ProductRow = {
   image: string | null;
   badge: Product["badge"] | null;
   video?: string | null;
+  stock?: number | null;
 };
 
 function mapProduct(row: ProductRow): Product {
@@ -58,6 +61,7 @@ function mapProduct(row: ProductRow): Product {
     video: row.video ?? undefined,
     // Precio 0 = "a consultar": darcy lo fija luego desde /admin.
     priceOnRequest: Number(row.price) <= 0,
+    stock: row.stock == null ? undefined : Number(row.stock),
   };
 }
 
@@ -67,6 +71,7 @@ function mapProduct(row: ProductRow): Product {
 const REAL_SEEDS = [
   { key: "real-products-2026-12-15", items: realProducts, base: -100 },
   { key: "real-products-2026-12-16", items: realProductsDic16, base: -200 },
+  { key: "real-products-2026-12-22", items: realProductsDic22, base: -300 },
 ];
 let seedPromise: Promise<void> | null = null;
 
@@ -74,6 +79,8 @@ async function seedRealProducts(): Promise<void> {
   await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS video TEXT`);
   // Ocultar sin borrar: el producto queda en la base y en /admin, pero no en la tienda.
   await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT false`);
+  // Stock limitado (NULL = sin límite). Se ajusta en /admin; en 0 la web dice "Agotado".
+  await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock INTEGER`);
   await query(`CREATE TABLE IF NOT EXISTS catalog_seeds (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   for (const seed of REAL_SEEDS) {
     const claimed = await query(
@@ -84,12 +91,13 @@ async function seedRealProducts(): Promise<void> {
     for (const [i, p] of seed.items.entries()) {
       await query(
         `INSERT INTO products
-           (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9,$10,$11,$12)
+           (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order, stock)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,$8,$9,$10,$11,$12,$13)
          ON CONFLICT (slug) DO NOTHING`,
         [
           p.id, p.slug, p.categorySlug, p.name, p.description, JSON.stringify(p.includes),
           p.price, p.emoji, p.image ?? null, p.badge ?? null, p.video ?? null, seed.base + i,
+          p.stock ?? null,
         ]
       );
     }
@@ -348,6 +356,8 @@ export type ProductInput = {
   badge?: Product["badge"] | null;
   /** URL o ruta del video real (p. ej. /videos/ramo.mp4). Si no se envía, se conserva el actual. */
   video?: string | null;
+  /** Unidades disponibles; null o vacío = sin límite. Si no se envía, se conserva el actual. */
+  stock?: number | null;
 };
 
 export async function adminUpdateProduct(id: string, input: ProductInput): Promise<void> {
@@ -357,6 +367,7 @@ export async function adminUpdateProduct(id: string, input: ProductInput): Promi
        slug = $2, category_slug = $3, name = $4, description = $5, includes = $6,
        price = $7, compare_at_price = $8, emoji = $9, image = $10, badge = $11,
        video = CASE WHEN $12::boolean THEN $13 ELSE video END,
+       stock = CASE WHEN $14::boolean THEN $15 ELSE stock END,
        updated_at = now()
      WHERE id = $1`,
     [
@@ -373,6 +384,8 @@ export async function adminUpdateProduct(id: string, input: ProductInput): Promi
       input.badge ?? null,
       input.video !== undefined,
       input.video || null,
+      input.stock !== undefined,
+      input.stock == null || Number.isNaN(Number(input.stock)) ? null : Math.max(0, Math.floor(Number(input.stock))),
     ]
   );
 }
@@ -382,9 +395,9 @@ export async function adminCreateProduct(input: ProductInput): Promise<string> {
   const id = `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   await query(
     `INSERT INTO products
-       (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order)
+       (id, slug, category_slug, name, description, includes, price, compare_at_price, emoji, image, badge, video, sort_order, stock)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,
-       (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products))`,
+       (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products), $13)`,
     [
       id,
       input.slug,
@@ -398,6 +411,7 @@ export async function adminCreateProduct(input: ProductInput): Promise<string> {
       input.image ?? null,
       input.badge ?? null,
       input.video || null,
+      input.stock == null || Number.isNaN(Number(input.stock)) ? null : Math.max(0, Math.floor(Number(input.stock))),
     ]
   );
   return id;

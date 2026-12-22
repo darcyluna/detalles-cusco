@@ -304,4 +304,18 @@ export const realProductsDic16: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic16, ...realProducts].filter((p) => p.video);
+// 22 dic (darcy): ramo de lanzamiento, solo 20 unidades.
+export const realProductsDic22: RealProduct[] = [
+  real({
+    id: "real-r20", slug: "ramo-20-rosas-rojas", categorySlug: "flores",
+    name: "Ramo 20 Rosas Rojas", occasion: "Amor, aniversario, Navidad, pedida, reconciliación",
+    description: "20 rosas rojas naturales y totalmente frescas, con gypsophila y envoltura roja con borde dorado. Lleva su dedicatoria impresa. Edición de lanzamiento: solo 20 ramos.",
+    includes: ["20 rosas rojas naturales y frescas", "Gypsophila (velo de novia)", "Envoltura roja con borde dorado", "Dedicatoria impresa", "Entrega en Cusco el mismo día"],
+    image: "/real/ramo-20-rosas-rojas.jpg",
+    badge: "Edición limitada",
+    price: 79.9,
+    stock: 20,
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
