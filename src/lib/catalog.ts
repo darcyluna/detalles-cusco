@@ -177,6 +177,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precio-rojo-clasico-2026-12-22",
     precios: { "ramo-rojo-clasico-mini-rosas": 65 },
   },
+  {
+    key: "precios-tanda-5-2026-12-22",
+    precios: {
+      "bolso-floral-primavera": 45,
+      "bolso-rosas-rojas": 35,
+      "canasta-aniversario-globo-dulces": 85,
+      "canasta-pasion-rosas-lirios": 89.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
