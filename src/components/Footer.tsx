@@ -95,6 +95,13 @@ export default async function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-4 text-center text-xs text-white/55">
+        <Link
+          href="/libro-de-reclamaciones"
+          className="mb-3 inline-flex items-center gap-2 rounded-md border border-white/30 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
+        >
+          📕 Libro de Reclamaciones
+        </Link>
+        <br />
         <Link href="/privacidad" className="hover:text-white/80">
           Política de Privacidad
         </Link>

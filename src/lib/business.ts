@@ -29,6 +29,9 @@ export const ABSENT_CUSTOMER_TERMS =
 export const HOLIDAY_TERMS =
   "El 24, 25 y 31 de diciembre atendemos, pero el delivery se coordina previamente o puedes recoger en tienda.";
 
-/** Política de reclamos (darcy, 17 dic): disculpa + 40 % en el próximo pedido. */
+/**
+ * Política de reclamos (darcy, 17 y 22 dic). No decir que no se devuelve dinero:
+ * el Código del Consumidor (art. 97) da ese derecho; si alguien lo pide, pasa a darcy o Yuliana.
+ */
 export const COMPLAINT_POLICY =
-  "Si tu pedido llega dañado o distinto a la foto, te pedimos disculpas y te damos 40 % de descuento en tu próximo pedido.";
+  "Si tu pedido llega completamente dañado, te pedimos disculpas y tú eliges: te lo rehacemos o te damos de 40 % a 50 % de descuento en tu próxima compra. Si llega con un daño menor o distinto a la foto, te pedimos disculpas y te damos 40 % de descuento en tu próximo pedido.";
