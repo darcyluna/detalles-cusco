@@ -10,7 +10,7 @@ import { buildWhatsAppLink, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 export const metadata: Metadata = {
   title: "Envíos, pagos y reclamos",
   description:
-    "Tarifas de delivery de flores y regalos en Cusco por zona, envíos a todo el Perú, pagos con Yape o Plin y qué hacemos si tu pedido no llega como esperabas.",
+    "Tarifas de delivery de flores y regalos en Cusco por zona, solo en Cusco ciudad, pagos con Yape o Plin y qué hacemos si tu pedido no llega como esperabas.",
   alternates: { canonical: "/envios-y-garantia" },
   robots: { index: true, follow: true },
 };
@@ -68,9 +68,9 @@ export default function ShippingAndGuaranteePage() {
         </section>
 
         <section>
-          <h2 className="mb-3 font-display text-xl text-brand-teal">Otras zonas de Cusco y envíos a todo el Perú</h2>
+          <h2 className="mb-3 font-display text-xl text-brand-teal">Otras zonas de Cusco</h2>
           <p>
-            Enviamos a todo Cusco y a todo el Perú. Si tu zona no está en la lista, envíanos la
+            Entregamos solo en Cusco ciudad. Si tu zona no está en la lista, envíanos la
             dirección de entrega por WhatsApp y te confirmamos el precio antes de que pagues.
           </p>
           <a
