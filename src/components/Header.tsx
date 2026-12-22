@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getPublishedCategories } from "@/lib/catalog";
 import { WHATSAPP_DISPLAY, buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import CartButton from "./CartButton";
+import SocialLinks from "./SocialLinks";
 import { IconTruck, IconChat, IconFlower, IconBolt } from "./icons";
 
 export default async function Header() {
@@ -43,6 +44,7 @@ export default async function Header() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <SocialLinks className="text-brand-teal" iconClassName="h-5 w-5" />
           <Link
             href="/contacto"
             className="hidden text-sm font-medium text-foreground/60 hover:text-brand-teal transition-colors lg:inline-block"
