@@ -11,7 +11,7 @@ export const STORE_HOURS = "8:30 a. m. a 8:30 p. m.";
 
 /** Yape y Plin al mismo número (darcy, 17 dic). Tarjeta: solo si el cliente la pide; el equipo le pasa el dato por WhatsApp. */
 export const YAPE_NUMBER = "974 268 968";
-export const YAPE_HOLDER = "darcy luna";
+export const YAPE_HOLDER = "Darcy Luna Tito";
 
 export const CARD_TERMS =
   "Si prefieres pagar con tarjeta, pídelo por WhatsApp y te pasamos los datos.";
