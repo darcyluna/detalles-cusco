@@ -186,6 +186,21 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "canasta-pasion-rosas-lirios": 89.9,
     },
   },
+  {
+    // Dictados: Osita Rosa, Box Graduado y Caja Girasoles del Graduado. El resto,
+    // precio sugerido que darcy no cambió al dictar (22 dic, noche).
+    key: "precios-tanda-6-2026-12-22",
+    precios: {
+      "ramo-graduada-osita-rosa": 89.9,
+      "box-graduado-snacks-globo": 99.9,
+      "caja-girasoles-del-graduado": 99.9,
+      "ramo-ovejita-tierna": 59.9,
+      "ramo-pinguino-enamorado": 69.9,
+      "ramo-graduacion-osito-girasoles": 69.9,
+      "ramo-graduacion-pinguino-girasol": 64.9,
+      "ramo-graduacion-pinguino-feliz": 74.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
