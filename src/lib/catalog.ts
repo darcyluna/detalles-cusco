@@ -168,9 +168,14 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-dulce-encanto": 68,
       "ramo-lavanda": 65,
       "ramo-primavera-rosa": 40,
-      "ramo-rojo-clasico-mini-rosas": 49.9,
+      "ramo-rojo-clasico-mini-rosas": 65,
       "ramo-romance-rosa": 49.9,
     },
+  },
+  {
+    // darcy corrigió: Rojo Clásico (n.º 37) es S/ 65.
+    key: "precio-rojo-clasico-2026-12-22",
+    precios: { "ramo-rojo-clasico-mini-rosas": 65 },
   },
 ];
 
