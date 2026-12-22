@@ -134,7 +134,40 @@ const PRECIOS_NAVIDAD_22DIC: Record<string, number> = {
   "ramo-girasoles-mariposa": 45,
 };
 
+/** Ramos reales cuyo texto cambió porque ya no se usan esos insumos (darcy, 22 dic). */
+const INSUMOS_ACTUALES_SLUGS = [
+  "ramo-eterno-pinguino-rojo",
+  "ramo-lirios-amarillos-rosas",
+  "canasta-aniversario-globo-dulces",
+];
+
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    key: "insumos-actuales-2026-12-22",
+    run: async () => {
+      for (const p of [...realProducts, ...realProductsDic16]) {
+        if (!INSUMOS_ACTUALES_SLUGS.includes(p.slug)) continue;
+        await query(
+          `UPDATE products SET description = $2, includes = $3, updated_at = now() WHERE slug = $1`,
+          [p.slug, p.description, JSON.stringify(p.includes)]
+        );
+      }
+      // Ya no se da tarjeta de cuidados ni se usa papel kraft.
+      await query(
+        `UPDATE products
+            SET includes = (SELECT COALESCE(jsonb_agg(x), '[]'::jsonb)
+                              FROM jsonb_array_elements(includes) x
+                             WHERE x #>> '{}' <> 'Tarjeta de cuidados'),
+                updated_at = now()
+          WHERE includes ? 'Tarjeta de cuidados'`
+      );
+      await query(
+        `UPDATE products
+            SET includes = replace(includes::text, 'papel kraft', 'papel coreano')::jsonb, updated_at = now()
+          WHERE includes::text LIKE '%papel kraft%'`
+      );
+    },
+  },
   {
     key: "precios-navidad-2026-12-22",
     run: async () => {
