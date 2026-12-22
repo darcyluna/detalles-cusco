@@ -213,7 +213,7 @@ export default async function Home() {
             ))}
           </ul>
           <p className="mt-6 text-center text-sm text-foreground/70">
-            {NIGHT_DELIVERY_NOTE} Enviamos a todo Cusco y a todo el Perú: si tu zona no aparece,{" "}
+            {NIGHT_DELIVERY_NOTE} Entregamos solo en Cusco ciudad: si tu zona no aparece,{" "}
             <a
               href={buildWhatsAppLink("Hola, quiero cotizar un envío. La dirección de entrega es: ")}
               target="_blank"
