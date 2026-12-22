@@ -48,7 +48,8 @@ export default function ShippingAndGuaranteePage() {
               ))}
             </tbody>
           </table>
-          <p className="mt-4">{NIGHT_DELIVERY_NOTE}</p>
+          <p className="mt-4">Son tarifas estándar: pueden variar según la ubicación exacta que nos envíes por Google Maps.</p>
+          <p className="mt-2">{NIGHT_DELIVERY_NOTE}</p>
         </section>
 
         <section>

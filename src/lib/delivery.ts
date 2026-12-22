@@ -6,10 +6,11 @@ export type DeliveryZone = {
 };
 
 /**
- * Zonas y tarifas de delivery en Cusco. Tarifas confirmadas por el negocio
- * (15 dic 2026, actualizado): Santiago 12, Wanchaq 10, San Sebastián 14, San Jerónimo 17,
- * Universidad Continental 20, Arco Tica Tica 18, Cusco Cercado 10 y recojo
- * en tienda gratis. Saylla y Poroy S/ 20 (darcy, 17 dic). Otras zonas se cotizan después de revisar la ubicación.
+ * Zonas y tarifas estándar de delivery en Cusco (darcy, 21 dic 2026): Cusco
+ * Cercado, Wanchaq y Santiago 10, San Sebastián 12, San Jerónimo 15, Saylla y
+ * Poroy 20, Arco Tica Tica 18, Universidad Continental 20 y recojo en tienda
+ * gratis. Pueden variar según la ubicación exacta (pin de Google Maps). Otras
+ * zonas se cotizan después de revisar la ubicación.
  *
  * El cliente puede elegir entrega inmediata (se despacha apenas se
  * confirma el pago, mínimo 1 hora) o agendar una fecha/hora futura.
@@ -17,9 +18,9 @@ export type DeliveryZone = {
 export const DELIVERY_ZONES: DeliveryZone[] = [
   { name: "Recojo en tienda", fee: 0, etaMinutes: 60 },
   { name: "Wanchaq", fee: 10, etaMinutes: 60 },
-  { name: "Santiago", fee: 12, etaMinutes: 60 },
-  { name: "San Sebastián", fee: 14, etaMinutes: 75 },
-  { name: "San Jerónimo", fee: 17, etaMinutes: 75 },
+  { name: "Santiago", fee: 10, etaMinutes: 60 },
+  { name: "San Sebastián", fee: 12, etaMinutes: 75 },
+  { name: "San Jerónimo", fee: 15, etaMinutes: 75 },
   { name: "Arco Tica Tica", fee: 18, etaMinutes: 75 },
   { name: "Universidad Continental", fee: 20, etaMinutes: 90 },
   { name: "Cusco Cercado", fee: 10, etaMinutes: 60 },
