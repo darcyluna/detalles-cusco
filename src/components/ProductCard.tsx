@@ -35,9 +35,14 @@ export default function ProductCard({ product }: { product: Product }) {
             </p>
           )}
         </div>
+        {product.stock !== undefined && (
+          <p className="mt-0.5 text-xs font-semibold text-brand-coral-dark">
+            {product.stock > 0 ? `¡Solo quedan ${product.stock}!` : "Agotado"}
+          </p>
+        )}
       </Link>
 
-      {!product.priceOnRequest && (
+      {!product.priceOnRequest && product.stock !== 0 && (
       <AddToCartButton
         slug={product.slug}
         className="mt-2 w-full rounded-md border border-brand-teal px-3 py-2 text-xs font-semibold uppercase tracking-wide text-brand-teal hover:bg-brand-teal hover:text-white transition-colors"

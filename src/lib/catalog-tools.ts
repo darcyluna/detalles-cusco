@@ -1,16 +1,17 @@
 import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { ENTREGAS_RECIENTES } from "@/data/entregas";
-import { realProducts, realProductsDic16 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22 } from "@/data/real-products";
 
 /** Ocasiones de cada ramo real (las mismas que usa Sofía en WhatsApp), por slug. */
-const OCCASIONS = new Map([...realProducts, ...realProductsDic16].map((p) => [p.slug, p.occasion]));
+const OCCASIONS = new Map([...realProducts, ...realProductsDic16, ...realProductsDic22].map((p) => [p.slug, p.occasion]));
 
 /**
  * Ramos con girasoles que se ofrecen para Navidad (darcy, 22 dic), en orden de
  * prioridad: si la búsqueda dice "navidad", salen primero y en este orden.
  */
 const NAVIDAD_PRIORIDAD = [
+  "ramo-20-rosas-rojas",
   "ramo-rojo-gran-gala", "ramo-girasoles-rosas-rojas-premium", "ramo-girasoles-mariposa",
   "ramo-rosas-rojas-girasol", "ramo-girasol-rosas-rojas", "ramo-sol-de-cusco",
   "ramo-sol-y-oro", "caja-sol-radiante", "ramo-girasoles-fucsia",
@@ -40,9 +41,11 @@ function formatProduct(p: Product, categoryName: string) {
   const before = p.price > 0 && p.compareAtPrice ? ` (antes S/ ${p.compareAtPrice})` : "";
   const occasion = OCCASIONS.get(p.slug);
   const badge = p.badge ? ` [${p.badge}]` : "";
+  const stock =
+    p.stock === undefined ? "" : p.stock > 0 ? ` (quedan ${p.stock})` : " (AGOTADO: no ofrecer)";
   const includes = p.includes?.length ? ` Incluye: ${p.includes.join(", ")}.` : "";
   return [
-    `- ${p.name}, ${price}${before}${badge}`,
+    `- ${p.name}, ${price}${before}${badge}${stock}`,
     `  Categoría: ${categoryName}. ${p.description}${includes}`.trim(),
     ...(occasion ? [`  Ideal para: ${occasion}`] : []),
     `  Foto: ${absoluteImage(p.image) ?? "sin foto"}`,
