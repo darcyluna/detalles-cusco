@@ -3,12 +3,10 @@ import Image from "next/image";
 import { getPublishedCategories } from "@/lib/catalog";
 import { WHATSAPP_DISPLAY, buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import CartButton from "./CartButton";
-import { schoolsCampaignActive, SCHOOLS_PATH } from "@/data/schools";
 import { IconTruck, IconChat, IconFlower, IconBolt } from "./icons";
 
 export default async function Header() {
   const categories = await getPublishedCategories();
-  const showSchools = schoolsCampaignActive();
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
@@ -75,14 +73,6 @@ export default async function Header() {
               {c.name}
             </Link>
           ))}
-          {showSchools && (
-            <Link
-              href={SCHOOLS_PATH}
-              className="border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white"
-            >
-              Colegios y promociones
-            </Link>
-          )}
           <Link
             href="/nosotros"
             className="border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white"
@@ -105,11 +95,6 @@ export default async function Header() {
               {c.name}
             </Link>
           ))}
-          {showSchools && (
-            <Link href={SCHOOLS_PATH} className="whitespace-nowrap">
-              Colegios
-            </Link>
-          )}
           <Link href="/nosotros" className="whitespace-nowrap">
             Nosotros
           </Link>
