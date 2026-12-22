@@ -8,11 +8,11 @@ import { sendWhatsAppMessage } from "@/lib/whatsapp-client";
  * se guarda solo en la base de datos (se ve en /admin/reclamos, nunca en público)
  * y se responde en un plazo máximo de 15 días hábiles.
  *
- * RUC y razón social: los confirma darcy (pendiente al 22 dic).
+ * RUC confirmado por darcy el 22 dic (persona natural). Razón social = nombre completo del titular, por confirmar.
  */
 export const PROVIDER = {
   razonSocial: "",
-  ruc: "",
+  ruc: "10464233798",
   nombreComercial: "Detalles Cusco",
   domicilio: BUSINESS_ADDRESS,
 };
