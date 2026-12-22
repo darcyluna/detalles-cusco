@@ -1,6 +1,10 @@
 import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { ENTREGAS_RECIENTES } from "@/data/entregas";
+import { realProducts, realProductsDic16 } from "@/data/real-products";
+
+/** Ocasiones de cada ramo real (las mismas que usa Sofía en WhatsApp), por slug. */
+const OCCASIONS = new Map([...realProducts, ...realProductsDic16].map((p) => [p.slug, p.occasion]));
 
 /**
  * Herramientas de solo lectura sobre el catálogo publicado, pensadas para
@@ -21,13 +25,15 @@ function absoluteImage(image?: string) {
 }
 
 function formatProduct(p: Product, categoryName: string) {
-  const price = `S/ ${p.price}`;
-  const before = p.compareAtPrice ? ` (antes S/ ${p.compareAtPrice})` : "";
+  const price = p.price > 0 ? `S/ ${p.price}` : "precio por confirmar";
+  const before = p.price > 0 && p.compareAtPrice ? ` (antes S/ ${p.compareAtPrice})` : "";
+  const occasion = OCCASIONS.get(p.slug);
   const badge = p.badge ? ` [${p.badge}]` : "";
   const includes = p.includes?.length ? ` Incluye: ${p.includes.join(", ")}.` : "";
   return [
     `- ${p.name}, ${price}${before}${badge}`,
     `  Categoría: ${categoryName}. ${p.description}${includes}`.trim(),
+    ...(occasion ? [`  Ideal para: ${occasion}`] : []),
     `  Foto: ${absoluteImage(p.image) ?? "sin foto"}`,
     ...(p.video ? [`  Video: ${absoluteImage(p.video)}`] : []),
   ].join("\n");
@@ -61,7 +67,7 @@ export async function searchCatalog(input: CatalogSearch): Promise<string> {
       const scored = list
         .map((p) => {
           const hay = normalize(
-            [p.name, p.description, p.includes?.join(" "), categoryName.get(p.categorySlug), p.badge]
+            [p.name, p.description, p.includes?.join(" "), categoryName.get(p.categorySlug), p.badge, OCCASIONS.get(p.slug)]
               .filter(Boolean)
               .join(" ")
           );
@@ -76,7 +82,7 @@ export async function searchCatalog(input: CatalogSearch): Promise<string> {
   if (list.length === 0) {
     return "No encontré productos con ese filtro. Prueba sin filtros para ver todo el catálogo.";
   }
-  const header = `Catálogo actual de detallescusco.com (${list.length} productos, precios en soles):`;
+  const header = `Catálogo actual de detallescusco.com (${list.length} productos, precios en soles; "precio por confirmar" = aún sin precio):`;
   return [
     header,
     ...list.slice(0, 40).map((p) => formatProduct(p, categoryName.get(p.categorySlug) ?? p.categorySlug)),
