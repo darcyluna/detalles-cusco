@@ -41,40 +41,31 @@ export default async function Home() {
 
   return (
     <>
-      <section>
-        <HeroDeliveriesCollage />
-        <div className="bg-brand-teal px-4 py-4 text-white sm:py-6">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-display text-xl leading-tight sm:text-3xl">La primera florería digital de Cusco</h1>
-              <p className="text-sm text-white/85">Armado y entregado por manos cusqueñas</p>
-            </div>
-            <div className="flex gap-2">
-              <a href="#ramos" className="rounded-full bg-brand-coral px-5 py-2.5 text-sm font-bold text-white">
-                Ver ramos
-              </a>
-              <a
-                href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white md:inline-block"
-              >
-                Pedir por WhatsApp
-              </a>
-            </div>
+      <section className="mx-auto max-w-6xl px-4 pt-4">
+        <div className="overflow-hidden rounded-t-[18px]">
+          <HeroDeliveriesCollage />
+        </div>
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-3 rounded-b-[18px] bg-brand-teal px-4 py-4 text-white sm:px-6">
+          <div>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">
+              La primera florería digital de Cusco
+            </h1>
+            <p className="mt-1 text-sm text-[#dcebea]">Armado y entregado por manos cusqueñas · Yape o Plin · Envío desde S/ 10</p>
           </div>
+          <a
+            href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden h-[50px] items-center rounded-[14px] bg-brand-coral px-6 text-sm font-semibold text-white md:inline-flex"
+          >
+            Pedir por WhatsApp
+          </a>
         </div>
       </section>
 
-      <div className="flex justify-around bg-brand-teal-light px-2 py-2.5 text-[12px] font-semibold text-brand-teal sm:text-sm">
-        <span>Fotos reales</span>
-        <span>Paga con Yape o Plin</span>
-        <span>Envío desde S/ 10</span>
-      </div>
-
-      <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-6">
-        <h2 className="font-display text-xl text-brand-teal sm:text-2xl">Más pedidos</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
+        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Más pedidos</h2>
+        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-4">
           {masPedidos.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -86,7 +77,7 @@ export default async function Home() {
         .map(({ category: c, items }) => (
           <section key={c.slug} className="pt-7">
             <div className="mx-auto flex max-w-6xl items-baseline justify-between px-4">
-              <h2 className="font-display text-xl text-brand-teal sm:text-2xl">{c.name}</h2>
+              <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">{c.name}</h2>
               <Link href={`/${c.slug}`} className="text-sm font-semibold text-brand-coral">
                 Ver todo
               </Link>
@@ -102,12 +93,12 @@ export default async function Home() {
         ))}
 
       <section id="envios" className="mx-auto max-w-6xl px-4 pb-10 pt-7">
-        <h2 className="font-display text-xl text-brand-teal sm:text-2xl">Envío en Cusco</h2>
-        <ul className="mt-3 divide-y divide-black/5 rounded-2xl bg-white px-4 py-1 text-sm shadow-sm ring-1 ring-black/5 sm:max-w-md">
+        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Envío en Cusco</h2>
+        <ul className="mt-3 divide-y divide-[#d9e2e0] rounded-[18px] border border-[#d9e2e0] px-4 py-1 text-sm sm:max-w-md">
           {ENVIOS.map((e) => (
             <li key={e.zona} className="flex justify-between py-2.5">
               <span>{e.zona}</span>
-              <span className="font-bold text-brand-coral">{e.precio}</span>
+              <span className="font-semibold text-brand-coral">{e.precio}</span>
             </li>
           ))}
         </ul>

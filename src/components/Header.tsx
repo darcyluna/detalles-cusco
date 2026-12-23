@@ -10,7 +10,7 @@ export default async function Header() {
   const categories = await getPublishedCategories();
 
   return (
-    <header className="sticky top-0 z-40 bg-white shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-[#d9e2e0] bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 sm:py-3">
         <Link href="/" className="shrink-0">
           <Image
@@ -73,12 +73,12 @@ export default async function Header() {
         </nav>
       </div>
 
-      <nav className="flex gap-2 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
+      <nav className="flex gap-2 overflow-x-auto px-4 pb-2.5 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
         {categories.map((c) => (
           <Link
             key={c.slug}
             href={`/${c.slug}`}
-            className="whitespace-nowrap rounded-full border border-brand-teal px-3 py-1.5 text-[13px] font-semibold text-brand-teal"
+            className="flex h-11 items-center whitespace-nowrap rounded-full border border-[#d9e2e0] bg-white px-4 text-sm"
           >
             {c.name}
           </Link>

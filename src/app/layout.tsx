@@ -102,7 +102,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${poppins.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-brand-cream text-foreground">
+      <body className="min-h-full flex flex-col bg-white text-[#1c2b28]">
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
