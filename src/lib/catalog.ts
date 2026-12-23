@@ -277,6 +277,11 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-eterno-graduado-dorado": 69.9,
     },
   },
+  {
+    // darcy (23 dic).
+    key: "precio-girasol-rosas-2026-12-23",
+    precios: { "ramo-girasol-rosas-rojas": 29.9 },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
