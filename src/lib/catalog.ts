@@ -268,6 +268,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-eterno-quieres-ser-mi-novia": 139.9,
     },
   },
+  {
+    // darcy (23 dic): graduación.
+    key: "precios-graduacion-2026-12-23",
+    precios: {
+      "box-graduado-snacks-globo": 69.9,
+      "caja-girasoles-del-graduado": 59.9,
+      "ramo-eterno-graduado-dorado": 69.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
