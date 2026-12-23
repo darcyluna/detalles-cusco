@@ -251,6 +251,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy (23 dic): el ramo lleva 30 rosas eternas.
+    key: "novia-30-rosas-2026-12-23",
+    run: () =>
+      query(
+        `UPDATE products SET includes = replace(includes::text, '"Rosas eternas de satín"', '"30 rosas eternas de satín"')::jsonb, updated_at = now()
+          WHERE slug = 'ramo-eterno-quieres-ser-mi-novia'`
+      ),
+  },
+  {
     // darcy (22 dic): ya no se ofrecen. Se ocultan, no se borran (hidden = false los devuelve).
     key: "ocultar-lirios-gala-2026-12-22",
     run: () =>
