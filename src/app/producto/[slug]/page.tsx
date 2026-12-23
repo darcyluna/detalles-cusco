@@ -67,13 +67,13 @@ export default async function ProductPage({
   const whatsappMessage = productInquiryMessage(product);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+    <div className="mx-auto max-w-5xl px-4 pb-10 pt-4 sm:py-16">
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
-      <nav className="text-sm text-foreground/50 mb-8">
+      <nav className="mb-3 text-xs text-foreground/50 sm:mb-8 sm:text-sm">
         <Link href="/" className="hover:text-brand-coral">Inicio</Link>
         {" / "}
         {category && (
@@ -87,9 +87,8 @@ export default async function ProductPage({
         <span>{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 sm:grid-cols-2 items-start">
-        <div className="space-y-4">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-brand-neutral">
+      <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-10">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-neutral">
           {product.image && (
             <Image
               src={product.image}
@@ -100,103 +99,75 @@ export default async function ProductPage({
               priority
             />
           )}
-        </div>
-        {product.video && (
-          <video
-            src={product.video}
-            poster={product.image}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label={`Video real del ${product.name}`}
-            className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-black shadow-md"
-          />
-        )}
-        </div>
-
-        <div>
           {product.badge && (
-            <span className="inline-block rounded-sm bg-brand-coral px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white mb-4">
+            <span className="absolute left-3 top-3 rounded-full bg-brand-coral px-3 py-1 text-xs font-bold text-white">
               {product.badge}
             </span>
           )}
-          <h1 className="font-display text-3xl sm:text-4xl text-brand-teal">{product.name}</h1>
-          <p className="mt-4 text-foreground/70 leading-relaxed">{product.description}</p>
+        </div>
 
-          <div className="mt-5 flex items-end gap-3">
-            <p className="font-display text-3xl text-brand-coral">
-              {product.priceOnRequest ? "Precio por WhatsApp" : `S/ ${product.price.toFixed(2)}`}
+        <div>
+          <h1 className="font-display text-2xl text-brand-teal sm:text-4xl">{product.name}</h1>
+          <div className="mt-2 flex items-end gap-3">
+            <p className="text-3xl font-extrabold text-brand-coral">
+              {product.priceOnRequest ? "Consultar precio" : `S/ ${product.price.toFixed(2).replace(".", ",")}`}
             </p>
             {product.compareAtPrice && !product.priceOnRequest && (
               <p className="pb-1 text-lg text-foreground/40 line-through">
-                S/ {product.compareAtPrice.toFixed(2)}
+                S/ {product.compareAtPrice.toFixed(2).replace(".", ",")}
               </p>
             )}
           </div>
           {product.stock !== undefined && (
-            <p className="mt-2 text-sm font-semibold text-brand-coral-dark">
-              {product.stock > 0
-                ? `Edición limitada: solo quedan ${product.stock} ramos.`
-                : "Agotado: se vendieron todos los ramos de esta edición."}
+            <p className="mt-1 text-sm font-semibold text-brand-coral-dark">
+              {product.stock > 0 ? `Solo quedan ${product.stock}` : "Agotado"}
             </p>
           )}
-          <p className="mt-1 text-xs text-foreground/45">
-            {product.video
-              ? "Foto y video reales de un ramo armado en nuestra tienda."
-              : "Imágenes referenciales, pueden existir ligeras variaciones."}
-          </p>
+          <p className="mt-1 text-xs text-foreground/50">+ envío según tu zona</p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-4 grid gap-2.5 sm:flex sm:flex-wrap">
             {!product.priceOnRequest && product.stock !== 0 && (
               <AddToCartButton
                 slug={product.slug}
-                className="inline-flex items-center gap-2 rounded-md bg-brand-coral px-7 py-3.5 font-semibold text-white shadow-sm hover:bg-brand-coral-dark transition-colors"
+                className="rounded-full bg-brand-teal px-7 py-3.5 font-bold text-white hover:bg-brand-teal-dark transition-colors"
               >
-                Agregar al carrito
+                Pedir
               </AddToCartButton>
             )}
             <a
               href={buildWhatsAppLink(whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-md border border-brand-teal px-7 py-3.5 font-semibold text-brand-teal hover:bg-brand-teal hover:text-white transition-colors"
+              className="rounded-full bg-[#25D366] px-7 py-3.5 text-center font-bold text-white"
             >
               Pedir por WhatsApp
             </a>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 divide-y divide-brand-teal-light rounded-xl border border-brand-teal-light bg-white text-sm text-foreground/70 sm:grid-cols-3 sm:divide-y-0 sm:divide-x">
-            <div className="flex items-center gap-2 px-4 py-3">
-              <span className="text-brand-teal">⟡</span> Entrega en 1 hora en Cusco
-            </div>
-            <div className="flex items-center gap-2 px-4 py-3">
-              <span className="text-brand-teal">⟡</span> Envíos a todo Cusco
-            </div>
-            <div className="flex items-center gap-2 px-4 py-3">
-              <span className="text-brand-teal">⟡</span> Asesoría por WhatsApp
-            </div>
-          </div>
+          <ul className="mt-6 space-y-1.5 text-sm text-foreground/80">
+            {product.includes.map((item) => (
+              <li key={item} className="flex gap-2">
+                <span className="text-brand-coral">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
 
-          <div className="mt-8">
-            <h2 className="font-display text-lg text-brand-teal">Este detalle incluye</h2>
-            <ul className="mt-3 space-y-1.5 text-sm text-foreground/75">
-              {product.includes.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span className="text-brand-coral">—</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <p className="mt-4 text-sm leading-relaxed text-foreground/60">{product.description}</p>
 
-          <p className="mt-8 border-t border-brand-teal-light pt-6 text-sm text-foreground/55 leading-relaxed">
-            El presente no incluye información de precios y llega de forma anónima.
-            La persona sorprendida solo recibe la tarjeta de dedicatoria con el
-            mensaje que elijas; si quieres que tu nombre aparezca, agrégalo como
-            firma en el mensaje de la tarjeta.
-          </p>
+          {product.video && (
+            <video
+              src={product.video}
+              poster={product.image}
+              muted
+              loop
+              playsInline
+              controls
+              preload="none"
+              aria-label={`Video real del ${product.name}`}
+              className="mt-6 aspect-[9/16] w-full max-w-[220px] rounded-2xl bg-black shadow-md"
+            />
+          )}
         </div>
       </div>
     </div>
