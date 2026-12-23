@@ -7,6 +7,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import CartDrawer from "@/components/CartDrawer";
 import Analytics from "@/components/Analytics";
 import SiteChatWidget from "@/components/SiteChatWidget";
+import MobileOrderBar from "@/components/MobileOrderBar";
 import { CartProvider } from "@/lib/cart-context";
 import { BUSINESS_NAME } from "@/lib/business";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
@@ -110,10 +111,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Analytics />
         <CartProvider>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 pb-16 md:pb-0">{children}</main>
           <Footer />
-          <WhatsAppButton />
-          <SiteChatWidget />
+          <div className="hidden md:block">
+            <WhatsAppButton />
+            <SiteChatWidget />
+          </div>
+          <MobileOrderBar />
           <CartDrawer />
         </CartProvider>
       </body>
