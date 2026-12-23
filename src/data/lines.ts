@@ -1,5 +1,5 @@
 // Líneas de producto (decisión de darcy, 15 dic 2026):
-// ENAMORA desde S/ 29,90 · ROMANCE desde S/ 99,90 · PREMIUM ELEGANCE desde S/ 149,90.
+// ENAMORA desde S/ 49,90 · ROMANCE desde S/ 99,90 · PREMIUM ELEGANCE desde S/ 149,90.
 //
 // Orden del Gerente (17 dic): publicar al menos 2 productos ENAMORA y el
 // producto de entrada (S/ 69, aprobado por darcy el 16 dic). El precio final
@@ -12,7 +12,7 @@
 export const ENAMORA_CATEGORY = {
   slug: "enamora",
   name: "Línea ENAMORA",
-  tagline: "Detalles accesibles desde S/ 29,90, con foto real",
+  tagline: "Detalles accesibles desde S/ 49,90, con foto real",
   emoji: "💌",
 };
 
@@ -26,7 +26,7 @@ export const ENTRY_PRODUCT = {
 };
 
 export const LINES = [
-  { name: "ENAMORA", from: "S/ 29,90", text: "Detalles accesibles para todo momento" },
+  { name: "ENAMORA", from: "S/ 49,90", text: "Detalles accesibles para todo momento" },
   { name: "ROMANCE", from: "S/ 99,90", text: "Aniversario, cumpleaños y te quiero" },
   { name: "PREMIUM ELEGANCE", from: "S/ 149,90", text: "Ocasiones especiales y regalos de lujo" },
 ];
