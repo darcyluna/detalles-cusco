@@ -318,4 +318,16 @@ export const realProductsDic22: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+export const realProductsDic23: RealProduct[] = [
+  real({
+    id: "real-g7", slug: "caja-7-girasoles-osito-graduado", categorySlug: "graduaciones",
+    name: "Caja 7 Girasoles con Osito Graduado", occasion: "Graduación, logro, felicitación",
+    description: "Caja con 7 girasoles frescos y un osito graduado con birrete, lentes y diploma. Sin el osito cuesta S/ 79,90: pídelo por WhatsApp.",
+    includes: ["7 girasoles frescos", "Osito graduado de peluche", "Caja negra", "Entrega en Cusco el mismo día, con tarjeta de dedicatoria"],
+    image: "/real/caja-7-girasoles-osito-graduado.jpg",
+    badge: "Nuevo",
+    price: 99.9,
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
