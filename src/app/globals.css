@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fcfbf9;
+  --background: #ffffff;
   --foreground: #1c2b28;
 
   /* Detalles Cusco brand palette: exact logo colors (teal 015758, coral FB4254) */
   --color-teal: #015758;
   --color-teal-dark: #01403f;
   --color-teal-light: #e6f0f0;
-  --color-coral: #fb4254;
-  --color-coral-dark: #e02a3d;
+  --color-coral: #d92a3e;
+  --color-coral-dark: #b91f32;
   --color-coral-light: #ffe6e9;
   --color-cream: #fcfbf9;
   --color-neutral: #f3f1ed;

@@ -7,11 +7,11 @@ import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 export default function MobileOrderBar() {
   const { itemCount, openCart } = useCart();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2.5 border-t border-black/5 bg-white/95 px-3 py-2.5 backdrop-blur md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#d9e2e0] bg-white px-4 pb-4 pt-3 md:hidden">
       <button
         type="button"
         onClick={openCart}
-        className="relative flex-1 rounded-full border-2 border-brand-teal py-2.5 text-sm font-bold text-brand-teal"
+        className="relative h-[50px] flex-1 rounded-[14px] bg-brand-teal-light text-sm font-semibold text-brand-teal"
       >
         Carrito
         {itemCount > 0 && (
@@ -24,7 +24,7 @@ export default function MobileOrderBar() {
         href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex-[1.4] rounded-full bg-[#25D366] py-2.5 text-center text-sm font-bold text-white"
+        className="flex h-[50px] flex-[1.4] items-center justify-center rounded-[14px] bg-brand-coral text-sm font-semibold text-white"
       >
         Pedir por WhatsApp
       </a>

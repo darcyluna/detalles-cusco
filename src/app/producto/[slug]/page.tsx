@@ -88,7 +88,7 @@ export default async function ProductPage({
       </nav>
 
       <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-10">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-neutral">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-brand-neutral">
           {product.image && (
             <Image
               src={product.image}
@@ -107,9 +107,9 @@ export default async function ProductPage({
         </div>
 
         <div>
-          <h1 className="font-display text-2xl text-brand-teal sm:text-4xl">{product.name}</h1>
+          <h1 className="font-display text-2xl font-bold text-brand-teal sm:text-4xl">{product.name}</h1>
           <div className="mt-2 flex items-end gap-3">
-            <p className="text-3xl font-extrabold text-brand-coral">
+            <p className="text-2xl font-semibold text-brand-coral">
               {product.priceOnRequest ? "Consultar precio" : `S/ ${product.price.toFixed(2).replace(".", ",")}`}
             </p>
             {product.compareAtPrice && !product.priceOnRequest && (
@@ -129,7 +129,7 @@ export default async function ProductPage({
             {!product.priceOnRequest && product.stock !== 0 && (
               <AddToCartButton
                 slug={product.slug}
-                className="rounded-full bg-brand-teal px-7 py-3.5 font-bold text-white hover:bg-brand-teal-dark transition-colors"
+                className="h-[50px] rounded-[14px] bg-brand-coral px-7 font-semibold text-white hover:bg-brand-coral-dark transition-colors"
               >
                 Pedir
               </AddToCartButton>
@@ -138,7 +138,7 @@ export default async function ProductPage({
               href={buildWhatsAppLink(whatsappMessage)}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full bg-[#25D366] px-7 py-3.5 text-center font-bold text-white"
+              className="flex h-[50px] items-center justify-center rounded-[14px] bg-brand-teal-light px-7 font-semibold text-brand-teal"
             >
               Pedir por WhatsApp
             </a>

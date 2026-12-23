@@ -21,7 +21,7 @@ export default function HeroDeliveriesCollage() {
   }, []);
 
   return (
-    <div ref={ref} className="grid grid-cols-3 gap-1 bg-brand-teal-dark md:grid-cols-5">
+    <div ref={ref} className="grid grid-cols-3 gap-1 bg-white md:grid-cols-5">
       {CLIPS.map((id, i) => (
         <div key={id} className={`relative aspect-[9/16] overflow-hidden ${i >= 3 ? "hidden md:block" : ""}`}>
           <video
