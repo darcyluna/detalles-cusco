@@ -42,15 +42,15 @@ export default async function Home() {
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 pt-4">
-        <div className="overflow-hidden rounded-[18px]">
+        <div className="overflow-hidden rounded-t-[18px]">
           <HeroDeliveriesCollage />
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-3 pt-4">
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-3 rounded-b-[18px] bg-brand-teal px-4 py-4 text-white sm:px-6">
           <div>
-            <h1 className="font-display text-2xl font-bold leading-tight text-brand-teal sm:text-4xl">
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">
               La primera florería digital de Cusco
             </h1>
-            <p className="mt-1 text-sm text-[#51635f]">Armado y entregado por manos cusqueñas · Yape o Plin · Envío desde S/ 10</p>
+            <p className="mt-1 text-sm text-[#dcebea]">Armado y entregado por manos cusqueñas · Yape o Plin · Envío desde S/ 10</p>
           </div>
           <a
             href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}

@@ -17,16 +17,16 @@ export default function ProductCard({ product }: { product: Product }) {
               alt={product.name}
               fill
               sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover object-[center_68%] transition-transform duration-300 group-hover:scale-105"
             />
           )}
           {product.stock !== undefined ? (
-            <span className="absolute left-2 top-2 rounded-full bg-brand-coral px-2 py-0.5 text-[10px] font-bold text-white">
+            <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-teal">
               {product.stock > 0 ? `Quedan ${product.stock}` : "Agotado"}
             </span>
           ) : (
             product.badge && (
-              <span className="absolute left-2 top-2 rounded-full bg-brand-coral px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-teal">
                 {product.badge}
               </span>
             )
