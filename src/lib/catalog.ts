@@ -239,6 +239,14 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-eterno-quieres-ser-mi-novia": 349.9,
     },
   },
+  {
+    // La rosa eterna con palito cuesta S/ 2 (darcy): nuevo ajuste.
+    key: "precios-eternos-ajuste-3-2026-12-23",
+    precios: {
+      "ramo-eterno-cumpleanos-rojo": 249.9,
+      "ramo-eterno-quieres-ser-mi-novia": 299.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
