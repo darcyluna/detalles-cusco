@@ -68,7 +68,7 @@ export default async function Home() {
 
       <div className="flex justify-around bg-brand-teal-light px-2 py-2.5 text-[12px] font-semibold text-brand-teal sm:text-sm">
         <span>Fotos reales</span>
-        <span>Paga con Yape</span>
+        <span>Paga con Yape o Plin</span>
         <span>Envío desde S/ 10</span>
       </div>
 
