@@ -1,8 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { getPublishedCategories, getProductsByCategory, getAllPublishedProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
-import DeliveriesSection from "@/components/DeliveriesSection";
+import HeroDeliveriesCollage from "@/components/HeroDeliveriesCollage";
 import { ENAMORA_CATEGORY } from "@/data/lines";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
@@ -42,31 +41,27 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative h-[300px] overflow-hidden sm:h-[420px]">
-        <Image
-          src="/real/ramo-20-rosas-rojas.jpg"
-          alt="Ramo de rosas rojas de Detalles Cusco"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-4 pb-5 text-white sm:pb-10">
-          <h1 className="font-display text-2xl leading-tight sm:text-4xl">La primera florería digital de Cusco</h1>
-          <p className="mt-1 text-sm text-white/90 sm:text-base">Armado y entregado por manos cusqueñas</p>
-          <div className="mt-3 flex gap-2">
-            <a href="#ramos" className="rounded-full bg-brand-coral px-5 py-2.5 text-sm font-bold text-white">
-              Ver ramos
-            </a>
-            <a
-              href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white md:inline-block"
-            >
-              Pedir por WhatsApp
-            </a>
+      <section>
+        <HeroDeliveriesCollage />
+        <div className="bg-brand-teal px-4 py-4 text-white sm:py-6">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="font-display text-xl leading-tight sm:text-3xl">La primera florería digital de Cusco</h1>
+              <p className="text-sm text-white/85">Armado y entregado por manos cusqueñas</p>
+            </div>
+            <div className="flex gap-2">
+              <a href="#ramos" className="rounded-full bg-brand-coral px-5 py-2.5 text-sm font-bold text-white">
+                Ver ramos
+              </a>
+              <a
+                href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white md:inline-block"
+              >
+                Pedir por WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -106,11 +101,7 @@ export default async function Home() {
           </section>
         ))}
 
-      <div className="pt-4">
-        <DeliveriesSection />
-      </div>
-
-      <section id="envios" className="mx-auto max-w-6xl px-4 pb-10 pt-2">
+      <section id="envios" className="mx-auto max-w-6xl px-4 pb-10 pt-7">
         <h2 className="font-display text-xl text-brand-teal sm:text-2xl">Envío en Cusco</h2>
         <ul className="mt-3 divide-y divide-black/5 rounded-2xl bg-white px-4 py-1 text-sm shadow-sm ring-1 ring-black/5 sm:max-w-md">
           {ENVIOS.map((e) => (
