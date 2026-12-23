@@ -247,6 +247,19 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-eterno-quieres-ser-mi-novia": 299.9,
     },
   },
+  {
+    // darcy (23 dic): eternos a S/ 75 y baja de los tres grandes.
+    key: "precios-eternos-ajuste-4-2026-12-23",
+    precios: {
+      "ramo-eterno-pinguino-rojo": 75,
+      "ramo-eterno-graduado-dorado": 75,
+      "ramo-eterno-azul-campeon": 75,
+      "ramo-eterno-heroe": 75,
+      "ramo-eterno-reina": 119.9,
+      "ramo-eterno-cumpleanos-rojo": 219.9,
+      "ramo-eterno-quieres-ser-mi-novia": 199.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
