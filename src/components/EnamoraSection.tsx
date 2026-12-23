@@ -5,8 +5,8 @@ import { LINES, ENAMORA_CATEGORY } from "@/data/lines";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 
 /**
- * Portada: línea ENAMORA (desde S/ 29,90) + producto de entrada, para que
- * quien viene de un video con "Ramos desde S/ 29,90" lo encuentre en la web.
+ * Portada: línea ENAMORA (desde S/ 49,90) + producto de entrada, para que
+ * quien viene de un video con "Ramos desde S/ 49,90" lo encuentre en la web.
  */
 export default function EnamoraSection({
   enamora,
@@ -25,7 +25,7 @@ export default function EnamoraSection({
             Comenta ENAMORA y te enviamos el catálogo
           </p>
           <h2 className="mt-2 font-display text-2xl sm:text-3xl text-brand-teal">
-            Ramos desde S/ 29,90
+            Ramos desde S/ 49,90
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-foreground/70">
             Detalles accesibles armados a mano en nuestra tienda, con foto real y entrega en 1 hora en Cusco.

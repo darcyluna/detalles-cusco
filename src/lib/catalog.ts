@@ -288,9 +288,22 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precios-heroe-azul-2026-12-23",
     precios: { "ramo-eterno-heroe": 149.9, "ramo-eterno-azul-campeon": 129.9 },
   },
+  {
+    // darcy (23 dic): el Ramo Girasol y Rosas Rojas sube a S/ 35.
+    key: "precio-girasol-rosas-35-2026-12-23",
+    precios: { "ramo-girasol-rosas-rojas": 35 },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    // 23 dic: el precio más bajo ya no es S/ 29,90; los ramos ENAMORA están a S/ 49,90.
+    key: "enamora-desde-49-2026-12-23",
+    run: () =>
+      query(`UPDATE categories SET tagline = $1 WHERE slug = 'enamora'`, [
+        "Detalles accesibles desde S/ 49,90, con foto real",
+      ]),
+  },
   {
     // darcy (23 dic): el Cumpleaños Rojo lleva 40 rosas eternas.
     key: "cumpleanos-40-rosas-2026-12-23",

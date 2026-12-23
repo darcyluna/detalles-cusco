@@ -71,7 +71,7 @@ const localBusinessJsonLd = {
   image: `${SITE_URL}/logo-detalles-cusco.png`,
   url: SITE_URL,
   telephone: `+${WHATSAPP_NUMBER}`,
-  priceRange: "S/ 29.90 - S/ 250",
+  priceRange: "S/ 35 - S/ 169.90",
   currenciesAccepted: "PEN",
   paymentAccepted: "Yape, Plin, tarjeta",
   address: {
