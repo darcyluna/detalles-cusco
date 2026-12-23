@@ -69,7 +69,7 @@ export const realProducts: RealProduct[] = [
     id: "real-v14", slug: "ramo-eterno-quieres-ser-mi-novia", categorySlug: "rosas-eternas",
     name: "Ramo Eterno ¿Quieres ser mi novia?", occasion: "Declaración, pedida de enamorada",
     description: "Rosas eternas en tonos rosados y fucsia con tiara, mariposas y la cinta «¿Quieres ser mi novia?». Para una pregunta inolvidable.",
-    includes: ["Rosas eternas de satín", "Cinta personalizada", "Tiara y mariposas", DELIVERY],
+    includes: ["30 rosas eternas de satín", "Cinta personalizada", "Tiara y mariposas", DELIVERY],
     image: "/real/v14.jpg", video: "/videos/real/v14.mp4",
   }),
   real({
