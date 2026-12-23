@@ -260,9 +260,26 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-eterno-quieres-ser-mi-novia": 199.9,
     },
   },
+  {
+    // darcy (23 dic): confirmó bajar los dos grandes.
+    key: "precios-eternos-ajuste-5-2026-12-23",
+    precios: {
+      "ramo-eterno-cumpleanos-rojo": 169.9,
+      "ramo-eterno-quieres-ser-mi-novia": 139.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    // darcy (23 dic): el Cumpleaños Rojo lleva 40 rosas eternas.
+    key: "cumpleanos-40-rosas-2026-12-23",
+    run: () =>
+      query(
+        `UPDATE products SET includes = replace(includes::text, '"Rosas eternas de satín"', '"40 rosas eternas de satín"')::jsonb, updated_at = now()
+          WHERE slug = 'ramo-eterno-cumpleanos-rojo'`
+      ),
+  },
   {
     // darcy (23 dic): el ramo lleva 30 rosas eternas.
     key: "novia-30-rosas-2026-12-23",

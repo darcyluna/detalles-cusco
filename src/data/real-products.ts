@@ -41,7 +41,7 @@ export const realProducts: RealProduct[] = [
     id: "real-v03", slug: "ramo-eterno-cumpleanos-rojo", categorySlug: "rosas-eternas",
     name: "Ramo Eterno Cumpleaños Rojo", occasion: "Cumpleaños",
     description: "Ramo de rosas eternas rojas con corona dorada, mariposas y cinta personalizada de cumpleaños. No se marchita: un recuerdo para siempre.",
-    includes: ["Rosas eternas de satín", "Cinta personalizada", "Corona y mariposas decorativas", DELIVERY],
+    includes: ["40 rosas eternas de satín", "Cinta personalizada", "Corona y mariposas decorativas", DELIVERY],
     image: "/real/v03.jpg", video: "/videos/real/v03.mp4",
   }),
   real({
