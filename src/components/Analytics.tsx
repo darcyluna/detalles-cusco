@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -22,9 +23,12 @@ declare global {
  * gtag.js install if no GTM container is used.
  */
 export default function Analytics() {
+  // Las pantallas del equipo llevan datos de clientes (y el enlace del
+  // motorizado es privado): nunca se envían a herramientas de medición.
+  const isTeamScreen = /^\/(taller|entrega)(\/|$)/.test(usePathname() ?? "");
   // Never fire real Ads/Analytics hits from local dev or preview testing —
   // only load the tag for actual production traffic.
-  const active = process.env.NODE_ENV === "production" && Boolean(GTM_ID || GA_ID);
+  const active = !isTeamScreen && process.env.NODE_ENV === "production" && Boolean(GTM_ID || GA_ID);
 
   useEffect(() => {
     if (!active) return;

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { query } from "@/lib/db";
+import { deliveryNotionProperties } from "@/lib/taller";
 import { getOrder, listOrders, type Order } from "@/lib/orders";
 import { listCustomers, type Customer } from "@/lib/customers";
 
@@ -67,11 +68,11 @@ export function isNotionSyncConfigured() {
   return Boolean(process.env.NOTION_TOKEN);
 }
 
-function databaseId() {
+export function databaseId() {
   return (process.env.NOTION_PEDIDOS_DB || DEFAULT_PEDIDOS_DB).replace(/-/g, "");
 }
 
-async function notion<T = Record<string, unknown>>(path: string, method: string, body?: unknown): Promise<T> {
+export async function notion<T = Record<string, unknown>>(path: string, method: string, body?: unknown): Promise<T> {
   for (let attempt = 0; attempt < 4; attempt++) {
     const res = await fetch(`https://api.notion.com/v1/${path}`, {
       method,
@@ -100,7 +101,7 @@ async function notion<T = Record<string, unknown>>(path: string, method: string,
 let columnsReady: Promise<void> | null = null;
 
 /** Columnas en la tabla orders para recordar la fila de Notion y no reenviar lo que no cambió. */
-function ensureSyncColumns(): Promise<void> {
+export function ensureSyncColumns(): Promise<void> {
   if (!columnsReady) {
     columnsReady = query(
       `ALTER TABLE orders
@@ -246,7 +247,18 @@ export async function syncOrderToNotion(order: Order): Promise<"created" | "upda
     "SELECT notion_page_id, notion_hash, referral FROM orders WHERE id = $1",
     [order.id]
   );
-  const properties = buildNotionProperties(order, state?.referral);
+  // Los pedidos WA- nacen en Notion: solo se devuelve su avance, sin tocar lo que escribió Sofía.
+  const bornInNotion = order.source === "notion";
+  if (bornInNotion && !state?.notion_page_id) return "unchanged";
+  const properties = {
+    ...(bornInNotion
+      ? {
+          Estado: select(STATUS_LABEL[order.status]),
+          [PAYMENT_STATUS_PROP]: select(PAYMENT_STATUS_LABEL[order.paymentStatus]),
+        }
+      : buildNotionProperties(order, state?.referral)),
+    ...(await deliveryNotionProperties(order.id)),
+  };
   const hash = createHash("sha1").update(JSON.stringify(properties)).digest("hex");
   if (state?.notion_page_id && state.notion_hash === hash) return "unchanged";
 
@@ -258,7 +270,7 @@ export async function syncOrderToNotion(order: Order): Promise<"created" | "upda
       result = "updated";
     } catch (err) {
       // La fila se borró o se archivó en Notion: se vuelve a crear.
-      if (!/40[04]/.test(String(err))) throw err;
+      if (bornInNotion || !/40[04]/.test(String(err))) throw err;
       pageId = undefined;
     }
   }
