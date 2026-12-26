@@ -346,8 +346,8 @@ export const realProductsDic26: RealProduct[] = [
   real({
     id: "real-g26", slug: "ramo-girasol-radiante", categorySlug: "flores",
     name: "Ramo Girasol Radiante", occasion: "Amor, cumpleaños, aniversario, sorpresa",
-    description: "Un girasol al centro, rodeado de rosas rojas, astromelias y florecitas moradas, en papel coreano rojo con borde dorado.",
-    includes: ["1 girasol", "Rosas rojas", "Astromelias", "Florecitas moradas", "Entrega en Cusco, con tarjeta de dedicatoria"],
+    description: "Un girasol al centro, rodeado de astromelias y florecitas moradas, en papel coreano rojo con borde dorado.",
+    includes: ["1 girasol", "Astromelias", "Florecitas moradas", "Entrega en Cusco, con tarjeta de dedicatoria"],
     image: "/real/ramo-girasol-radiante.jpg",
     badge: "Nuevo",
     price: 29.9, // darcy, 26 dic
