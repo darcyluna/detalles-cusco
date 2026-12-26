@@ -236,7 +236,7 @@ export default function SiteChatWidget() {
                     <div key={p.slug} className="w-[150px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm">
                       <div className="relative aspect-[4/5] bg-[#e6f0f0]">
                         {p.image && (
-                          <Image src={p.image} alt={p.name} fill sizes="150px" className="object-cover object-[center_68%]" />
+                          <div className="absolute inset-[5%] overflow-hidden rounded-xl"><Image src={p.image} alt={p.name} fill sizes="150px" className="object-cover" /></div>
                         )}
                         {j === 0 && (
                           <span className="absolute left-2 top-2 rounded-full bg-brand-teal px-2 py-0.5 text-[10px] font-semibold text-white">
