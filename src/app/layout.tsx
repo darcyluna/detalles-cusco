@@ -3,7 +3,6 @@ import { Poppins, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import WhatsAppButton from "@/components/WhatsAppButton";
 import CartDrawer from "@/components/CartDrawer";
 import Analytics from "@/components/Analytics";
 import SiteChatWidget from "@/components/SiteChatWidget";
@@ -113,9 +112,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
           <main className="flex-1 pb-16 md:pb-0">{children}</main>
           <Footer />
-          <div className="hidden md:block">
-            <WhatsAppButton />
-          </div>
           <SiteChatWidget />
           <MobileOrderBar />
           <CartDrawer />
