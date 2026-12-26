@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SofiaAvatar from "./SofiaAvatar";
+import { SofiaName } from "./SofiaName";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
@@ -36,7 +37,7 @@ export const OPEN_SOFIA_EVENT = "sofia:open";
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy Sofía, de Detalles Cusco 🌸 Cuéntame para quién es y te ayudo a elegir el detalle perfecto, hoy mismo si hace falta.",
+    "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Cuéntame para quién es y te ayudo a elegir el detalle perfecto, hoy mismo si hace falta.",
   quickReplies: ["Es un cumpleaños", "Para mi pareja", "Lo necesito para hoy", "Ver lo más pedido"],
 };
 
@@ -194,12 +195,12 @@ export default function SiteChatWidget() {
         }`}
         style={{ height: "min(75vh, 600px)" }}
         role="dialog"
-        aria-label="Chat con Sofía"
+        aria-label="Chat con SofIA"
       >
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
           <SofiaAvatar className="h-9 w-9" />
           <div className="flex-1">
-            <p className="font-display text-base leading-tight">Sofía</p>
+            <p className="font-display text-base leading-tight"><SofiaName iaClassName="text-brand-sun" /></p>
             <p className="text-[11px] text-white/70">Te ayuda a elegir y pedir · Detalles Cusco</p>
           </div>
           <button
@@ -372,7 +373,7 @@ export default function SiteChatWidget() {
           {loading && (
             <div className="flex justify-start">
               <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-[#1c2b28]/50 shadow-sm">
-                Sofía está escribiendo…
+                SofIA está escribiendo…
               </div>
             </div>
           )}
@@ -427,19 +428,19 @@ export default function SiteChatWidget() {
             Seguir por WhatsApp con una persona
           </a>
           <p className="mt-1 text-center text-[10.5px] text-[#1c2b28]/45">
-            Sofía es una asistente virtual y guardamos el chat para atenderte mejor.
+            SofIA es una asistente virtual y guardamos el chat para atenderte mejor.
           </p>
         </div>
       </div>
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Cerrar el chat con Sofía" : "Abrir el chat con Sofía"}
+        aria-label={open ? "Cerrar el chat con SofIA" : "Abrir el chat con SofIA"}
         className="fixed bottom-5 right-5 z-50 hidden h-14 items-center gap-2 rounded-full bg-gradient-to-br from-[#32E076] to-[#1DA851] pl-4 pr-5 text-white shadow-xl ring-2 ring-white transition-transform hover:scale-105 md:flex"
       >
         {!open && <span className="absolute inset-0 animate-wa-ring rounded-full bg-[#25D366]" />}
         {open ? <span className="relative text-2xl leading-none">×</span> : <WhatsAppIcon className="relative h-7 w-7" />}
-        <span className="relative text-base font-semibold">{open ? "Cerrar" : "Sofía"}</span>
+        <span className="relative text-base font-semibold">{open ? "Cerrar" : <SofiaName iaClassName="text-brand-teal" />}</span>
       </button>
     </>
   );

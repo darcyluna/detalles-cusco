@@ -38,7 +38,7 @@ export const blogPosts: BlogPost[] = [
       {
         type: "list",
         items: [
-          "Sofía, nuestra asesora virtual, te atiende en la web y en WhatsApp, te muestra fotos y precios reales y toma tu pedido.",
+          "SofIA, nuestra asesora virtual, te atiende en la web y en WhatsApp, te muestra fotos y precios reales y toma tu pedido.",
           "Zoe, un personaje creado con IA, te cuenta nuestras novedades en TikTok, Instagram y Facebook. Sus videos llevan siempre la etiqueta de contenido generado por IA.",
           "Otros agentes nos ayudan a planear los videos y los anuncios, y a seguir cada pedido hasta que llega.",
         ],
@@ -61,11 +61,11 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "sofia-asesora-virtual-flores-cusco",
-    title: "Conoce a Sofía: la asesora con IA que te ayuda a elegir tu detalle",
+    title: "Conoce a SofIA: la asesora con IA que te ayuda a elegir tu detalle",
     metaDescription:
-      "Sofía es la asesora virtual de Detalles Cusco: te recomienda flores según la ocasión, tu presupuesto y la persona, toma tu dedicatoria y cierra tu pedido en el chat.",
+      "SofIA es la asesora virtual de Detalles Cusco: te recomienda flores según la ocasión, tu presupuesto y la persona, toma tu dedicatoria y cierra tu pedido en el chat.",
     excerpt:
-      "Cuéntale la ocasión y tu presupuesto: Sofía te muestra opciones reales con foto y precio, y deja tu pedido listo en el mismo chat.",
+      "Cuéntale la ocasión y tu presupuesto: SofIA te muestra opciones reales con foto y precio, y deja tu pedido listo en el mismo chat.",
     coverImage: "/real/ramo-rosas-girasoles-ferrero.jpg",
     category: "Florería digital",
     publishedAt: "2026-12-26",
@@ -74,7 +74,7 @@ export const blogPosts: BlogPost[] = [
     blocks: [
       {
         type: "p",
-        text: "Sofía es la asesora virtual de Detalles Cusco. Está hecha con inteligencia artificial y conoce cada producto de nuestra tienda, con su foto y su precio real.",
+        text: "SofIA es la asesora virtual de Detalles Cusco. Está hecha con inteligencia artificial y conoce cada producto de nuestra tienda, con su foto y su precio real.",
       },
       { type: "h2", text: "Cómo te ayuda" },
       {
@@ -90,11 +90,11 @@ export const blogPosts: BlogPost[] = [
       { type: "h2", text: "Y si prefieres hablar con una persona" },
       {
         type: "p",
-        text: "En el chat tienes el botón \"Seguir por WhatsApp con una persona\". Sofía nunca da por confirmado un pago: eso lo revisa alguien del equipo antes de que tu detalle salga.",
+        text: "En el chat tienes el botón \"Seguir por WhatsApp con una persona\". SofIA nunca da por confirmado un pago: eso lo revisa alguien del equipo antes de que tu detalle salga.",
       },
       {
         type: "p",
-        text: "Para hablar con Sofía, toca el botón verde \"Sofía\" en detallescusco.com.",
+        text: "Para hablar con SofIA, toca el botón verde \"SofIA\" en detallescusco.com.",
       },
     ],
   },
@@ -119,7 +119,7 @@ export const blogPosts: BlogPost[] = [
       {
         type: "list",
         items: [
-          "Eliges tu detalle con Sofía, en la web o por WhatsApp.",
+          "Eliges tu detalle con SofIA, en la web o por WhatsApp.",
           "Pagas con Yape o Plin y una persona del equipo confirma el pago.",
           "El taller arma tu detalle y lo revisa con foto.",
           "Nuestro reparto lo entrega en 1 hora en horario de tienda (8:30 a. m. a 9 p. m.).",
@@ -157,8 +157,8 @@ export const blogPosts: BlogPost[] = [
           "Precios claros en la web y envío según tu zona.",
           "Videos de entregas reales, publicados con permiso de quien recibe.",
           "Zoe, un personaje creado con IA que cuenta nuestras novedades.",
-          "Sofía, una asesora con IA que te atiende y cierra tu pedido en el chat.",
-          "Una revisión diaria de las conversaciones para que Sofía responda cada vez mejor.",
+          "SofIA, una asesora con IA que te atiende y cierra tu pedido en el chat.",
+          "Una revisión diaria de las conversaciones para que SofIA responda cada vez mejor.",
         ],
       },
       { type: "h2", text: "Lo que no cambia" },

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const IA_HACE = [
-  "Sofía, nuestra asesora virtual, te atiende en la web y en WhatsApp, te recomienda según la ocasión y tu presupuesto, y cierra tu pedido en el chat.",
+  "SofIA, nuestra asesora virtual, te atiende en la web y en WhatsApp, te recomienda según la ocasión y tu presupuesto, y cierra tu pedido en el chat.",
   "Zoe, un personaje creado con IA, te cuenta nuestras novedades en redes.",
   "La IA organiza cada pedido para que llegue completo al taller, sin copiar datos a mano.",
 ];
@@ -27,7 +27,7 @@ const PERSONAS_HACEN = [
 
 const ARTICULOS = [
   { href: "/blog/floreria-digital-cusco", title: "Así trabajamos" },
-  { href: "/blog/sofia-asesora-virtual-flores-cusco", title: "Conoce a Sofía" },
+  { href: "/blog/sofia-asesora-virtual-flores-cusco", title: "Conoce a SofIA" },
   { href: "/blog/inteligencia-artificial-delivery-flores-1-hora-cusco", title: "Cómo llegamos en 1 hora" },
   { href: "/blog/como-evolucionamos-floreria-digital-cusco", title: "Cómo hemos ido mejorando" },
 ];
@@ -130,7 +130,7 @@ export default function AboutPage() {
           <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="underline">Facebook</a>
         </div>
         <p className="mt-4 text-center text-xs text-foreground/50">
-          Sofía y Zoe son personajes creados con inteligencia artificial.
+          SofIA y Zoe son personajes creados con inteligencia artificial.
         </p>
       </section>
 
