@@ -198,7 +198,7 @@ export default function SiteChatWidget() {
         aria-label="Chat con SofIA"
       >
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
-          <SofiaAvatar className="h-9 w-9" />
+          <SofiaAvatar className="h-10 w-10" />
           <div className="flex-1">
             <p className="font-display text-base leading-tight"><SofiaName iaClassName="text-brand-sun" /></p>
             <p className="text-[11px] text-white/70">Te ayuda a elegir y pedir · Detalles Cusco</p>
@@ -216,9 +216,10 @@ export default function SiteChatWidget() {
           {messages.map((m, i) => (
             <div key={i} data-msg className="space-y-2">
               {m.content && (
-                <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  {m.role === "assistant" && <SofiaAvatar className="h-7 w-7" />}
                   <div
-                    className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                    className={`max-w-[82%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                       m.role === "user"
                         ? "rounded-br-sm bg-brand-coral text-white"
                         : "rounded-bl-sm bg-white text-[#1c2b28] shadow-sm"
@@ -371,7 +372,8 @@ export default function SiteChatWidget() {
           ))}
 
           {loading && (
-            <div className="flex justify-start">
+            <div className="flex items-end justify-start gap-2">
+              <SofiaAvatar className="h-7 w-7" />
               <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-[#1c2b28]/50 shadow-sm">
                 SofIA está escribiendo…
               </div>
