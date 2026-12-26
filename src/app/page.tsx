@@ -72,17 +72,17 @@ export default async function Home() {
 
       {ocasiones.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-6" aria-label="Comprar por ocasión">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mx-auto grid max-w-3xl grid-cols-4 gap-2 sm:gap-3">
             {ocasiones.map(({ category: c, image }) => (
               <Link
                 key={c.slug}
                 href={`/${c.slug}`}
-                className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-brand-teal-light"
+                className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-brand-teal-light"
               >
                 {image && (
-                  <Image src={image} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-[center_68%]" />
+                  <Image src={image} alt="" fill sizes="(min-width: 768px) 190px, 25vw" className="object-cover" />
                 )}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-2 pt-6 text-sm font-semibold text-white">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 pb-1.5 pt-5 text-[11px] font-semibold leading-tight text-white sm:px-3 sm:pb-2 sm:text-sm">
                   {c.name}
                 </span>
               </Link>
@@ -93,7 +93,7 @@ export default async function Home() {
 
       <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
         <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Más pedidos</h2>
-        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
           {masPedidos.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
