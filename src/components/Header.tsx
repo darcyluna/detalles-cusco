@@ -18,7 +18,7 @@ export default async function Header() {
             alt="Detalles Cusco"
             width={52}
             height={52}
-            className="h-10 w-10 object-contain sm:h-14 sm:w-14"
+            className="h-10 w-10 object-contain mix-blend-multiply sm:h-14 sm:w-14"
             priority
           />
         </Link>
@@ -47,7 +47,7 @@ export default async function Header() {
       </div>
 
       {/* Full-width category strip, own row so it never fights the logo/actions for space. */}
-      <div className="hidden border-t border-brand-teal-dark/20 bg-brand-teal md:block">
+      <div className="linea-dorada hidden border-t border-brand-teal-dark/20 bg-brand-teal md:block">
         <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 py-2.5 text-[13px] font-medium uppercase tracking-wider text-white/85">
           {categories.map((c) => (
             <Link

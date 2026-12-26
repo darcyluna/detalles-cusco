@@ -99,14 +99,16 @@ export default async function ProductPage({
       <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-10">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-brand-neutral">
           {product.image && (
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              sizes="(min-width: 640px) 50vw, 100vw"
-              className="object-cover"
-              priority
-            />
+            <div className="absolute inset-x-[4%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-[14px]">
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                sizes="(min-width: 640px) 50vw, 100vw"
+                className="object-contain"
+                priority
+              />
+            </div>
           )}
           {product.badge && (
             <span className="absolute left-3 top-3 rounded-full bg-brand-coral px-3 py-1 text-xs font-bold text-white">
