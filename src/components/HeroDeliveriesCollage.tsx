@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 // Clips cortos y sin sonido de entregas reales ya publicadas (personas que
 // autorizaron su imagen). Hechos desde public/videos/entregas/ en 540x960.
-const CLIPS = ["graduacion", "rosas-puesto-18dic", "sorpresa", "globo-cumpleanos-18dic", "dos-ramos"];
+const CLIPS = ["ramo-ferrero-24dic", "graduacion", "rosas-puesto-18dic", "sorpresa", "globo-cumpleanos-18dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
