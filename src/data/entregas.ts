@@ -20,6 +20,14 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "dos-ramos-24dic",
+    kind: "video",
+    date: "2026-12-24",
+    title: "Dos detalles, una sola sonrisa",
+    caption: "Un ramo amarillo y uno rosado con globo, entregados en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "ramo-ferrero-24dic",
     kind: "video",
     date: "2026-12-24",
