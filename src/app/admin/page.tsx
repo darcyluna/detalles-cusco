@@ -68,6 +68,7 @@ async function AdminContent() {
             </h1>
           </div>
           <nav className="flex flex-wrap items-center gap-1">
+            <Link href="/taller" className={navLink}>Taller y reparto</Link>
             <a href="#mapa" className={navLink}>Mapa</a>
             <a href="#pedidos" className={navLink}>Pedidos</a>
             <a href="#clientes" className={navLink}>Clientes</a>
