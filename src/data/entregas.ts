@@ -20,6 +20,14 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "ramo-ferrero-24dic",
+    kind: "video",
+    date: "2026-12-24",
+    title: "Rosas, girasoles y Ferrero",
+    caption: "Ramo con chocolates Ferrero entregado en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "rosas-puesto-18dic",
     kind: "video",
     date: "2026-12-18",
