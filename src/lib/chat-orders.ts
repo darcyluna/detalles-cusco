@@ -6,6 +6,7 @@ import { getZoneByName } from "@/lib/delivery";
 import { notifyDispatchTeam } from "@/lib/notify";
 import { scheduleOrderSync } from "@/lib/notion-sync";
 import { ensureTallerTables } from "@/lib/taller";
+import { findExtras } from "@/data/extras";
 
 /**
  * Pedidos que Sofía cierra dentro del chat de la web (darcy, 26 dic).
@@ -27,6 +28,7 @@ export type ChatOrderInput = {
   celularRecibe?: string;
   sorpresa?: boolean;
   dedicatoria?: string;
+  extras?: string[];
 };
 
 function secret() {
@@ -75,7 +77,8 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
   if (zone.fee > 0 && !input.direccion?.trim()) return { error: "Falta la dirección de entrega." };
 
   const quantity = Math.max(1, Math.min(10, Math.round(Number(input.cantidad) || 1)));
-  const subtotal = product.price * quantity;
+  const extras = findExtras(input.extras);
+  const subtotal = product.price * quantity + extras.reduce((t, e) => t + e.price, 0);
   const deliveryDate = normalizeDay(input.dia ?? "hoy");
   const hora = (input.hora ?? "").trim().slice(0, 40);
   // "now" solo si lo quiere cuanto antes; si dio una hora, es programado (lo mide /taller).
@@ -84,7 +87,10 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
   const order = await createOrder({
     customerName: input.nombre.trim().slice(0, 80),
     customerPhone: phone,
-    items: [{ productSlug: product.slug, productName: product.name, price: product.price, quantity }],
+    items: [
+      { productSlug: product.slug, productName: product.name, price: product.price, quantity },
+      ...extras.map((e) => ({ productSlug: `extra-${e.id}`, productName: e.name, price: e.price, quantity: 1 })),
+    ],
     subtotal,
     deliveryFee: zone.fee,
     total: subtotal + zone.fee,

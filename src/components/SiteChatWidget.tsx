@@ -7,10 +7,12 @@ import DetallitoAvatar from "./DetallitoAvatar";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
 type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
+type ExtraCard = { id: string; name: string; price: number; image?: string };
+type SummaryCard = { rows: string[]; total: number };
 type OrderCard = {
   id: string;
   token: string;
-  lines: string[];
+  rows: string[];
   total: number;
   yapeNumber: string;
   yapeHolder: string;
@@ -21,6 +23,8 @@ type ChatMessage = {
   content: string;
   products?: ProductCard[];
   quickReplies?: string[];
+  extras?: ExtraCard[];
+  summary?: SummaryCard;
   order?: OrderCard;
 };
 
@@ -44,6 +48,8 @@ function historyText(m: ChatMessage) {
   if (m.products?.length) {
     extra.push(`[Mostré: ${m.products.map((p) => `${p.name} (${p.slug}) ${soles(p.price)}`).join("; ")}]`);
   }
+  if (m.extras?.length) extra.push(`[Ofrecí extras: ${m.extras.map((e) => `${e.name} (${e.id}) ${soles(e.price)}`).join("; ")}]`);
+  if (m.summary) extra.push(`[Resumen mostrado: ${m.summary.rows.join(" | ")} | Total ${soles(m.summary.total)}]`);
   if (m.order) extra.push(`[Pedido registrado: ${m.order.id}, total ${soles(m.order.total)}]`);
   return [m.content, ...extra].filter(Boolean).join("\n");
 }
@@ -55,6 +61,23 @@ export default function SiteChatWidget() {
   const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [uploads, setUploads] = useState<Record<string, "subiendo" | "ok" | string>>({});
+  const [payStatus, setPayStatus] = useState<Record<string, string>>({});
+
+  // Al abrir el chat, revisa si la tienda ya confirmó el pago de los pedidos de esta conversación.
+  useEffect(() => {
+    if (!open) return;
+    for (const m of messages) {
+      const o = m.order;
+      if (!o || payStatus[o.id] === "confirmado" || payStatus[o.id] === "cancelado") continue;
+      fetch(`/api/site-chat/estado?id=${encodeURIComponent(o.id)}&token=${encodeURIComponent(o.token)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d) setPayStatus((p) => ({ ...p, [o.id]: d.cancelled ? "cancelado" : d.paymentStatus }));
+        })
+        .catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, messages.length]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -83,7 +106,7 @@ export default function SiteChatWidget() {
     const lastEl = all[all.length - 1];
     const lastMsg = messages[messages.length - 1];
     // Si Sofía mostró tarjetas o un pedido, que se vea desde el inicio del mensaje.
-    if (!loading && lastEl && lastMsg?.role === "assistant" && (lastMsg.products?.length || lastMsg.order)) {
+    if (!loading && lastEl && lastMsg?.role === "assistant" && (lastMsg.products?.length || lastMsg.order || lastMsg.summary)) {
       box.scrollTo({ top: lastEl.offsetTop - 8, behavior: "smooth" });
     } else {
       box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
@@ -114,6 +137,8 @@ export default function SiteChatWidget() {
           content: data.reply ?? "No pude responder eso, intenta de nuevo 🌸",
           products: data.products,
           quickReplies: data.quickReplies,
+          extras: data.extras,
+          summary: data.summary,
           order: data.order,
         },
       ]);
@@ -221,14 +246,54 @@ export default function SiteChatWidget() {
                 </div>
               )}
 
+              {m.extras && m.extras.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-teal">Añade un detalle</p>
+                  <div className="-mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1">
+                    {m.extras.map((e) => (
+                      <div key={e.id} className="w-[128px] shrink-0 snap-start rounded-2xl bg-white p-2.5 shadow-sm">
+                        {e.image ? (
+                          <div className="relative mb-2 aspect-square overflow-hidden rounded-xl bg-[#e6f0f0]">
+                            <Image src={e.image} alt={e.name} fill sizes="128px" className="object-cover" />
+                          </div>
+                        ) : (
+                          <div className="mb-2 flex aspect-[2/1] items-center justify-center rounded-xl bg-[#e6f0f0] text-2xl">🍫</div>
+                        )}
+                        <p className="line-clamp-2 text-[12px] font-medium leading-snug">{e.name}</p>
+                        <p className="mt-0.5 text-[13px] font-semibold text-brand-coral">{soles(e.price)}</p>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => send(`Agrego: ${e.name}`)}
+                          className="mt-1.5 h-8 w-full rounded-[10px] border border-brand-coral text-[12px] font-semibold text-brand-coral disabled:opacity-50"
+                        >
+                          Agregar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {m.summary && (
+                <div className="rounded-2xl border border-[#d9e2e0] bg-white p-3.5 text-[13px] leading-relaxed shadow-sm">
+                  <p className="mb-1.5 font-semibold">Confirmemos tu pedido:</p>
+                  {m.summary.rows.map((r) => (
+                    <p key={r}>{r}</p>
+                  ))}
+                  <p className="mt-2 text-base font-semibold text-brand-coral">Total: {soles(m.summary.total)}</p>
+                </div>
+              )}
+
               {m.order && (
                 <div className="rounded-2xl border border-[#d9e2e0] bg-white p-3.5 text-sm shadow-sm">
-                  <p className="font-semibold">Pedido {m.order.id}</p>
-                  <ul className="mt-1.5 space-y-0.5 text-[13px] text-[#1c2b28]/75">
-                    {m.order.lines.map((l) => (
-                      <li key={l}>{l}</li>
+                  <p className="font-semibold">¡Listo! Tu pedido queda anotado 💛</p>
+                  <p className="text-[12px] text-[#1c2b28]/60">Pedido {m.order.id}</p>
+                  <div className="mt-1.5 space-y-0.5 text-[13px] leading-relaxed text-[#1c2b28]/80">
+                    {m.order.rows.map((r) => (
+                      <p key={r}>{r}</p>
                     ))}
-                  </ul>
+                  </div>
                   <p className="mt-2 text-base font-semibold text-brand-coral">Total: {soles(m.order.total)}</p>
                   <div className="mt-2.5 rounded-xl bg-[#e6f0f0] p-2.5 text-[13px]">
                     <p>
@@ -236,13 +301,19 @@ export default function SiteChatWidget() {
                     </p>
                     <p className="text-[12px] text-[#1c2b28]/60">a nombre de {m.order.yapeHolder}</p>
                   </div>
-                  {uploads[m.order.id] === "ok" ? (
+                  {payStatus[m.order.id] === "confirmado" ? (
+                    <p className="mt-2.5 rounded-xl bg-brand-teal/10 p-2.5 text-[13px] font-medium text-brand-teal">
+                      ✅ Pago confirmado. Ya estamos preparando tu pedido y te escribimos por WhatsApp con el resumen final.
+                    </p>
+                  ) : payStatus[m.order.id] === "cancelado" ? (
+                    <p className="mt-2.5 rounded-xl bg-[#f3f3f3] p-2.5 text-[13px]">Este pedido fue cancelado. Escríbenos por WhatsApp si tienes dudas.</p>
+                  ) : uploads[m.order.id] === "ok" || payStatus[m.order.id] === "por_verificar" ? (
                     <p className="mt-2.5 rounded-xl bg-brand-teal/10 p-2.5 text-[13px] text-brand-teal">
-                      ¡Recibimos tu captura! La tienda verifica el pago y te escribe por WhatsApp para coordinar la entrega.
+                      ¡Recibimos tu captura! Verificamos el pago y te escribimos por WhatsApp con el resumen final ✨
                     </p>
                   ) : (
                     <label className="mt-2.5 flex h-[46px] cursor-pointer items-center justify-center rounded-[14px] bg-brand-coral text-sm font-semibold text-white">
-                      {uploads[m.order.id] === "subiendo" ? "Subiendo…" : "Subir captura del pago"}
+                      {uploads[m.order.id] === "subiendo" ? "Subiendo…" : "Completar mi compra · subir captura"}
                       <input
                         type="file"
                         accept="image/*"
@@ -257,6 +328,16 @@ export default function SiteChatWidget() {
                   )}
                   {uploads[m.order.id] && !["ok", "subiendo"].includes(uploads[m.order.id]) && (
                     <p className="mt-1.5 text-[12px] text-brand-coral">{uploads[m.order.id]}</p>
+                  )}
+                  {!payStatus[m.order.id] && uploads[m.order.id] !== "ok" && (
+                    <p className="mt-2 text-[12px] leading-snug text-[#1c2b28]/60">
+                      Cuando confirmemos tu pago te escribimos por WhatsApp con el resumen final ✨ Al confirmar tu pedido aceptas
+                      nuestras{" "}
+                      <a href="/envios-y-garantia" target="_blank" className="underline">
+                        condiciones de envío y pago
+                      </a>
+                      .
+                    </p>
                   )}
                   <a
                     href={m.order.whatsappLink}
