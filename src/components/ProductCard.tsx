@@ -10,14 +10,14 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <div className="group flex h-full flex-col">
       <Link href={`/producto/${product.slug}`} className="block">
-        <div className="relative aspect-[16/15] overflow-hidden rounded-2xl bg-brand-neutral">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-neutral">
           {product.image && (
             <Image
               src={product.image}
               alt={product.name}
               fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover object-[center_68%] transition-transform duration-300 group-hover:scale-105"
+              sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+              className="object-cover"
             />
           )}
           {product.stock !== undefined ? (

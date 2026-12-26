@@ -384,6 +384,12 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
           WHERE includes::text LIKE '%eucalipto%'`
       ),
   },
+  {
+    // WA-011 (24 dic, pedido por WhatsApp): se vendió 1 ramo de 20 rosas. Solo resta si sigue en 20.
+    key: "stock-20-rosas-wa011-2026-12-26",
+    run: () =>
+      query(`UPDATE products SET stock = 19, updated_at = now() WHERE slug = 'ramo-20-rosas-rojas' AND stock = 20`),
+  },
 ];
 
 /** Garantiza que los ramos reales existan en la base de datos (una sola vez por instancia). */

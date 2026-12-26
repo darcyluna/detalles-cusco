@@ -234,7 +234,7 @@ export default function SiteChatWidget() {
                 <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1">
                   {m.products.map((p, j) => (
                     <div key={p.slug} className="w-[150px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm">
-                      <div className="relative aspect-[16/15] bg-[#e6f0f0]">
+                      <div className="relative aspect-[4/5] bg-[#e6f0f0]">
                         {p.image && (
                           <Image src={p.image} alt={p.name} fill sizes="150px" className="object-cover object-[center_68%]" />
                         )}
