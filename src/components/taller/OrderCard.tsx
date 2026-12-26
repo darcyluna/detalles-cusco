@@ -10,7 +10,7 @@ export function orderStage(o: TallerOrder) {
   if (o.deliveredAt) return "Entregado";
   if (o.absentAt) return "Nadie en casa";
   if (o.departedAt) return "En camino";
-  if (!o.armedAt) return "Por armar";
+  if (!o.armedAt) return o.awaitingVoucher ? "Espera el voucher" : "Por armar";
   if (!o.photoId) return "Armando";
   if (!o.approvedAt) return "Falta visto bueno";
   if (!o.paid) return "Espera el pago";
@@ -162,7 +162,10 @@ export default function OrderCard({
         <button className={soft} disabled={busy} onClick={onEdit}>Completar {o.missing.join(", ")}</button>
       )}
 
-      {!started && <button className={primary} disabled={busy} onClick={() => run("armar", "Armado iniciado.")}>Empezar a armar</button>}
+      {!started && o.awaitingVoucher && (
+        <button className={soft} disabled={busy} onClick={() => run("voucher", "Voucher anotado.")}>Ya mandó el voucher</button>
+      )}
+      {!started && !o.awaitingVoucher && <button className={primary} disabled={busy} onClick={() => run("armar", "Armado iniciado.")}>Empezar a armar</button>}
       {started && !o.photoId && (
         <PhotoButton className={primary} disabled={busy} onPhoto={upload}>{busy ? "Subiendo foto..." : "Tomar foto del arreglo"}</PhotoButton>
       )}
@@ -180,6 +183,13 @@ export default function OrderCard({
             <input type="number" inputMode="decimal" min="0" step="0.01" className={input} value={amount} onChange={(e) => setAmount(e.target.value)} />
           </label>
           {o.voucher?.payerName && <p className="text-sm">Voucher de {o.voucher.payerName}{o.voucher.securityCode && `, código ${o.voucher.securityCode}`}</p>}
+          {o.voucher?.imageUrl && (
+            <a className="flex min-h-[44px] items-center gap-3 text-sm font-semibold text-brand-teal underline" href={o.voucher.imageUrl} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={o.voucher.imageUrl} alt="" className="h-20 w-14 flex-none rounded-lg object-cover" />
+              Ver la captura del pago
+            </a>
+          )}
           <button className={teal} disabled={busy} onClick={() => run("pago", "Pago confirmado.", { amount: Number(amount) })}>El pago entró</button>
         </div>
       )}

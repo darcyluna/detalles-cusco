@@ -58,10 +58,11 @@ export function agreedFromOrder(order: {
   deliverySlot: string;
   createdAt: string;
 }): Date | null {
-  if (order.deliveryTiming === "now") {
+  const time = parseHour(order.deliverySlot);
+  // "Hoy a las 6 p. m." puede llegar como inmediato: la hora escrita manda.
+  if (order.deliveryTiming === "now" && !time) {
     const created = new Date(order.createdAt);
     return needsCoordination(created) ? null : new Date(created.getTime() + 60 * 60 * 1000);
   }
-  const time = parseHour(order.deliverySlot);
   return time ? limaInstant(order.deliveryDate, time) : null;
 }
