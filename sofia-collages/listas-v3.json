@@ -1,0 +1,600 @@
+{
+ "mas-pedidos": [
+  [
+   1,
+   "Ramo 20 Rosas Rojas",
+   79.9
+  ],
+  [
+   2,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   3,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ],
+  [
+   4,
+   "Ramo Rojo Gran Gala",
+   58
+  ],
+  [
+   5,
+   "Ramo Girasoles y Rosas Premium",
+   48
+  ],
+  [
+   6,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   7,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   8,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   9,
+   "Ramo Rosas, Girasoles y Ferrero",
+   109
+  ]
+ ],
+ "amor-1": [
+  [
+   1,
+   "Ramo 20 Rosas Rojas",
+   79.9
+  ],
+  [
+   2,
+   "Ramo Rojo Gran Gala",
+   58
+  ],
+  [
+   3,
+   "Ramo Rosas, Girasoles y Ferrero",
+   109
+  ],
+  [
+   4,
+   "Canasta Pasión",
+   89.9
+  ],
+  [
+   5,
+   "Ramo Amor Clásico",
+   68
+  ],
+  [
+   6,
+   "Ramo Rojo Clásico",
+   65
+  ],
+  [
+   7,
+   "Ramo Romance Rosa",
+   49.9
+  ],
+  [
+   8,
+   "Ramo Girasoles y Rosas Premium",
+   48
+  ],
+  [
+   9,
+   "Ramo Rosas Rojas y Girasol",
+   45
+  ]
+ ],
+ "amor-2": [
+  [
+   10,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ],
+  [
+   11,
+   "Bolso de Rosas Rojas",
+   35
+  ],
+  [
+   12,
+   "Canasta Aniversario con Globo y Dulces",
+   85
+  ],
+  [
+   13,
+   "Ramo Eterno Reina",
+   119.9
+  ],
+  [
+   14,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   15,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   16,
+   "Ramo Eterno Pingüino Rojo",
+   75
+  ],
+  [
+   17,
+   "Ramo Pingüino Enamorado",
+   69.9
+  ],
+  [
+   18,
+   "Ramo Eterno ¿Quieres ser mi novia?",
+   139.9
+  ]
+ ],
+ "cumple-1": [
+  [
+   1,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   2,
+   "Ramo Dulce Encanto",
+   68
+  ],
+  [
+   3,
+   "Ramo Primavera Rosa",
+   40
+  ],
+  [
+   4,
+   "Ramo Girasoles Fucsia",
+   49.99
+  ],
+  [
+   5,
+   "Ramo Fucsia y Girasoles",
+   74.99
+  ],
+  [
+   6,
+   "Ramo Lavanda",
+   65
+  ],
+  [
+   7,
+   "Bolso Floral Primavera",
+   45
+  ],
+  [
+   8,
+   "Ramo Ovejita Tierna",
+   59.9
+  ],
+  [
+   9,
+   "Ramo Eterno Cumpleaños Rojo",
+   169.9
+  ]
+ ],
+ "cumple-2": [
+  [
+   10,
+   "Ramo Pingüino Enamorado",
+   69.9
+  ],
+  [
+   11,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ],
+  [
+   12,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   13,
+   "Ramo Girasoles Mariposa",
+   45
+  ],
+  [
+   14,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   15,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   16,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   17,
+   "Ramo Romance Rosa",
+   49.9
+  ],
+  [
+   18,
+   "Ramo Eterno Pingüino Rojo",
+   75
+  ]
+ ],
+ "girasoles": [
+  [
+   1,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   2,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   3,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   4,
+   "Ramo Girasoles Mariposa",
+   45
+  ],
+  [
+   5,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ],
+  [
+   6,
+   "Ramo Girasoles Fucsia",
+   49.99
+  ],
+  [
+   7,
+   "Ramo Fucsia y Girasoles",
+   74.99
+  ],
+  [
+   8,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   9,
+   "Ramo Cielo Azul",
+   49.9
+  ]
+ ],
+ "mama": [
+  [
+   1,
+   "Ramo Dulce Encanto",
+   68
+  ],
+  [
+   2,
+   "Ramo Primavera Rosa",
+   40
+  ],
+  [
+   3,
+   "Ramo Girasoles Fucsia",
+   49.99
+  ],
+  [
+   4,
+   "Ramo Fucsia y Girasoles",
+   74.99
+  ],
+  [
+   5,
+   "Bolso Floral Primavera",
+   45
+  ],
+  [
+   6,
+   "Ramo Eterno Reina",
+   119.9
+  ],
+  [
+   7,
+   "Ramo Lavanda",
+   65
+  ],
+  [
+   8,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   9,
+   "Ramo Amor Clásico",
+   68
+  ]
+ ],
+ "graduacion": [
+  [
+   1,
+   "Caja 7 Girasoles con Osito Graduado",
+   99.9
+  ],
+  [
+   2,
+   "Ramo Graduación Pingüino Feliz",
+   74.9
+  ],
+  [
+   3,
+   "Ramo Graduación Pingüino",
+   64.9
+  ],
+  [
+   4,
+   "Ramo Graduada Osita Rosa",
+   89.9
+  ],
+  [
+   5,
+   "Ramo Graduación Osito y Girasoles",
+   69.9
+  ],
+  [
+   6,
+   "Box Graduado con Snacks",
+   69.9
+  ],
+  [
+   7,
+   "Caja Girasoles del Graduado",
+   59.9
+  ],
+  [
+   8,
+   "Ramo Eterno Graduado Dorado",
+   69.9
+  ],
+  [
+   9,
+   "Ramo Girasoles Mariposa",
+   45
+  ]
+ ],
+ "para-el": [
+  [
+   1,
+   "Ramo Eterno Azul Campeón",
+   129.9
+  ],
+  [
+   2,
+   "Ramo Eterno Héroe",
+   149.9
+  ],
+  [
+   3,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   4,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   5,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   6,
+   "Ramo Girasoles Mariposa",
+   45
+  ]
+ ],
+ "mas-pedidos-2": [
+  [
+   10,
+   "Canasta Pasión",
+   89.9
+  ],
+  [
+   11,
+   "Ramo Amor Clásico",
+   68
+  ],
+  [
+   12,
+   "Ramo Rojo Clásico",
+   65
+  ],
+  [
+   13,
+   "Ramo Romance Rosa",
+   49.9
+  ],
+  [
+   14,
+   "Ramo Dulce Encanto",
+   68
+  ],
+  [
+   15,
+   "Ramo Pingüino Enamorado",
+   69.9
+  ],
+  [
+   16,
+   "Ramo Rosas Rojas y Girasol",
+   45
+  ],
+  [
+   17,
+   "Ramo Girasoles Mariposa",
+   45
+  ],
+  [
+   18,
+   "Ramo Lila y Girasol",
+   49.9
+  ]
+ ],
+ "girasoles-2": [
+  [
+   10,
+   "Ramo Rojo Gran Gala",
+   58
+  ],
+  [
+   11,
+   "Ramo Girasoles y Rosas Premium",
+   48
+  ],
+  [
+   12,
+   "Ramo Rosas Rojas y Girasol",
+   45
+  ],
+  [
+   13,
+   "Ramo Rosas, Girasoles y Ferrero",
+   109
+  ],
+  [
+   14,
+   "Bolso Floral Primavera",
+   45
+  ],
+  [
+   15,
+   "Ramo Lavanda",
+   65
+  ],
+  [
+   16,
+   "Caja 7 Girasoles con Osito Graduado",
+   99.9
+  ]
+ ],
+ "mama-2": [
+  [
+   10,
+   "Ramo Romance Rosa",
+   49.9
+  ],
+  [
+   11,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   12,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   13,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   14,
+   "Canasta Pasión",
+   89.9
+  ],
+  [
+   15,
+   "Ramo Rosas, Girasoles y Ferrero",
+   109
+  ],
+  [
+   16,
+   "Ramo Ovejita Tierna",
+   59.9
+  ],
+  [
+   17,
+   "Ramo Girasoles Mariposa",
+   45
+  ],
+  [
+   18,
+   "Ramo Cielo Azul",
+   49.9
+  ]
+ ],
+ "graduacion-2": [
+  [
+   10,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   11,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   12,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   13,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ],
+  [
+   14,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   15,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   16,
+   "Ramo Girasoles Fucsia",
+   49.99
+  ]
+ ],
+ "para-el-2": [
+  [
+   10,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   11,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ],
+  [
+   12,
+   "Ramo Girasoles y Rosas Premium",
+   48
+  ],
+  [
+   13,
+   "Ramo Rojo Gran Gala",
+   58
+  ]
+ ]
+}
