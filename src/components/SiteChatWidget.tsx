@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import DetallitoAvatar from "./DetallitoAvatar";
+import SofiaAvatar from "./SofiaAvatar";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
 type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
@@ -188,7 +189,7 @@ export default function SiteChatWidget() {
   return (
     <>
       <div
-        className={`fixed inset-x-2 bottom-[84px] z-50 flex flex-col overflow-hidden rounded-[18px] bg-white shadow-2xl ring-1 ring-black/5 transition-all duration-300 md:inset-x-auto md:bottom-44 md:right-5 md:w-[400px] ${
+        className={`fixed inset-x-2 bottom-[84px] z-50 flex flex-col overflow-hidden rounded-[18px] bg-white shadow-2xl ring-1 ring-black/5 transition-all duration-300 md:inset-x-auto md:bottom-24 md:right-5 md:w-[400px] ${
           open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
         style={{ height: "min(75vh, 600px)" }}
@@ -196,7 +197,7 @@ export default function SiteChatWidget() {
         aria-label="Chat con Sofía"
       >
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
-          <DetallitoAvatar className="h-9 w-9" />
+          <SofiaAvatar className="h-9 w-9" />
           <div className="flex-1">
             <p className="font-display text-base leading-tight">Sofía</p>
             <p className="text-[11px] text-white/70">Te ayuda a elegir y pedir · Detalles Cusco</p>
@@ -416,16 +417,17 @@ export default function SiteChatWidget() {
               ➤
             </button>
           </form>
-          <p className="mt-1.5 text-center text-[11px] text-[#1c2b28]/45">
-            Sofía es una asistente virtual y guardamos el chat para atenderte mejor.{" "}
-            <a
-              href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-brand-coral hover:underline"
-            >
-              Hablar con una persona
-            </a>
+          <a
+            href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#25D366] text-[12px] font-semibold text-[#128C7E]"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            Seguir por WhatsApp con una persona
+          </a>
+          <p className="mt-1 text-center text-[10.5px] text-[#1c2b28]/45">
+            Sofía es una asistente virtual y guardamos el chat para atenderte mejor.
           </p>
         </div>
       </div>
@@ -433,18 +435,11 @@ export default function SiteChatWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Cerrar el chat con Sofía" : "Abrir el chat con Sofía"}
-        className="fixed bottom-24 right-5 z-50 hidden h-14 w-14 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-105 md:flex"
+        className="fixed bottom-5 right-5 z-50 hidden h-14 items-center gap-2 rounded-full bg-gradient-to-br from-[#32E076] to-[#1DA851] pl-4 pr-5 text-white shadow-xl ring-2 ring-white transition-transform hover:scale-105 md:flex"
       >
-        {open ? (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-teal text-2xl text-white ring-2 ring-white">
-            ×
-          </span>
-        ) : (
-          <span className="relative flex h-14 w-14 items-center justify-center">
-            <span className="absolute inset-0 animate-wa-ring rounded-full bg-brand-coral/40" />
-            <DetallitoAvatar className="relative h-14 w-14" />
-          </span>
-        )}
+        {!open && <span className="absolute inset-0 animate-wa-ring rounded-full bg-[#25D366]" />}
+        {open ? <span className="relative text-2xl leading-none">×</span> : <WhatsAppIcon className="relative h-7 w-7" />}
+        <span className="relative text-base font-semibold">{open ? "Cerrar" : "Sofía"}</span>
       </button>
     </>
   );

@@ -1,11 +1,11 @@
 /**
- * Illustrated mascot avatar for "Detallito", the on-site chat widget.
+ * Avatar de Sofía, el chat de la web.
  * Deliberately a polished illustration (not a photo of a real person),
  * so the widget never implies a specific human is behind the chat.
  * Uses gradients, soft shadows and a highlight for a glossy, semi-3D
  * look instead of a flat icon.
  */
-export default function DetallitoAvatar({ className = "h-8 w-8" }: { className?: string }) {
+export default function SofiaAvatar({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className}>
       <defs>

@@ -11,7 +11,7 @@ export default function HeroDeliveriesCollage() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Solo reproduce los videos visibles (en celular se ven 3, en computadora 5).
+    // Solo reproduce los videos visibles (en celular se ven 3, en computadora 5; los primeros son los más nuevos).
     ref.current?.querySelectorAll("video").forEach((v) => {
       if (v.offsetParent !== null) {
         v.preload = "auto";
@@ -23,7 +23,7 @@ export default function HeroDeliveriesCollage() {
   return (
     <div ref={ref} className="grid grid-cols-3 gap-1 bg-white md:grid-cols-5">
       {CLIPS.map((id, i) => (
-        <div key={id} className={`relative aspect-[9/16] overflow-hidden ${i >= 3 ? "hidden md:block" : ""}`}>
+        <div key={id} className={`relative aspect-[9/16] overflow-hidden ${i >= 5 ? "hidden" : i >= 3 ? "hidden md:block" : ""}`}>
           <video
             src={`/videos/portada/${id}.mp4`}
             poster={`/portada/${id}.jpg`}
