@@ -596,5 +596,232 @@
    "Ramo Rojo Gran Gala",
    58
   ]
+ ],
+ "declaracion": [
+  [
+   1,
+   "Ramo Eterno ¿Quieres ser mi novia?",
+   139.9
+  ],
+  [
+   2,
+   "Ramo 20 Rosas Rojas",
+   79.9
+  ],
+  [
+   3,
+   "Ramo Rojo Gran Gala",
+   58
+  ],
+  [
+   4,
+   "Ramo Pingüino Enamorado",
+   69.9
+  ],
+  [
+   5,
+   "Ramo Rosas, Girasoles y Ferrero",
+   109
+  ],
+  [
+   6,
+   "Ramo Amor Clásico",
+   68
+  ],
+  [
+   7,
+   "Ramo Romance Rosa",
+   49.9
+  ],
+  [
+   8,
+   "Bolso de Rosas Rojas",
+   35
+  ],
+  [
+   9,
+   "Ramo Girasol y Rosas Rojas",
+   35
+  ]
+ ],
+ "declaracion-2": [
+  [
+   10,
+   "Ramo Rojo Clásico",
+   65
+  ],
+  [
+   11,
+   "Ramo Girasoles y Rosas Premium",
+   48
+  ],
+  [
+   12,
+   "Ramo Rosas Rojas y Girasol",
+   45
+  ],
+  [
+   13,
+   "Canasta Pasión",
+   89.9
+  ],
+  [
+   14,
+   "Ramo Eterno Pingüino Rojo",
+   75
+  ],
+  [
+   15,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   16,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   17,
+   "Ramo Sol y Oro",
+   49.9
+  ]
+ ],
+ "agradecimiento": [
+  [
+   1,
+   "Ramo Girasoles Mariposa",
+   45
+  ],
+  [
+   2,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   3,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   4,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   5,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   6,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   7,
+   "Ramo Lavanda",
+   65
+  ],
+  [
+   8,
+   "Ramo Primavera Rosa",
+   40
+  ],
+  [
+   9,
+   "Bolso Floral Primavera",
+   45
+  ]
+ ],
+ "agradecimiento-2": [
+  [
+   10,
+   "Ramo Dulce Encanto",
+   68
+  ],
+  [
+   11,
+   "Ramo Girasoles Fucsia",
+   49.99
+  ],
+  [
+   12,
+   "Ramo Fucsia y Girasoles",
+   74.99
+  ],
+  [
+   13,
+   "Ramo Ovejita Tierna",
+   59.9
+  ]
+ ],
+ "amiga": [
+  [
+   1,
+   "Ramo Ovejita Tierna",
+   59.9
+  ],
+  [
+   2,
+   "Ramo Primavera Rosa",
+   40
+  ],
+  [
+   3,
+   "Ramo Girasoles Fucsia",
+   49.99
+  ],
+  [
+   4,
+   "Ramo Sol y Oro",
+   49.9
+  ],
+  [
+   5,
+   "Ramo Lila y Girasol",
+   49.9
+  ],
+  [
+   6,
+   "Ramo Girasoles Mariposa",
+   45
+  ],
+  [
+   7,
+   "Bolso Floral Primavera",
+   45
+  ],
+  [
+   8,
+   "Ramo Dulce Encanto",
+   68
+  ],
+  [
+   9,
+   "Ramo Lavanda",
+   65
+  ]
+ ],
+ "amiga-2": [
+  [
+   10,
+   "Ramo Cielo Azul",
+   49.9
+  ],
+  [
+   11,
+   "Caja Sol Radiante",
+   79.9
+  ],
+  [
+   12,
+   "Ramo Sol de Cusco",
+   95
+  ],
+  [
+   13,
+   "Ramo Fucsia y Girasoles",
+   74.99
+  ]
  ]
 }
