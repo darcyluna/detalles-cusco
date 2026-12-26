@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #faf7f2; /* marfil (darcy eligió la propuesta C, 26 dic) */
   --foreground: #1c2b28;
 
   /* Detalles Cusco brand palette: exact logo colors (teal 015758, coral FB4254) */
@@ -12,7 +12,7 @@
   --color-coral-dark: #b91f32;
   --color-coral-light: #ffe6e9;
   --color-cream: #fcfbf9;
-  --color-neutral: #f3f1ed;
+  --color-neutral: #f1ebe1;
 
   /* Extra accent palette for the admin/CRM dashboard — livelier than the storefront brand colors */
   --color-sun: #f5a524;
@@ -46,6 +46,22 @@
   --color-brand-leaf-light: var(--color-leaf-light);
   --font-sans: var(--font-poppins);
   --font-display: var(--font-playfair);
+}
+
+/* Propuesta C (darcy, 26 dic): fondo marfil, botones verde de marca, precio en coral y línea dorada bajo el menú. */
+.bg-white {
+  background-color: var(--background);
+}
+a.bg-brand-coral,
+button.bg-brand-coral {
+  background-color: var(--color-teal);
+}
+a.bg-brand-coral:hover,
+button.bg-brand-coral:hover {
+  background-color: var(--color-teal-dark);
+}
+.linea-dorada {
+  border-bottom: 2px solid #c9a24a;
 }
 
 body {
