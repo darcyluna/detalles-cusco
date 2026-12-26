@@ -1,18 +1,58 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import DetallitoAvatar from "./DetallitoAvatar";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
+type ExtraCard = { id: string; name: string; price: number; image?: string };
+type SummaryCard = { rows: string[]; total: number };
+type OrderCard = {
+  id: string;
+  token: string;
+  rows: string[];
+  total: number;
+  yapeNumber: string;
+  yapeHolder: string;
+  whatsappLink: string;
+};
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  products?: ProductCard[];
+  quickReplies?: string[];
+  extras?: ExtraCard[];
+  summary?: SummaryCard;
+  order?: OrderCard;
+};
+
+/** Abre el chat desde cualquier botón de la web (por ejemplo, la barra del celular). */
+export const OPEN_SOFIA_EVENT = "sofia:open";
 
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy Sofía, de ventas en Detalles Cusco 🌸 Te acompaño y te asesoro con tu pedido, para la ocasión que sea. Y si no lo tenemos, te lo personalizamos para que llegue tal cual lo imaginaste. ¿Para quién es el detalle?",
+    "¡Hola! Soy Sofía, de Detalles Cusco 🌸 Cuéntame para quién es y te ayudo a elegir el detalle perfecto, hoy mismo si hace falta.",
+  quickReplies: ["Es un cumpleaños", "Para mi pareja", "Lo necesito para hoy", "Ver lo más pedido"],
 };
 
-const STORAGE_KEY = "detalles-cusco-zoe-chat";
+const STORAGE_KEY = "detalles-cusco-sofia-v2";
+
+const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
+
+/** Lo que el modelo necesita recordar de cada mensaje (las tarjetas no viajan como imagen). */
+function historyText(m: ChatMessage) {
+  const extra: string[] = [];
+  if (m.products?.length) {
+    extra.push(`[Mostré: ${m.products.map((p) => `${p.name} (${p.slug}) ${soles(p.price)}`).join("; ")}]`);
+  }
+  if (m.extras?.length) extra.push(`[Ofrecí extras: ${m.extras.map((e) => `${e.name} (${e.id}) ${soles(e.price)}`).join("; ")}]`);
+  if (m.summary) extra.push(`[Resumen mostrado: ${m.summary.rows.join(" | ")} | Total ${soles(m.summary.total)}]`);
+  if (m.order) extra.push(`[Pedido registrado: ${m.order.id}, total ${soles(m.order.total)}]`);
+  return [m.content, ...extra].filter(Boolean).join("\n");
+}
 
 export default function SiteChatWidget() {
   const [open, setOpen] = useState(false);
@@ -20,11 +60,27 @@ export default function SiteChatWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [uploads, setUploads] = useState<Record<string, "subiendo" | "ok" | string>>({});
+  const [payStatus, setPayStatus] = useState<Record<string, string>>({});
+
+  // Al abrir el chat, revisa si la tienda ya confirmó el pago de los pedidos de esta conversación.
+  useEffect(() => {
+    if (!open) return;
+    for (const m of messages) {
+      const o = m.order;
+      if (!o || payStatus[o.id] === "confirmado" || payStatus[o.id] === "cancelado") continue;
+      fetch(`/api/site-chat/estado?id=${encodeURIComponent(o.id)}&token=${encodeURIComponent(o.token)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d) setPayStatus((p) => ({ ...p, [o.id]: d.cancelled ? "cancelado" : d.paymentStatus }));
+        })
+        .catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, messages.length]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Reading localStorage must happen after mount (it's unavailable
-    // during SSR) to avoid a hydration mismatch with the server markup.
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -33,40 +89,58 @@ export default function SiteChatWidget() {
       // ignore corrupted storage
     }
     setHydrated(true);
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_SOFIA_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SOFIA_EVENT, onOpen);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)));
   }, [messages, hydrated]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    const box = scrollRef.current;
+    if (!box) return;
+    const all = box.querySelectorAll<HTMLElement>("[data-msg]");
+    const lastEl = all[all.length - 1];
+    const lastMsg = messages[messages.length - 1];
+    // Si Sofía mostró tarjetas o un pedido, que se vea desde el inicio del mensaje.
+    if (!loading && lastEl && lastMsg?.role === "assistant" && (lastMsg.products?.length || lastMsg.order || lastMsg.summary)) {
+      box.scrollTo({ top: lastEl.offsetTop - 8, behavior: "smooth" });
+    } else {
+      box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, loading]);
 
-  async function sendMessage(e: React.FormEvent) {
-    e.preventDefault();
-    const text = input.trim();
+  async function send(text: string) {
+    text = text.trim();
     if (!text || loading) return;
-
     const nextMessages: ChatMessage[] = [...messages, { role: "user", content: text }];
     setMessages(nextMessages);
     setInput("");
     setLoading(true);
-
     try {
       const res = await fetch("/api/site-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
-          history: nextMessages.slice(0, -1),
+          history: nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: historyText(m) })),
         }),
       });
       const data = await res.json();
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: data.reply ?? "No pude responder eso, intenta de nuevo 🌸" },
+        {
+          role: "assistant",
+          content: data.reply ?? "No pude responder eso, intenta de nuevo 🌸",
+          products: data.products,
+          quickReplies: data.quickReplies,
+          extras: data.extras,
+          summary: data.summary,
+          order: data.order,
+        },
       ]);
     } catch {
       setMessages((prev) => [
@@ -78,96 +152,280 @@ export default function SiteChatWidget() {
     }
   }
 
+  async function uploadVoucher(order: OrderCard, file: File) {
+    setUploads((u) => ({ ...u, [order.id]: "subiendo" }));
+    const form = new FormData();
+    form.set("orderId", order.id);
+    form.set("token", order.token);
+    form.set("file", file);
+    try {
+      const res = await fetch("/api/site-chat/voucher", { method: "POST", body: form });
+      const data = await res.json();
+      setUploads((u) => ({ ...u, [order.id]: res.ok ? "ok" : data.error ?? "No se pudo subir, intenta otra vez." }));
+    } catch {
+      setUploads((u) => ({ ...u, [order.id]: "No se pudo subir, intenta otra vez." }));
+    }
+  }
+
+  const last = messages[messages.length - 1];
+
   return (
     <>
       <div
-        className={`fixed bottom-44 right-5 z-50 flex w-[calc(100vw-2.5rem)] max-w-sm flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5 transition-all duration-300 sm:w-96 ${
-          open ? "opacity-100 translate-y-0" : "pointer-events-none translate-y-4 opacity-0"
+        className={`fixed inset-x-2 bottom-[84px] z-50 flex flex-col overflow-hidden rounded-[18px] bg-white shadow-2xl ring-1 ring-black/5 transition-all duration-300 md:inset-x-auto md:bottom-44 md:right-5 md:w-[400px] ${
+          open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
-        style={{ height: "min(70vh, 520px)" }}
+        style={{ height: "min(75vh, 600px)" }}
+        role="dialog"
+        aria-label="Chat con Sofía"
       >
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
           <DetallitoAvatar className="h-9 w-9" />
           <div className="flex-1">
             <p className="font-display text-base leading-tight">Sofía</p>
-            <p className="text-[11px] text-white/70">Ventas · Detalles Cusco</p>
+            <p className="text-[11px] text-white/70">Te ayuda a elegir y pedir · Detalles Cusco</p>
           </div>
           <button
             onClick={() => setOpen(false)}
             aria-label="Cerrar chat"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-xl leading-none text-white/80 hover:bg-white/10 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-xl leading-none text-white/80 hover:bg-white/10 hover:text-white"
           >
             ×
           </button>
         </div>
 
-        <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-brand-teal-light/40 px-4 py-4">
+        <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-[#f5f8f8] px-3 py-4">
           {messages.map((m, i) => (
-            <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div
-                className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
-                  m.role === "user"
-                    ? "bg-brand-coral text-white rounded-br-sm"
-                    : "bg-white text-foreground/85 shadow-sm rounded-bl-sm"
-                }`}
-              >
-                {m.content}
-              </div>
+            <div key={i} data-msg className="space-y-2">
+              {m.content && (
+                <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div
+                    className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                      m.role === "user"
+                        ? "rounded-br-sm bg-brand-coral text-white"
+                        : "rounded-bl-sm bg-white text-[#1c2b28] shadow-sm"
+                    }`}
+                  >
+                    {m.content}
+                  </div>
+                </div>
+              )}
+
+              {m.products && m.products.length > 0 && (
+                <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1">
+                  {m.products.map((p, j) => (
+                    <div key={p.slug} className="w-[150px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm">
+                      <div className="relative aspect-[16/15] bg-[#e6f0f0]">
+                        {p.image && (
+                          <Image src={p.image} alt={p.name} fill sizes="150px" className="object-cover object-[center_68%]" />
+                        )}
+                        {j === 0 && (
+                          <span className="absolute left-2 top-2 rounded-full bg-brand-teal px-2 py-0.5 text-[10px] font-semibold text-white">
+                            Mejor opción
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-2.5">
+                        <p className="line-clamp-2 text-[13px] font-medium leading-snug">{p.name}</p>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-[#1c2b28]/60">{p.summary}</p>
+                        <p className="mt-1 text-sm font-semibold text-brand-coral">{soles(p.price)}</p>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => send(`Elijo: ${p.name}`)}
+                          className="mt-2 h-9 w-full rounded-[12px] bg-brand-coral text-xs font-semibold text-white disabled:opacity-50"
+                        >
+                          Elegir
+                        </button>
+                        <Link href={`/producto/${p.slug}`} className="mt-1 block text-center text-[11px] text-brand-teal underline">
+                          Ver detalle
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {m.extras && m.extras.length > 0 && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-teal">Añade un detalle</p>
+                  <div className="-mx-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1">
+                    {m.extras.map((e) => (
+                      <div key={e.id} className="w-[128px] shrink-0 snap-start rounded-2xl bg-white p-2.5 shadow-sm">
+                        {e.image ? (
+                          <div className="relative mb-2 aspect-square overflow-hidden rounded-xl bg-[#e6f0f0]">
+                            <Image src={e.image} alt={e.name} fill sizes="128px" className="object-cover" />
+                          </div>
+                        ) : (
+                          <div className="mb-2 flex aspect-[2/1] items-center justify-center rounded-xl bg-[#e6f0f0] text-2xl">🍫</div>
+                        )}
+                        <p className="line-clamp-2 text-[12px] font-medium leading-snug">{e.name}</p>
+                        <p className="mt-0.5 text-[13px] font-semibold text-brand-coral">{soles(e.price)}</p>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => send(`Agrego: ${e.name}`)}
+                          className="mt-1.5 h-8 w-full rounded-[10px] border border-brand-coral text-[12px] font-semibold text-brand-coral disabled:opacity-50"
+                        >
+                          Agregar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {m.summary && (
+                <div className="rounded-2xl border border-[#d9e2e0] bg-white p-3.5 text-[13px] leading-relaxed shadow-sm">
+                  <p className="mb-1.5 font-semibold">Confirmemos tu pedido:</p>
+                  {m.summary.rows.map((r) => (
+                    <p key={r}>{r}</p>
+                  ))}
+                  <p className="mt-2 text-base font-semibold text-brand-coral">Total: {soles(m.summary.total)}</p>
+                </div>
+              )}
+
+              {m.order && (
+                <div className="rounded-2xl border border-[#d9e2e0] bg-white p-3.5 text-sm shadow-sm">
+                  <p className="font-semibold">¡Listo! Tu pedido queda anotado 💛</p>
+                  <p className="text-[12px] text-[#1c2b28]/60">Pedido {m.order.id}</p>
+                  <div className="mt-1.5 space-y-0.5 text-[13px] leading-relaxed text-[#1c2b28]/80">
+                    {m.order.rows.map((r) => (
+                      <p key={r}>{r}</p>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-base font-semibold text-brand-coral">Total: {soles(m.order.total)}</p>
+                  <div className="mt-2.5 rounded-xl bg-[#e6f0f0] p-2.5 text-[13px]">
+                    <p>
+                      Yapea o plinea al <span className="font-semibold">{m.order.yapeNumber}</span>
+                    </p>
+                    <p className="text-[12px] text-[#1c2b28]/60">a nombre de {m.order.yapeHolder}</p>
+                  </div>
+                  {payStatus[m.order.id] === "confirmado" ? (
+                    <p className="mt-2.5 rounded-xl bg-brand-teal/10 p-2.5 text-[13px] font-medium text-brand-teal">
+                      ✅ Pago confirmado. Ya estamos preparando tu pedido y te escribimos por WhatsApp con el resumen final.
+                    </p>
+                  ) : payStatus[m.order.id] === "cancelado" ? (
+                    <p className="mt-2.5 rounded-xl bg-[#f3f3f3] p-2.5 text-[13px]">Este pedido fue cancelado. Escríbenos por WhatsApp si tienes dudas.</p>
+                  ) : uploads[m.order.id] === "ok" || payStatus[m.order.id] === "por_verificar" ? (
+                    <p className="mt-2.5 rounded-xl bg-brand-teal/10 p-2.5 text-[13px] text-brand-teal">
+                      ¡Recibimos tu captura! Verificamos el pago y te escribimos por WhatsApp con el resumen final ✨
+                    </p>
+                  ) : (
+                    <label className="mt-2.5 flex h-[46px] cursor-pointer items-center justify-center rounded-[14px] bg-brand-coral text-sm font-semibold text-white">
+                      {uploads[m.order.id] === "subiendo" ? "Subiendo…" : "Completar mi compra · subir captura"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploads[m.order.id] === "subiendo"}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) uploadVoucher(m.order!, file);
+                        }}
+                      />
+                    </label>
+                  )}
+                  {uploads[m.order.id] && !["ok", "subiendo"].includes(uploads[m.order.id]) && (
+                    <p className="mt-1.5 text-[12px] text-brand-coral">{uploads[m.order.id]}</p>
+                  )}
+                  {!payStatus[m.order.id] && uploads[m.order.id] !== "ok" && (
+                    <p className="mt-2 text-[12px] leading-snug text-[#1c2b28]/60">
+                      Cuando confirmemos tu pago te escribimos por WhatsApp con el resumen final ✨ Al confirmar tu pedido aceptas
+                      nuestras{" "}
+                      <a href="/envios-y-garantia" target="_blank" className="underline">
+                        condiciones de envío y pago
+                      </a>
+                      .
+                    </p>
+                  )}
+                  <a
+                    href={m.order.whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 block text-center text-[12px] text-brand-teal underline"
+                  >
+                    ¿Dudas? Escríbenos por WhatsApp
+                  </a>
+                </div>
+              )}
             </div>
           ))}
+
           {loading && (
             <div className="flex justify-start">
-              <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-foreground/50 shadow-sm">
+              <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-[#1c2b28]/50 shadow-sm">
                 Sofía está escribiendo…
               </div>
             </div>
           )}
+
+          {!loading && last?.role === "assistant" && last.quickReplies && last.quickReplies.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {last.quickReplies.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => send(q)}
+                  className="min-h-[40px] rounded-full border border-brand-teal/40 bg-white px-3.5 text-[13px] text-brand-teal"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="border-t border-brand-teal-light bg-white px-3 py-2">
-          <p className="mb-1.5 text-center text-[11px] text-foreground/40">
-            ¿Prefieres hablar con una persona?{" "}
+        <div className="border-t border-[#d9e2e0] bg-white px-3 py-2">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+            className="flex items-center gap-2"
+          >
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Escribe tu mensaje..."
+              maxLength={500}
+              className="h-11 flex-1 rounded-full border border-[#d9e2e0] px-4 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal/30"
+            />
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              aria-label="Enviar"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-coral text-white disabled:opacity-40"
+            >
+              ➤
+            </button>
+          </form>
+          <p className="mt-1.5 text-center text-[11px] text-[#1c2b28]/45">
+            Sofía es una asistente virtual.{" "}
             <a
               href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-brand-coral hover:underline"
             >
-              Escríbenos por WhatsApp
+              Hablar con una persona
             </a>
           </p>
-          <form onSubmit={sendMessage} className="flex items-center gap-2">
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Escribe tu pregunta..."
-              maxLength={500}
-              className="flex-1 rounded-full border border-brand-teal-light px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal/30"
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              aria-label="Enviar"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-coral text-white disabled:opacity-40"
-            >
-              ➤
-            </button>
-          </form>
         </div>
       </div>
 
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Cerrar el chat con Sofía" : "Abrir el chat con Sofía"}
-        className="fixed bottom-24 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-105"
+        className="fixed bottom-24 right-5 z-50 hidden h-14 w-14 items-center justify-center rounded-full shadow-xl transition-transform hover:scale-105 md:flex"
       >
         {open ? (
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-brand-teal to-brand-teal-dark text-2xl text-white ring-2 ring-white">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-teal text-2xl text-white ring-2 ring-white">
             ×
           </span>
         ) : (
           <span className="relative flex h-14 w-14 items-center justify-center">
-            <span className="absolute inset-0 rounded-full bg-brand-coral/40 animate-wa-ring" />
+            <span className="absolute inset-0 animate-wa-ring rounded-full bg-brand-coral/40" />
             <DetallitoAvatar className="relative h-14 w-14" />
           </span>
         )}

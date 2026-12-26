@@ -115,8 +115,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <div className="hidden md:block">
             <WhatsAppButton />
-            <SiteChatWidget />
           </div>
+          <SiteChatWidget />
           <MobileOrderBar />
           <CartDrawer />
         </CartProvider>
