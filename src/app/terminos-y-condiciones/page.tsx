@@ -36,12 +36,12 @@ export default function TermsPage() {
 
       <div className="mt-8 space-y-8 leading-relaxed text-foreground/80">
         <p>
-          Al confirmar un pedido en detallescusco.com, en el chat con Sofía o por WhatsApp, aceptas estas condiciones. {BUSINESS_NAME}{PROVIDER.ruc ? `, RUC ${PROVIDER.ruc}` : ""},{" "}
+          Al confirmar un pedido en detallescusco.com, en el chat con SofIA o por WhatsApp, aceptas estas condiciones. {BUSINESS_NAME}{PROVIDER.ruc ? `, RUC ${PROVIDER.ruc}` : ""},{" "}
           {BUSINESS_ADDRESS}. WhatsApp {WHATSAPP_DISPLAY}.
         </p>
 
         <Section title="Pedidos">
-          <li>Puedes pedir en la web, en el chat con Sofía (nuestra asistente virtual) o por WhatsApp. Recibimos pedidos las 24 horas.</li>
+          <li>Puedes pedir en la web, en el chat con SofIA (nuestra asistente virtual) o por WhatsApp. Recibimos pedidos las 24 horas.</li>
           <li>Antes de confirmar te mostramos un resumen con el producto, el envío, el total, la dirección y los datos de quien recibe. Revísalo bien.</li>
           <li>Tu pedido queda confirmado cuando nos envías la captura del pago y verificamos que llegó. Recién entonces lo preparamos y programamos la entrega.</li>
           <li>Quien compra se encarga de que los datos de entrega y de quien recibe sean correctos.</li>
@@ -82,7 +82,7 @@ export default function TermsPage() {
 
         <Section title="Datos personales">
           <li>Usamos tus datos y los de quien recibe solo para preparar, entregar y darle seguimiento a tu pedido.</li>
-          <li>Guardamos las conversaciones del chat con Sofía para atenderte mejor y mejorar nuestras respuestas. Solo las ve nuestro equipo.</li>
+          <li>Guardamos las conversaciones del chat con SofIA para atenderte mejor y mejorar nuestras respuestas. Solo las ve nuestro equipo.</li>
           <li>
             Más detalles en nuestra{" "}
             <Link href="/privacidad" className="font-semibold text-brand-coral hover:underline">
