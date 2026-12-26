@@ -1,10 +1,10 @@
 import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { ENTREGAS_RECIENTES } from "@/data/entregas";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26 } from "@/data/real-products";
 
 /** Ocasiones de cada ramo real (las mismas que usa Sofía en WhatsApp), por slug. */
-const OCCASIONS = new Map([...realProducts, ...realProductsDic16, ...realProductsDic22, ...realProductsDic23, ...realProductsDic24].map((p) => [p.slug, p.occasion]));
+const OCCASIONS = new Map([...realProducts, ...realProductsDic16, ...realProductsDic22, ...realProductsDic23, ...realProductsDic24, ...realProductsDic26].map((p) => [p.slug, p.occasion]));
 
 /**
  * Ramos con girasoles que se ofrecen para Navidad (darcy, 22 dic), en orden de

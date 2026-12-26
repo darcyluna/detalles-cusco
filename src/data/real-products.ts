@@ -342,4 +342,16 @@ export const realProductsDic24: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+export const realProductsDic26: RealProduct[] = [
+  real({
+    id: "real-g26", slug: "ramo-girasol-radiante", categorySlug: "flores",
+    name: "Ramo Girasol Radiante", occasion: "Amor, cumpleaños, aniversario, sorpresa",
+    description: "Un girasol al centro, rodeado de astromelias y florecitas moradas, en papel coreano rojo con borde dorado.",
+    includes: ["1 girasol", "Astromelias", "Florecitas moradas", "Entrega en Cusco, con tarjeta de dedicatoria"],
+    image: "/real/ramo-girasol-radiante.jpg",
+    badge: "Nuevo",
+    price: 29.9, // darcy, 26 dic
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic26, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
