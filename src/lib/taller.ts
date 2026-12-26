@@ -62,6 +62,8 @@ export type TallerOrder = {
   approvedAt: string | null;
   approvedBy: string | null;
   paid: boolean;
+  /** El cliente todavía no mandó la captura: no se arma. */
+  awaitingVoucher: boolean;
   departedAt: string | null;
   absentAt: string | null;
   deliveredAt: string | null;
@@ -169,6 +171,7 @@ function toTallerOrder(
     approvedAt: iso(d?.approved_at),
     approvedBy: d?.approved_by ?? null,
     paid,
+    awaitingVoucher: order.paymentStatus === "pendiente",
     departedAt: iso(d?.departed_at),
     absentAt: iso(d?.absent_at),
     deliveredAt: iso(d?.delivered_at),
@@ -325,7 +328,7 @@ async function undo(o: TallerOrder, role: TallerRole) {
 }
 
 export type TallerAction =
-  | { action: "armar" | "visto_bueno" | "enlace" | "entregado_tienda" | "deshacer" | "pago_no" | "cancelar" }
+  | { action: "armar" | "voucher" | "visto_bueno" | "enlace" | "entregado_tienda" | "deshacer" | "pago_no" | "cancelar" }
   | { action: "pago"; amount: number };
 
 export async function runAction(o: TallerOrder, body: TallerAction, role: TallerRole): Promise<{ courierToken?: string }> {
@@ -333,8 +336,12 @@ export async function runAction(o: TallerOrder, body: TallerAction, role: Taller
   switch (body.action) {
     case "armar":
       if (o.armedAt) return {};
+      if (o.awaitingVoucher) throw new TallerError("Falta el voucher del cliente.");
       await setDispatch(o.id, { armed_at: new Date() });
       await updateOrderStatus(o.id, "en_preparacion");
+      return {};
+    case "voucher":
+      await query("UPDATE orders SET payment_status = 'por_verificar' WHERE id = $1 AND payment_status = 'pendiente'", [o.id]);
       return {};
     case "visto_bueno":
       if (!o.photoId) throw new TallerError("Primero toma la foto del arreglo.");
