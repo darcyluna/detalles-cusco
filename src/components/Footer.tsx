@@ -78,6 +78,10 @@ export default async function Footer() {
           Política de Privacidad
         </Link>
         <span className="mx-2">·</span>
+        <Link href="/terminos-y-condiciones" className="hover:text-white/80">
+          Términos y condiciones
+        </Link>
+        <span className="mx-2">·</span>
         © 2026 Detalles Cusco. Todos los derechos reservados.
       </div>
     </footer>

@@ -7,7 +7,7 @@ import {
   ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, CARD_TERMS,
 } from "@/lib/business";
 import { contextoNovedades } from "@/data/novedades";
-import { EXTRAS, findExtras, type Extra } from "@/data/extras";
+import { EXTRAS, EXTRA_ICON, findExtras, type Extra } from "@/data/extras";
 import { createChatOrder, chatOrderToken, type ChatOrderInput } from "@/lib/chat-orders";
 
 const SYSTEM_PROMPT = `Eres "Sofía", encargada de ventas de Detalles Cusco, una tienda de
@@ -104,7 +104,7 @@ Reglas:
      nombre de quién, y el total, con los botones "Sí, confirmo" y "Corregir
      algo". En el texto solo pregunta si está todo bien.
   5. Cuando confirme, una sola vez y antes del pago, ofrece "Añade un
-     detalle" para acompañar su regalo: llama a mostrar_en_chat con
+     detalle" para acompañar su regalo (chocolates, cinta, globo o peluche): llama a mostrar_en_chat con
      extras: true y botones "Seguir sin extras". No digas "precio especial":
      son nuestros precios normales. Extras disponibles:
      ${EXTRAS.map((e) => `${e.name} (${e.id}) S/ ${e.price}`).join("; ")}.
@@ -304,7 +304,7 @@ async function summaryRows(r: Record<string, unknown>): Promise<ChatSummaryCard 
   const extras = findExtras(r.extras);
   const extrasTotal = extras.reduce((t, e) => t + e.price, 0);
   const rows: string[] = [`🎁 ${qty > 1 ? `${qty} x ` : ""}${product.name}: ${soles(sub)}`];
-  for (const e of extras) rows.push(`🍫 ${e.name}: ${soles(e.price)}`);
+  for (const e of extras) rows.push(`${EXTRA_ICON[e.category]} ${e.name}: ${soles(e.price)}`);
   rows.push(`📅 ${[txt("dia"), txt("hora")].filter(Boolean).join(", ")}`);
   if (zone.fee > 0) {
     if (txt("direccion")) rows.push(`📍 ${zone.name} — ${txt("direccion")}`);

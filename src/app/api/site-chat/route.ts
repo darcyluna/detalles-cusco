@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import type Anthropic from "@anthropic-ai/sdk";
 import { runSiteChatTurn } from "@/lib/site-agent";
+import { isValidChatId, logChatTurn } from "@/lib/chat-log";
 
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_HISTORY_MESSAGES = 16;
@@ -23,5 +24,10 @@ export async function POST(request: NextRequest) {
     .slice(-MAX_HISTORY_MESSAGES);
 
   const result = await runSiteChatTurn(message, history);
+  // Se guarda para la revisión diaria de las 9 p. m. (darcy, 26 dic), sin demorar la respuesta.
+  const chatId = body?.chatId;
+  if (isValidChatId(chatId)) {
+    after(() => logChatTurn(chatId, message, result).catch((e) => console.error("chat-log", e)));
+  }
   return NextResponse.json(result);
 }
