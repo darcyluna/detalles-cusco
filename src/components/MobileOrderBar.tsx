@@ -2,8 +2,9 @@
 
 import { useCart } from "@/lib/cart-context";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { OPEN_SOFIA_EVENT } from "@/components/SiteChatWidget";
 
-/** Barra fija abajo en celular: carrito y WhatsApp siempre a un toque. */
+/** Barra fija abajo en celular: carrito, chat con Sofía y WhatsApp a un toque. */
 export default function MobileOrderBar() {
   const { itemCount, openCart } = useCart();
   return (
@@ -20,13 +21,21 @@ export default function MobileOrderBar() {
           </span>
         )}
       </button>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(OPEN_SOFIA_EVENT))}
+        className="h-[50px] flex-[1.3] rounded-[14px] bg-brand-coral text-sm font-semibold text-white"
+      >
+        Chat con Sofía
+      </button>
       <a
         href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex h-[50px] flex-[1.4] items-center justify-center rounded-[14px] bg-brand-coral text-sm font-semibold text-white"
+        aria-label="Pedir por WhatsApp"
+        className="flex h-[50px] flex-1 items-center justify-center rounded-[14px] bg-brand-teal text-sm font-semibold text-white"
       >
-        Pedir por WhatsApp
+        WhatsApp
       </a>
     </div>
   );

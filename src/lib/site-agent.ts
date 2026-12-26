@@ -1,12 +1,13 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
-import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } from "@/lib/delivery";
-import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
+import { getDeliveryEta, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } from "@/lib/delivery";
+import { WHATSAPP_DISPLAY, buildWhatsAppLink } from "@/lib/whatsapp";
 import {
   STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
   ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, CARD_TERMS,
 } from "@/lib/business";
 import { contextoNovedades } from "@/data/novedades";
+import { createChatOrder, chatOrderToken, type ChatOrderInput } from "@/lib/chat-orders";
 
 const SYSTEM_PROMPT = `Eres "Sofía", encargada de ventas de Detalles Cusco, una tienda de
 flores y regalos personalizados con delivery propio en Cusco, Perú (Av.
@@ -79,16 +80,44 @@ Reglas:
   el cliente pide su dinero, pásalo a una persona del equipo. Si quiere
   dejar un reclamo formal, indícale el Libro de Reclamaciones en
   detallescusco.com/libro-de-reclamaciones.
-- No tomas pedidos tú mismo. Para comprar, invita a usar "Agregar al
-  carrito" o "Comprar por WhatsApp" en la página del producto, o a escribir
-  al WhatsApp ${WHATSAPP_DISPLAY}.
+- Cómo vendes en el chat (darcy, 26 dic). Usa SIEMPRE la herramienta
+  mostrar_en_chat para lo visual; el texto va corto y no repite lo que ya
+  muestran las tarjetas:
+  1. Primero escucha: para quién es, la ocasión y para cuándo. Ofrece
+     botones (máx. 4) con respuestas cortas, por ejemplo "Lo necesito para
+     hoy", "Para mañana", "Otra fecha".
+  2. Cuando ya sepas la ocasión, muestra de 3 a 4 productos reales con
+     tarjetas (la primera es tu mejor opción) y, si sirve, botones para
+     afinar ("Algo más romántico", "Algo más económico", "Con peluche").
+  3. Cuando el cliente elige un producto ("Elijo: ..."), cierra la venta
+     aquí mismo. Pide de a una pregunta, con botones cuando se pueda: el
+     día, la franja horaria (${DELIVERY_TIME_WINDOWS.join(", ")}), la zona
+     (botones: Wanchaq, Santiago, Cusco Cercado, San Sebastián, San
+     Jerónimo, Recojo en tienda), la dirección, si es sorpresa y quién
+     recibe, y la dedicatoria (opcional). Al final, su nombre y su celular.
+  4. Con todo eso, muestra un resumen corto y pregunta "¿Lo confirmo?".
+     Solo cuando diga que sí, llama a registrar_pedido. El chat muestra el
+     número de pedido, el total con envío, el Yape o Plin y un botón para
+     subir la captura del pago. Dile que yapee el total y suba la captura
+     ahí mismo. Nunca digas que el pago está confirmado: la tienda lo
+     verifica en su Yape y le escribe por WhatsApp para coordinar.
+  5. Si algo no se puede cerrar en el chat (zona fuera de lista, pedido
+     personalizado, entregas del 24, 25 o 31 de diciembre), ofrece seguir por
+     WhatsApp ${WHATSAPP_DISPLAY}.
+- Si el cliente prefiere hacerlo solo, también puede usar el botón "Pedir"
+  de la web (carrito) o escribir al WhatsApp ${WHATSAPP_DISPLAY}.
+- Nunca pidas el número al inicio: solo al final, para registrar el pedido.
+- Los datos del cliente (nombre, celular, dirección) solo se usan para su
+  pedido: no los repitas de más ni los pidas si no va a comprar.
 - Pago: Yape o Plin, ambos al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}.
   ${PAYMENT_TERMS} El pago se da por confirmado solo cuando la tienda lo ve
   en su cuenta. ${CARD_TERMS} No ofrezcas transferencia ni pago contra
   entrega.
 - ${DELIVERY_FEE_TERMS}
 - ${ABSENT_CUSTOMER_TERMS}
-- ${HOLIDAY_TERMS} Esos días no prometas "1 hora".
+- ${HOLIDAY_TERMS} Esos días no prometas "1 hora" ni inventes horas de
+  corte, cupos ni horarios especiales: di que el delivery se coordina por
+  WhatsApp antes de confirmar, o que puede recoger en tienda.
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
   pedidos se reciben las 24 horas.
 - Responde siempre en español.`;
@@ -132,14 +161,120 @@ const tools: Anthropic.Tool[] = [
     },
   },
   {
+    name: "mostrar_en_chat",
+    description:
+      "Muestra en el chat tarjetas de productos con foto y precio, o botones de respuesta rápida. Úsala en vez de escribir listas.",
+    input_schema: {
+      type: "object",
+      properties: {
+        productos: {
+          type: "array",
+          items: { type: "string" },
+          description: "Slugs reales de 1 a 4 productos (consulta el catálogo antes). El primero es la mejor opción.",
+        },
+        botones: {
+          type: "array",
+          items: { type: "string" },
+          description: "Hasta 4 respuestas cortas (máx. 30 letras) que el cliente puede tocar.",
+        },
+      },
+    },
+  },
+  {
+    name: "registrar_pedido",
+    description:
+      "Registra el pedido en la tienda cuando el cliente ya confirmó. Devuelve el número de pedido y el total; el chat muestra el Yape y el botón para subir la captura.",
+    input_schema: {
+      type: "object",
+      properties: {
+        producto: { type: "string", description: "Slug del producto elegido." },
+        cantidad: { type: "number" },
+        nombre: { type: "string", description: "Nombre de quien compra." },
+        celular: { type: "string", description: "Celular de quien compra." },
+        zona: { type: "string", description: `Una de: ${DELIVERY_ZONES.map((z) => z.name).join(", ")}` },
+        direccion: { type: "string", description: "Dirección con referencia (vacío si es recojo en tienda)." },
+        dia: { type: "string", description: "AAAA-MM-DD, o 'hoy' / 'mañana'." },
+        hora: { type: "string", description: "Franja horaria elegida." },
+        recibe: { type: "string", description: "Nombre de quien recibe, si es otra persona." },
+        celularRecibe: { type: "string" },
+        sorpresa: { type: "boolean" },
+        dedicatoria: { type: "string" },
+      },
+      required: ["producto", "nombre", "celular", "zona", "dia", "hora"],
+    },
+  },
+  {
     name: "get_delivery_slots",
     description: "Devuelve las franjas horarias reales disponibles para agendar una entrega futura.",
     input_schema: { type: "object", properties: {} },
   },
 ];
 
-async function runTool(name: string, input: Record<string, unknown>): Promise<Record<string, unknown>> {
+export type ChatProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
+export type ChatOrderCard = {
+  id: string;
+  token: string;
+  lines: string[];
+  total: number;
+  yapeNumber: string;
+  yapeHolder: string;
+  whatsappLink: string;
+};
+type ChatUi = { products?: ChatProductCard[]; quickReplies?: string[]; order?: ChatOrderCard };
+
+const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
+
+async function buildUi(input: Record<string, unknown>, ui: ChatUi): Promise<Record<string, unknown>> {
+  const slugs = Array.isArray(input.productos) ? (input.productos as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 4) : [];
+  if (slugs.length) {
+    const found = (await Promise.all(slugs.map((slug) => getProductBySlug(slug)))).filter(
+      (p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0
+    );
+    ui.products = found.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      price: p.price,
+      image: p.image,
+      summary: (p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
+    }));
+    if (found.length < slugs.length) {
+      return { ok: true, aviso: "Algunos slugs no existen o no tienen precio; solo se mostraron los válidos.", mostrados: ui.products.map((p) => p.name) };
+    }
+  }
+  if (Array.isArray(input.botones)) {
+    ui.quickReplies = (input.botones as unknown[])
+      .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+      .map((x) => x.trim().slice(0, 40))
+      .slice(0, 4);
+  }
+  return { ok: true };
+}
+
+async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi): Promise<Record<string, unknown>> {
   switch (name) {
+    case "mostrar_en_chat":
+      return buildUi(input, ui);
+    case "registrar_pedido": {
+      const result = await createChatOrder(input as unknown as ChatOrderInput);
+      if ("error" in result) return { error: result.error };
+      const o = result.order;
+      const item = o.items[0];
+      const lines = [
+        `${item.quantity > 1 ? `${item.quantity} x ` : ""}${item.productName}: ${soles(o.subtotal)}`,
+        o.deliveryFee === 0 ? "Recojo en tienda: gratis" : `Envío a ${o.zone}: ${soles(o.deliveryFee)}`,
+        `Entrega: ${o.deliveryDate}, ${o.deliverySlot}`,
+      ];
+      ui.order = {
+        id: o.id,
+        token: chatOrderToken(o.id),
+        lines,
+        total: o.total,
+        yapeNumber: YAPE_NUMBER,
+        yapeHolder: YAPE_HOLDER,
+        whatsappLink: buildWhatsAppLink(`Hola Detalles Cusco, hice el pedido ${o.id} en el chat de la web.`),
+      };
+      return { ok: true, pedido: o.id, total: o.total };
+    }
     case "get_catalog": {
       const categorySlug = input.categorySlug as string | undefined;
       if (!categorySlug) return { categories: await getPublishedCategories() };
@@ -160,14 +295,12 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<Re
   }
 }
 
-export type SiteChatResult = { reply: string };
+export type SiteChatResult = { reply: string } & ChatUi;
 
 /**
- * Runs one turn of the on-site "Sofía" (antes "Detallito") Q&A widget. Unlike the
- * WhatsApp sales agent (src/lib/agent.ts), this never creates orders or
- * captures customer data — it only answers questions using the public
- * catalog/delivery data, and nudges purchases toward the cart or
- * WhatsApp.
+ * Un turno de "Sofía" en el chat de la web. Desde el 26 dic (darcy) vende como
+ * el chat de Sorprende: tarjetas con foto y precio, botones de respuesta rápida
+ * y cierre del pedido dentro del chat (registrar_pedido → captura del Yape).
  */
 export async function runSiteChatTurn(
   userMessage: string,
@@ -184,11 +317,12 @@ export async function runSiteChatTurn(
   const messages: Anthropic.MessageParam[] = [...history, { role: "user", content: userMessage }];
   // Se arma en cada turno para que la fecha y las promos activas estén al día.
   const system = `${SYSTEM_PROMPT}\n\n${contextoNovedades()}`;
+  const ui: ChatUi = {};
 
-  for (let turn = 0; turn < 4; turn++) {
+  for (let turn = 0; turn < 6; turn++) {
     const response = await client.messages.create({
       model: "claude-sonnet-5",
-      max_tokens: 512,
+      max_tokens: 700,
       system,
       tools,
       messages,
@@ -203,7 +337,7 @@ export async function runSiteChatTurn(
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
         .join("\n");
-      return { reply: text };
+      return { reply: text, ...ui };
     }
 
     messages.push({ role: "assistant", content: response.content });
@@ -212,7 +346,7 @@ export async function runSiteChatTurn(
       toolUseBlocks.map(async (block) => ({
         type: "tool_result" as const,
         tool_use_id: block.id,
-        content: JSON.stringify(await runTool(block.name, block.input as Record<string, unknown>)),
+        content: JSON.stringify(await runTool(block.name, block.input as Record<string, unknown>, ui)),
       }))
     );
 
