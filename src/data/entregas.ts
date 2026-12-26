@@ -20,6 +20,14 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "caja-peluche-26dic",
+    kind: "video",
+    date: "2026-12-26",
+    title: "Caja sorpresa con peluche",
+    caption: "Caja con peluche, globo y golosinas entregada en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "ramo-gerbera-26dic",
     kind: "video",
     date: "2026-12-26",
