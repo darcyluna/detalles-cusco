@@ -41,6 +41,7 @@ export default async function CategoryPage({
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-5">
       <h1 className="font-display text-2xl font-bold text-brand-teal sm:text-3xl">{category.name}</h1>
+      <p className="mt-1 text-sm text-[#1c2b28]/65">{category.name} con delivery hoy en Cusco · Yape o Plin</p>
       <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-4">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
