@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getProductBySlug, getCategoryBySlug } from "@/lib/catalog";
+import { getProductBySlug, getCategoryBySlug, getProductsByCategory, getAllPublishedProducts } from "@/lib/catalog";
 import { buildWhatsAppLink, productInquiryMessage } from "@/lib/whatsapp";
 import AddToCartButton from "@/components/AddToCartButton";
+import ProductCard from "@/components/ProductCard";
+import ShippingEstimator from "@/components/ShippingEstimator";
 import { SITE_URL } from "@/lib/site";
 
 // Products can change anytime from /admin, so this page is rendered
@@ -45,6 +47,13 @@ export default async function ProductPage({
   if (!product) notFound();
 
   const category = await getCategoryBySlug(product.categorySlug);
+
+  // "Te puede gustar": primero de su categoría y, si faltan, los de precio más cercano.
+  const sameCategory = (await getProductsByCategory(product.categorySlug)).filter((p) => p.slug !== product.slug);
+  const others = (await getAllPublishedProducts())
+    .filter((p) => p.slug !== product.slug && p.categorySlug !== product.categorySlug && p.price > 0)
+    .sort((a, b) => Math.abs(a.price - product.price) - Math.abs(b.price - product.price));
+  const related = [...sameCategory, ...others].slice(0, 4);
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -123,7 +132,7 @@ export default async function ProductPage({
               {product.stock > 0 ? `Solo quedan ${product.stock}` : "Agotado"}
             </p>
           )}
-          <p className="mt-1 text-xs text-foreground/50">+ envío según tu zona</p>
+          {!product.priceOnRequest && <ShippingEstimator price={product.price} />}
 
           <div className="mt-4 grid gap-2.5 sm:flex sm:flex-wrap">
             {!product.priceOnRequest && product.stock !== 0 && (
@@ -170,6 +179,17 @@ export default async function ProductPage({
           )}
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-xl font-bold text-brand-teal">Te puede gustar</h2>
+          <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-4">
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getPublishedCategories, getProductsByCategory, getAllPublishedProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import HeroDeliveriesCollage from "@/components/HeroDeliveriesCollage";
@@ -39,6 +40,12 @@ export default async function Home() {
       .map(async (c) => ({ category: c, items: (await getProductsByCategory(c.slug)).slice(0, 8) }))
   );
 
+  // Comprar por ocasión (idea de Sorprende Lima): una foto real por categoría, sin texto extra.
+  const ocasiones = rows
+    .filter((r) => r.items.length > 0)
+    .slice(0, 4)
+    .map((r) => ({ category: r.category, image: r.items.find((p) => p.image)?.image }));
+
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 pt-4">
@@ -62,6 +69,27 @@ export default async function Home() {
           </a>
         </div>
       </section>
+
+      {ocasiones.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-6" aria-label="Comprar por ocasión">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {ocasiones.map(({ category: c, image }) => (
+              <Link
+                key={c.slug}
+                href={`/${c.slug}`}
+                className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-brand-teal-light"
+              >
+                {image && (
+                  <Image src={image} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-[center_68%]" />
+                )}
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-2 pt-6 text-sm font-semibold text-white">
+                  {c.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
         <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Más pedidos</h2>
