@@ -6,21 +6,30 @@ import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import { TIKTOK_URL, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Nosotros: florería cusqueña de detalles hechos a mano",
+  title: "Nosotros: la primera florería digital de Cusco",
   description:
-    "Conoce a Detalles Cusco: flores y regalos armados a mano y entregados en Cusco en 1 hora. Nuestra misión, visión y valores.",
+    "Detalles Cusco es la primera florería digital de Cusco: la inteligencia artificial atiende y organiza, y manos cusqueñas arman y entregan tu detalle en 1 hora.",
   alternates: { canonical: "/nosotros" },
 };
 
-const EPISODES = [
-  { day: "18 dic", title: "Nuestra misión" },
-  { day: "19 dic", title: "Puntualidad" },
-  { day: "20 dic", title: "Cariño en el detalle" },
-  { day: "21 dic", title: "Honestidad" },
-  { day: "22 dic", title: "Cercanía" },
-  { day: "23 dic", title: "Creatividad" },
-  { day: "24 dic", title: "Nuestra visión" },
-  { day: "25 dic", title: "Detrás de cámaras" },
+const IA_HACE = [
+  "Sofía, nuestra asesora virtual, te atiende en la web y en WhatsApp, te recomienda según la ocasión y tu presupuesto, y cierra tu pedido en el chat.",
+  "Zoe, un personaje creado con IA, te cuenta nuestras novedades en redes.",
+  "La IA organiza cada pedido para que llegue completo al taller, sin copiar datos a mano.",
+];
+
+const PERSONAS_HACEN = [
+  "Elegimos las flores una por una.",
+  "Armamos cada detalle a mano y lo revisamos con foto antes de que salga.",
+  "Una persona del equipo confirma tu pago.",
+  "Nuestro reparto lo entrega en 1 hora en horario de tienda.",
+];
+
+const ARTICULOS = [
+  { href: "/blog/floreria-digital-cusco", title: "Así trabajamos" },
+  { href: "/blog/sofia-asesora-virtual-flores-cusco", title: "Conoce a Sofía" },
+  { href: "/blog/inteligencia-artificial-delivery-flores-1-hora-cusco", title: "Cómo llegamos en 1 hora" },
+  { href: "/blog/como-evolucionamos-floreria-digital-cusco", title: "Cómo hemos ido mejorando" },
 ];
 
 const VALUES = [
@@ -45,11 +54,13 @@ export default function AboutPage() {
           />
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-brand-coral">Nosotros</p>
           <h1 className="mt-2 font-display text-4xl sm:text-5xl text-brand-teal">
-            Tú pones el sentimiento, nosotros el detalle
+            La primera florería digital de Cusco
           </h1>
+          <p className="mt-3 font-semibold text-brand-coral">Armado y entregado por manos cusqueñas. Del corazón a sus manos.</p>
           <p className="mx-auto mt-5 max-w-2xl text-foreground/70 leading-relaxed">
-            Somos {BUSINESS_NAME}, una tienda cusqueña de flores y regalos. Armamos cada detalle a
-            mano en nuestra tienda de {BUSINESS_ADDRESS} y lo entregamos con nuestro propio equipo.
+            En {BUSINESS_NAME} la inteligencia artificial se encarga de todo lo que no son flores:
+            atenderte al momento, mostrarte fotos y precios reales y organizar tu pedido. Las flores
+            las elegimos, armamos y entregamos personas, desde nuestra tienda de {BUSINESS_ADDRESS}.
           </p>
         </div>
       </section>
@@ -87,34 +98,39 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-5xl px-4 py-14">
-        <div className="text-center">
-          <h2 className="font-display text-3xl text-brand-teal">Serie &quot;Así somos&quot;</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-foreground/70">
-            8 videos cortos, uno por día del 18 al 25 de diciembre a las 8:30 p. m., con historias
-            reales de nuestro equipo. Míralos en TikTok con #asisomosdetallescusco.
-          </p>
+        <h2 className="text-center font-display text-3xl text-brand-teal">Cómo trabajamos</h2>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div className="rounded-2xl border border-brand-teal/10 bg-white p-7 shadow-sm">
+            <p className="font-semibold text-brand-teal">Lo que hace la inteligencia artificial</p>
+            <ul className="mt-3 space-y-2 text-sm text-foreground/75">
+              {IA_HACE.map((t) => (
+                <li key={t}>• {t}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-2xl border border-brand-teal/10 bg-white p-7 shadow-sm">
+            <p className="font-semibold text-brand-teal">Lo que hacen manos cusqueñas</p>
+            <ul className="mt-3 space-y-2 text-sm text-foreground/75">
+              {PERSONAS_HACEN.map((t) => (
+                <li key={t}>• {t}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {EPISODES.map((e, i) => (
-            <li key={e.title} className="rounded-2xl border border-brand-teal/10 bg-white p-4">
-              <p className="text-xs font-semibold text-brand-coral">Episodio {i + 1} · {e.day}</p>
-              <p className="mt-1 font-semibold text-brand-teal">{e.title}</p>
-            </li>
-          ))}
-        </ol>
         <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-semibold">
-          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-teal px-6 py-3 text-white hover:bg-brand-teal-dark">
-            Ver en TikTok
-          </a>
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-brand-teal px-6 py-3 text-brand-teal hover:bg-brand-teal hover:text-white">
-            Instagram
-          </a>
-          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-brand-teal px-6 py-3 text-brand-teal hover:bg-brand-teal hover:text-white">
-            Facebook
-          </a>
+          {ARTICULOS.map((a) => (
+            <Link key={a.href} href={a.href} className="rounded-full border-2 border-brand-teal px-5 py-2.5 text-brand-teal hover:bg-brand-teal hover:text-white">
+              {a.title}
+            </Link>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-4 text-sm text-brand-teal">
+          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="underline">TikTok</a>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline">Instagram</a>
+          <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="underline">Facebook</a>
         </div>
         <p className="mt-4 text-center text-xs text-foreground/50">
-          La serie la presenta Zoe, nuestro personaje virtual: contenido generado por IA.
+          Sofía y Zoe son personajes creados con inteligencia artificial.
         </p>
       </section>
 

@@ -18,6 +18,157 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "floreria-digital-cusco",
+    title: "La primera florería digital de Cusco: así trabajamos",
+    metaDescription:
+      "Detalles Cusco es la primera florería digital de Cusco: la inteligencia artificial atiende y organiza, y manos cusqueñas arman y entregan tu detalle en 1 hora.",
+    excerpt:
+      "La inteligencia artificial se encarga de todo lo que no son flores. Las personas, de lo que importa: elegir, armar y entregar tu detalle.",
+    coverImage: "/real/ramo-20-rosas-rojas.jpg",
+    category: "Florería digital",
+    publishedAt: "2026-12-26",
+    readingMinutes: 3,
+    relatedCategorySlug: "flores",
+    blocks: [
+      {
+        type: "p",
+        text: "En Detalles Cusco usamos inteligencia artificial para atenderte más rápido y organizar mejor cada pedido. Por eso nos presentamos como la primera florería digital de Cusco: armado y entregado por manos cusqueñas.",
+      },
+      { type: "h2", text: "Lo que hace la inteligencia artificial" },
+      {
+        type: "list",
+        items: [
+          "Sofía, nuestra asesora virtual, te atiende en la web y en WhatsApp, te muestra fotos y precios reales y toma tu pedido.",
+          "Zoe, un personaje creado con IA, te cuenta nuestras novedades en TikTok, Instagram y Facebook. Sus videos llevan siempre la etiqueta de contenido generado por IA.",
+          "Otros agentes nos ayudan a planear los videos y los anuncios, y a seguir cada pedido hasta que llega.",
+        ],
+      },
+      { type: "h2", text: "Lo que hacen las personas" },
+      {
+        type: "list",
+        items: [
+          "Elegimos las flores una por una en nuestra tienda de Av. Micaela Bastidas 404.",
+          "Armamos cada detalle a mano, y ninguno sale sin revisarlo con foto.",
+          "Una persona del equipo confirma tu pago antes de la entrega.",
+          "Nuestro equipo de reparto lo lleva a la puerta, en 1 hora en horario de tienda.",
+        ],
+      },
+      {
+        type: "p",
+        text: "La IA organiza; el cariño lo ponen personas. Del corazón a sus manos.",
+      },
+    ],
+  },
+  {
+    slug: "sofia-asesora-virtual-flores-cusco",
+    title: "Conoce a Sofía: la asesora con IA que te ayuda a elegir tu detalle",
+    metaDescription:
+      "Sofía es la asesora virtual de Detalles Cusco: te recomienda flores según la ocasión, tu presupuesto y la persona, toma tu dedicatoria y cierra tu pedido en el chat.",
+    excerpt:
+      "Cuéntale la ocasión y tu presupuesto: Sofía te muestra opciones reales con foto y precio, y deja tu pedido listo en el mismo chat.",
+    coverImage: "/real/ramo-rosas-girasoles-ferrero.jpg",
+    category: "Florería digital",
+    publishedAt: "2026-12-26",
+    readingMinutes: 3,
+    relatedCategorySlug: "flores",
+    blocks: [
+      {
+        type: "p",
+        text: "Sofía es la asesora virtual de Detalles Cusco. Está hecha con inteligencia artificial y conoce cada producto de nuestra tienda, con su foto y su precio real.",
+      },
+      { type: "h2", text: "Cómo te ayuda" },
+      {
+        type: "list",
+        items: [
+          "Te pregunta para quién es y para qué ocasión, y te recomienda de 3 a 4 opciones.",
+          "Se ajusta a tu presupuesto: si buscas algo más económico o más romántico, te muestra otras opciones.",
+          "Te pide la dedicatoria, el día, la hora y la dirección, una pregunta a la vez.",
+          "Te muestra un resumen con el envío y el total antes de que confirmes.",
+          "Puedes sumar un extra, como chocolates, una cinta, un globo o un peluche.",
+        ],
+      },
+      { type: "h2", text: "Y si prefieres hablar con una persona" },
+      {
+        type: "p",
+        text: "En el chat tienes el botón \"Seguir por WhatsApp con una persona\". Sofía nunca da por confirmado un pago: eso lo revisa alguien del equipo antes de que tu detalle salga.",
+      },
+      {
+        type: "p",
+        text: "Para hablar con Sofía, toca el botón verde \"Sofía\" en detallescusco.com.",
+      },
+    ],
+  },
+  {
+    slug: "inteligencia-artificial-delivery-flores-1-hora-cusco",
+    title: "Cómo la inteligencia artificial nos ayuda a entregar flores en 1 hora en Cusco",
+    metaDescription:
+      "Por qué en Detalles Cusco tu ramo llega en 1 hora: el pedido pasa al taller al instante, sin copiar datos a mano. Entregas en Centro, Wanchaq, Santiago y más.",
+    excerpt:
+      "Tu pedido pasa al taller apenas lo confirmas. Así ganamos el tiempo que antes se perdía copiando datos y respondiendo mensajes.",
+    coverImage: "/real/v10.jpg",
+    category: "Florería digital",
+    publishedAt: "2026-12-26",
+    readingMinutes: 3,
+    relatedCategorySlug: "flores",
+    blocks: [
+      {
+        type: "p",
+        text: "En una florería tradicional, buena parte del tiempo se va en responder mensajes, mandar fotos una por una y anotar a mano la dirección y la dedicatoria. En Detalles Cusco ese trabajo lo hace la inteligencia artificial, y el taller recibe el pedido completo apenas lo confirmas.",
+      },
+      { type: "h2", text: "Del chat a tu puerta" },
+      {
+        type: "list",
+        items: [
+          "Eliges tu detalle con Sofía, en la web o por WhatsApp.",
+          "Pagas con Yape o Plin y una persona del equipo confirma el pago.",
+          "El taller arma tu detalle y lo revisa con foto.",
+          "Nuestro reparto lo entrega en 1 hora en horario de tienda (8:30 a. m. a 9 p. m.).",
+        ],
+      },
+      { type: "h2", text: "Zonas y envío" },
+      {
+        type: "p",
+        text: "Entregamos en Cusco ciudad: Centro, Wanchaq y Santiago (S/ 10), San Sebastián (S/ 12), San Jerónimo (S/ 15), Saylla y Poroy (S/ 20). Puedes pedir desde Lima o cualquier otra ciudad para alguien que esté en Cusco.",
+      },
+    ],
+  },
+  {
+    slug: "como-evolucionamos-floreria-digital-cusco",
+    title: "Cómo nos convertimos en florería digital, paso a paso",
+    metaDescription:
+      "Cómo Detalles Cusco pasó a ser una florería digital: fotos reales, videos de entregas, una asesora con IA que cierra pedidos y mejoras cada día.",
+    excerpt:
+      "Paso a paso fuimos sumando inteligencia artificial donde ayuda al cliente, sin cambiar lo que importa: flores elegidas y armadas a mano.",
+    coverImage: "/real/v12.jpg",
+    category: "Florería digital",
+    publishedAt: "2026-12-26",
+    readingMinutes: 3,
+    relatedCategorySlug: "flores",
+    blocks: [
+      {
+        type: "p",
+        text: "No nos volvimos digitales de un día para otro. Fuimos mejorando poco a poco, siempre pensando en que pedir un detalle en Cusco sea más fácil y más confiable.",
+      },
+      { type: "h2", text: "Lo que fuimos sumando" },
+      {
+        type: "list",
+        items: [
+          "Fotos reales de nuestros arreglos, sin precios encima, para que veas lo que de verdad llega.",
+          "Precios claros en la web y envío según tu zona.",
+          "Videos de entregas reales, publicados con permiso de quien recibe.",
+          "Zoe, un personaje creado con IA que cuenta nuestras novedades.",
+          "Sofía, una asesora con IA que te atiende y cierra tu pedido en el chat.",
+          "Una revisión diaria de las conversaciones para que Sofía responda cada vez mejor.",
+        ],
+      },
+      { type: "h2", text: "Lo que no cambia" },
+      {
+        type: "p",
+        text: "Las flores se eligen, se arman y se entregan a mano en Cusco. La tecnología nos da tiempo; el cariño sigue siendo nuestro. Del corazón a sus manos.",
+      },
+    ],
+  },
+  {
     slug: "flores-a-domicilio-cusco-guia",
     title: "Flores a domicilio en Cusco: guía rápida antes de comprar",
     metaDescription:
