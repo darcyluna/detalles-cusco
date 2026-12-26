@@ -45,7 +45,7 @@ export type Order = {
   paymentStatus: "pendiente" | "por_verificar" | "confirmado";
   status: "nuevo" | "en_preparacion" | "en_camino" | "entregado" | "cancelado";
   createdAt: string;
-  /** "web" (checkout) o "whatsapp_bot" (Detallito en SendPulse). */
+  /** "web" (checkout), "whatsapp_bot" (Detallito en SendPulse), "notion" (pedido WA- que Sofía anota en Pedidos) o "taller" (agregado a mano). */
   source?: string;
   paymentProof?: PaymentProof;
 };

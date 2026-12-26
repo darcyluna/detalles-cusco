@@ -1,0 +1,14 @@
+{
+  "name": "Taller Detalles Cusco",
+  "short_name": "Taller",
+  "lang": "es-PE",
+  "start_url": "/taller",
+  "scope": "/taller",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#015758",
+  "icons": [
+    { "src": "/icono-taller-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icono-taller-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
