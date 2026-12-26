@@ -91,7 +91,7 @@ Reglas:
      afinar ("Algo más romántico", "Algo más económico", "Con peluche").
   3. Cuando el cliente elige un producto ("Elijo: ..."), cierra la venta
      aquí mismo. Pide de a una pregunta, con botones cuando se pueda: el
-     día, la franja horaria (${DELIVERY_TIME_WINDOWS.join(", ")}), la zona
+     día, la hora (lo antes posible o una franja: ${DELIVERY_TIME_WINDOWS.join(", ")}; escríbela siempre con a. m. o p. m.), la zona
      (botones: Wanchaq, Santiago, Cusco Cercado, San Sebastián, San
      Jerónimo, Recojo en tienda), la dirección, si es sorpresa y quién
      recibe, y la dedicatoria (opcional). Al final, su nombre y su celular.
@@ -194,7 +194,7 @@ const tools: Anthropic.Tool[] = [
         zona: { type: "string", description: `Una de: ${DELIVERY_ZONES.map((z) => z.name).join(", ")}` },
         direccion: { type: "string", description: "Dirección con referencia (vacío si es recojo en tienda)." },
         dia: { type: "string", description: "AAAA-MM-DD, o 'hoy' / 'mañana'." },
-        hora: { type: "string", description: "Franja horaria elegida." },
+        hora: { type: "string", description: "Franja elegida con a. m./p. m. (ej. \"3 a 5 p. m.\") o \"lo antes posible\"." },
         recibe: { type: "string", description: "Nombre de quien recibe, si es otra persona." },
         celularRecibe: { type: "string" },
         sorpresa: { type: "boolean" },

@@ -1,10 +1,11 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { query } from "@/lib/db";
 import { createOrder, getOrder, type Order } from "@/lib/orders";
 import { getProductBySlug } from "@/lib/catalog";
 import { getZoneByName } from "@/lib/delivery";
 import { notifyDispatchTeam } from "@/lib/notify";
 import { scheduleOrderSync } from "@/lib/notion-sync";
+import { ensureTallerTables } from "@/lib/taller";
 
 /**
  * Pedidos que Sofía cierra dentro del chat de la web (darcy, 26 dic).
@@ -76,7 +77,9 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
   const quantity = Math.max(1, Math.min(10, Math.round(Number(input.cantidad) || 1)));
   const subtotal = product.price * quantity;
   const deliveryDate = normalizeDay(input.dia ?? "hoy");
-  const isToday = deliveryDate === cuscoDate(0);
+  const hora = (input.hora ?? "").trim().slice(0, 40);
+  // "now" solo si lo quiere cuanto antes; si dio una hora, es programado (lo mide /taller).
+  const asap = !hora || /antes posible|cuanto antes|ya mismo|ahora/i.test(hora);
 
   const order = await createOrder({
     customerName: input.nombre.trim().slice(0, 80),
@@ -90,9 +93,9 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
     recipientName: input.recibe?.trim() || undefined,
     recipientPhone: input.celularRecibe ? cleanPhone(input.celularRecibe) : undefined,
     isSurprise: Boolean(input.sorpresa),
-    deliveryTiming: isToday ? "now" : "scheduled",
+    deliveryTiming: asap && deliveryDate === cuscoDate(0) ? "now" : "scheduled",
     deliveryDate,
-    deliverySlot: (input.hora ?? "").slice(0, 40) || "Por coordinar",
+    deliverySlot: asap ? "Lo antes posible" : hora,
     giftMessage: input.dedicatoria?.trim() || undefined,
     note: "Pedido cerrado por Sofía en el chat de la web",
     paymentMethod: "yape_plin",
@@ -105,11 +108,36 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
   return { order };
 }
 
-/** Guarda la captura del Yape/Plin y deja el pago "por verificar" (lo verifica darcy). */
-export async function attachChatPaymentProof(orderId: string, imageUrl: string) {
+const MAX_VOUCHER_BYTES = 6 * 1024 * 1024;
+
+function imageMime(bytes: Buffer): string | null {
+  if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return "image/jpeg";
+  if (bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return "image/png";
+  if (bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
+
+/**
+ * Guarda la captura del Yape/Plin en la base (tabla order_photos de /taller, tipo
+ * "voucher"), nunca en un enlace público: tiene datos del pago del cliente. Solo
+ * la ve el equipo con sesión en /api/taller/fotos/<id>. El pago queda "por verificar".
+ */
+export async function attachChatPaymentProof(orderId: string, file: File): Promise<string | null> {
+  if (file.size > MAX_VOUCHER_BYTES) return "La imagen es muy pesada (máx. 6 MB).";
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const mime = imageMime(bytes);
+  if (!mime) return "Sube una foto o captura (JPG, PNG o WEBP).";
   const order = await getOrder(orderId);
-  if (!order) return false;
-  const proof = { ...(order.paymentProof ?? {}), imageUrl };
+  if (!order) return "No encontramos el pedido.";
+  await ensureTallerTables();
+  const id = randomBytes(16).toString("hex");
+  await query("INSERT INTO order_photos (id, order_id, kind, mime, bytes) VALUES ($1, $2, 'voucher', $3, $4)", [
+    id,
+    orderId,
+    mime,
+    bytes,
+  ]);
+  const proof = { ...(order.paymentProof ?? {}), imageUrl: `/api/taller/fotos/${id}` };
   await query(
     `UPDATE orders SET payment_proof = $2::jsonb,
        payment_status = CASE WHEN payment_status = 'confirmado' THEN payment_status ELSE 'por_verificar' END
@@ -117,5 +145,5 @@ export async function attachChatPaymentProof(orderId: string, imageUrl: string) 
     [orderId, JSON.stringify(proof)]
   );
   scheduleOrderSync(orderId);
-  return true;
+  return null;
 }
