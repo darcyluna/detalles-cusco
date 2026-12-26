@@ -7,7 +7,8 @@ import DetallitoAvatar from "./DetallitoAvatar";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
 type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
-type ExtraCard = { id: string; name: string; price: number; image?: string };
+type ExtraCard = { id: string; name: string; price: number; category?: string; image?: string };
+const EXTRA_EMOJI: Record<string, string> = { chocolates: "🍫", cintas: "🎀", globos: "🎈", peluches: "🧸" };
 type SummaryCard = { rows: string[]; total: number };
 type OrderCard = {
   id: string;
@@ -39,6 +40,20 @@ const GREETING: ChatMessage = {
 };
 
 const STORAGE_KEY = "detalles-cusco-sofia-v2";
+const CHAT_ID_KEY = "detalles-cusco-sofia-chat-id";
+
+function getChatId() {
+  try {
+    let id = window.localStorage.getItem(CHAT_ID_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      window.localStorage.setItem(CHAT_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
+}
 
 const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
 
@@ -126,6 +141,7 @@ export default function SiteChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
+          chatId: getChatId(),
           history: nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: historyText(m) })),
         }),
       });
@@ -257,7 +273,7 @@ export default function SiteChatWidget() {
                             <Image src={e.image} alt={e.name} fill sizes="128px" className="object-cover" />
                           </div>
                         ) : (
-                          <div className="mb-2 flex aspect-[2/1] items-center justify-center rounded-xl bg-[#e6f0f0] text-2xl">🍫</div>
+                          <div className="mb-2 flex aspect-[2/1] items-center justify-center rounded-xl bg-[#e6f0f0] text-2xl">{EXTRA_EMOJI[e.category ?? ""] ?? "🎁"}</div>
                         )}
                         <p className="line-clamp-2 text-[12px] font-medium leading-snug">{e.name}</p>
                         <p className="mt-0.5 text-[13px] font-semibold text-brand-coral">{soles(e.price)}</p>
@@ -333,8 +349,8 @@ export default function SiteChatWidget() {
                     <p className="mt-2 text-[12px] leading-snug text-[#1c2b28]/60">
                       Cuando confirmemos tu pago te escribimos por WhatsApp con el resumen final ✨ Al confirmar tu pedido aceptas
                       nuestras{" "}
-                      <a href="/envios-y-garantia" target="_blank" className="underline">
-                        condiciones de envío y pago
+                      <a href="/terminos-y-condiciones" target="_blank" className="underline">
+                        términos y condiciones
                       </a>
                       .
                     </p>
@@ -401,7 +417,7 @@ export default function SiteChatWidget() {
             </button>
           </form>
           <p className="mt-1.5 text-center text-[11px] text-[#1c2b28]/45">
-            Sofía es una asistente virtual.{" "}
+            Sofía es una asistente virtual y guardamos el chat para atenderte mejor.{" "}
             <a
               href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
               target="_blank"

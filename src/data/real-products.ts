@@ -333,12 +333,12 @@ export const realProductsDic23: RealProduct[] = [
 export const realProductsDic24: RealProduct[] = [
   real({
     id: "real-f24", slug: "ramo-rosas-girasoles-ferrero", categorySlug: "flores",
-    name: "Ramo Navidad Rosas, Girasoles y Ferrero", occasion: "Navidad, amor, sorpresa",
-    description: "Rosas rojas en conos dorados, girasoles y astromelias, con una caja de Ferrero Rocher. Flores y chocolate para regalar en Navidad.",
+    name: "Ramo Rosas, Girasoles y Ferrero", occasion: "Amor, cumpleaños, aniversario, sorpresa",
+    description: "Rosas rojas en conos dorados, girasoles y astromelias, con una caja de Ferrero Rocher. Flores y chocolate en un solo regalo.",
     includes: ["Rosas rojas", "3 girasoles", "Astromelias", "Caja de Ferrero Rocher", "Entrega en Cusco, con tarjeta de dedicatoria"],
     image: "/real/ramo-rosas-girasoles-ferrero.jpg",
     badge: "Nuevo",
-    price: 0, // PRECIO PENDIENTE: lo dicta darcy antes de publicar
+    price: 109, // darcy, 26 dic
   }),
 ];
 
