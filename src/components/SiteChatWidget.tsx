@@ -49,9 +49,13 @@ const STORAGE_KEY = "detalles-cusco-sofia-v2";
 // darcy, 27 dic (igual que el 944): tras las 9 tarjetas del saludo, si pasa 1 minuto
 // sin respuesta, SofIA pregunta UNA vez la ocasión; si sigue sin responder, a los
 // 5 minutos ofrece UNA vez la dedicatoria gratis. Si la ocasión ya se sabe, solo
-// va la dedicatoria al minuto.
-const OCASION_NUDGE =
-  "¿Para qué ocasión es el detalle? 😊 Así elegimos juntos las mejores opciones de nuestro catálogo, y le muestro algunas diferentes a las anteriores.";
+// va la línea del catálogo al minuto y la dedicatoria a los 5.
+// darcy, 27 dic 4:45 p. m.: la línea del catálogo ya no va en el saludo; sale al
+// minuto sin respuesta. Si la ocasión no se sabe, va junto con la pregunta.
+const CATALOGO_LINEA =
+  "Todo nuestro catálogo está en detallescusco.com 💐 Puedes acompañar tu regalo con chocolates 🍫, un peluche 🧸 o un globo 🎈";
+const OCASION_NUDGE = `${CATALOGO_LINEA}. ¿Para qué ocasión es el detalle? 😊`;
+const CATALOGO_NUDGE = CATALOGO_LINEA;
 const OCASION_BOTONES = [
   "Amor y aniversario", "Declaración de amor", "Cumpleaños", "Para mamá", "Graduación",
   "Agradecimiento", "Para una amiga", "Para él", "Girasoles", "Ver más opciones",
@@ -120,16 +124,18 @@ export default function SiteChatWidget() {
     const last = messages[messages.length - 1];
     if (!last || last.role !== "assistant" || input.trim()) return;
     if (messages.some((m) => m.content === DEDICATORIA_NUDGE || m.order)) return;
-    const yaPregunto = messages.some((m) => m.content === OCASION_NUDGE);
+    const yaPregunto = messages.some((m) => m.content === OCASION_NUDGE || m.content === CATALOGO_NUDGE);
     let next: ChatMessage | null = null;
     let wait = MINUTO;
-    if (last.content === OCASION_NUDGE) {
+    if (last.content === OCASION_NUDGE || last.content === CATALOGO_NUDGE) {
       next = { role: "assistant", content: DEDICATORIA_NUDGE };
       wait = 5 * MINUTO;
     } else if (last.products?.length) {
-      next = last.caso === "mas_pedidos" && !yaPregunto
-        ? { role: "assistant", content: OCASION_NUDGE, quickReplies: OCASION_BOTONES }
-        : { role: "assistant", content: DEDICATORIA_NUDGE };
+      next = yaPregunto
+        ? { role: "assistant", content: DEDICATORIA_NUDGE }
+        : last.caso === "mas_pedidos"
+          ? { role: "assistant", content: OCASION_NUDGE, quickReplies: OCASION_BOTONES }
+          : { role: "assistant", content: CATALOGO_NUDGE };
     }
     if (!next) return;
     const msg = next;
