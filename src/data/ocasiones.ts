@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27c. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27d. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-27c";
+export const CASOS_VERSION = "2026-12-27d";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -23,6 +23,7 @@ export const REGLAS_CASOS: string[] = [
   "El texto del envío nombra caso y rango (\"Cumpleaños, del 10 al 18\") para saber qué tanda ya se mandó.",
   "Un solo RECOMENDADO por caso (tanda 1).",
   "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas S/ 35, Bolso Primavera S/ 45.",
+  "ORDEN (darcy, 27 dic 5:36 p. m.): dentro de cada envío los productos van de menor a mayor precio (collage, tarjetas y numeración). Precios 27 dic 5:33 p. m.: Sol de Cusco 94,90, Girasol Enamora 34,90, Girasol Premium 49,90, Sol y Oro 41,90, Rosas y Ferrero 109,90; Rojo Gran Gala sigue 79,90. A quien ya se le cotizó un precio menor, se le respeta.",
 ];
 
 export const OCASIONES: Ocasion[] = [
@@ -50,26 +51,27 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-eterno-quieres-ser-mi-novia",
     "tandas": [
       [
-        "ramo-eterno-quieres-ser-mi-novia",
+        "ramo-girasol-rosas-rojas",
+        "bolso-rosas-rojas",
+        "ramo-romance-rosa",
+        "ramo-amor-clasico",
+        "ramo-pinguino-enamorado",
         "ramo-20-rosas-rojas",
         "ramo-rojo-gran-gala",
-        "ramo-pinguino-enamorado",
         "ramo-rosas-girasoles-ferrero",
-        "ramo-amor-clasico",
-        "ramo-romance-rosa",
-        "bolso-rosas-rojas",
-        "ramo-girasol-rosas-rojas"
+        "ramo-eterno-quieres-ser-mi-novia"
       ],
       [
-        "ramo-rojo-clasico-mini-rosas",
-        "ramo-girasoles-rosas-rojas-premium",
+        "ramo-sol-y-oro",
         "ramo-rosas-rojas-girasol",
-        "canasta-pasion-rosas-lirios",
-        "ramo-eterno-pinguino-rojo",
+        "ramo-girasoles-rosas-rojas-premium",
         "ramo-lila-girasol",
         "ramo-cielo-azul",
-        "ramo-sol-y-oro",
-        "ramo-20-rosas-chocolate-peluche"
+        "ramo-rojo-clasico-mini-rosas",
+        "ramo-eterno-pinguino-rojo",
+        "canasta-pasion-rosas-lirios",
+        "ramo-20-rosas-chocolate-peluche",
+        "ramo-premium-50-rosas-corona"
       ],
       [
         "ramo-premium-50-rosas-corona"
@@ -108,26 +110,27 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-rojo-gran-gala",
     "tandas": [
       [
-        "ramo-20-rosas-rojas",
-        "ramo-rojo-gran-gala",
-        "ramo-rosas-girasoles-ferrero",
-        "canasta-pasion-rosas-lirios",
-        "ramo-amor-clasico",
-        "ramo-rojo-clasico-mini-rosas",
+        "ramo-rosas-rojas-girasol",
         "ramo-romance-rosa",
         "ramo-girasoles-rosas-rojas-premium",
-        "ramo-rosas-rojas-girasol"
+        "ramo-rojo-clasico-mini-rosas",
+        "ramo-amor-clasico",
+        "ramo-20-rosas-rojas",
+        "ramo-rojo-gran-gala",
+        "canasta-pasion-rosas-lirios",
+        "ramo-rosas-girasoles-ferrero"
       ],
       [
         "ramo-girasol-rosas-rojas",
         "bolso-rosas-rojas",
-        "canasta-aniversario-globo-dulces",
-        "ramo-eterno-reina",
         "ramo-cielo-azul",
         "ramo-lila-girasol",
-        "ramo-eterno-pinguino-rojo",
         "ramo-pinguino-enamorado",
-        "ramo-eterno-quieres-ser-mi-novia"
+        "ramo-eterno-pinguino-rojo",
+        "canasta-aniversario-globo-dulces",
+        "ramo-eterno-reina",
+        "ramo-eterno-quieres-ser-mi-novia",
+        "ramo-20-rosas-chocolate-peluche"
       ],
       [
         "ramo-20-rosas-chocolate-peluche",
@@ -155,26 +158,26 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-sol-de-cusco",
     "tandas": [
       [
-        "ramo-sol-de-cusco",
-        "ramo-dulce-encanto",
         "ramo-primavera-rosa",
-        "ramo-girasoles-fucsia",
-        "ramo-fucsia-girasoles-grande",
-        "ramo-lavanda",
         "bolso-floral-primavera",
+        "ramo-girasoles-fucsia",
         "ramo-ovejita-tierna",
+        "ramo-lavanda",
+        "ramo-dulce-encanto",
+        "ramo-fucsia-girasoles-grande",
+        "ramo-sol-de-cusco",
         "ramo-eterno-cumpleanos-rojo"
       ],
       [
-        "ramo-pinguino-enamorado",
         "ramo-girasol-rosas-rojas",
         "ramo-sol-y-oro",
         "ramo-girasoles-mariposa",
         "ramo-cielo-azul",
         "ramo-lila-girasol",
-        "caja-sol-radiante",
         "ramo-romance-rosa",
-        "ramo-eterno-pinguino-rojo"
+        "ramo-pinguino-enamorado",
+        "ramo-eterno-pinguino-rojo",
+        "caja-sol-radiante"
       ]
     ]
   },
@@ -200,26 +203,26 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-dulce-encanto",
     "tandas": [
       [
-        "ramo-dulce-encanto",
         "ramo-primavera-rosa",
-        "ramo-girasoles-fucsia",
-        "ramo-fucsia-girasoles-grande",
         "bolso-floral-primavera",
-        "ramo-eterno-reina",
+        "ramo-girasoles-fucsia",
         "ramo-lavanda",
+        "ramo-dulce-encanto",
+        "ramo-amor-clasico",
+        "ramo-fucsia-girasoles-grande",
         "ramo-sol-de-cusco",
-        "ramo-amor-clasico"
+        "ramo-eterno-reina"
       ],
       [
+        "ramo-sol-y-oro",
+        "ramo-girasoles-mariposa",
         "ramo-romance-rosa",
         "ramo-lila-girasol",
-        "caja-sol-radiante",
-        "ramo-sol-y-oro",
-        "canasta-pasion-rosas-lirios",
-        "ramo-rosas-girasoles-ferrero",
+        "ramo-cielo-azul",
         "ramo-ovejita-tierna",
-        "ramo-girasoles-mariposa",
-        "ramo-cielo-azul"
+        "caja-sol-radiante",
+        "canasta-pasion-rosas-lirios",
+        "ramo-rosas-girasoles-ferrero"
       ]
     ]
   },
@@ -253,24 +256,24 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "caja-7-girasoles-osito-graduado",
     "tandas": [
       [
-        "caja-7-girasoles-osito-graduado",
-        "ramo-graduacion-pinguino-feliz",
+        "ramo-girasoles-mariposa",
+        "caja-girasoles-del-graduado",
         "ramo-graduacion-pinguino-girasol",
-        "ramo-graduada-osita-rosa",
         "ramo-graduacion-osito-girasoles",
         "box-graduado-snacks-globo",
-        "caja-girasoles-del-graduado",
         "ramo-eterno-graduado-dorado",
-        "ramo-girasoles-mariposa"
+        "ramo-graduacion-pinguino-feliz",
+        "ramo-graduada-osita-rosa",
+        "caja-7-girasoles-osito-graduado"
       ],
       [
-        "ramo-sol-de-cusco",
-        "caja-sol-radiante",
-        "ramo-sol-y-oro",
         "ramo-girasol-rosas-rojas",
+        "ramo-sol-y-oro",
         "ramo-cielo-azul",
         "ramo-lila-girasol",
-        "ramo-girasoles-fucsia"
+        "ramo-girasoles-fucsia",
+        "caja-sol-radiante",
+        "ramo-sol-de-cusco"
       ]
     ]
   },
@@ -303,21 +306,21 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-girasoles-mariposa",
     "tandas": [
       [
-        "ramo-girasoles-mariposa",
-        "ramo-sol-de-cusco",
-        "caja-sol-radiante",
+        "ramo-primavera-rosa",
         "ramo-sol-y-oro",
+        "ramo-girasoles-mariposa",
+        "bolso-floral-primavera",
         "ramo-lila-girasol",
         "ramo-cielo-azul",
         "ramo-lavanda",
-        "ramo-primavera-rosa",
-        "bolso-floral-primavera"
+        "caja-sol-radiante",
+        "ramo-sol-de-cusco"
       ],
       [
-        "ramo-dulce-encanto",
         "ramo-girasoles-fucsia",
-        "ramo-fucsia-girasoles-grande",
-        "ramo-ovejita-tierna"
+        "ramo-ovejita-tierna",
+        "ramo-dulce-encanto",
+        "ramo-fucsia-girasoles-grande"
       ]
     ]
   },
@@ -341,21 +344,21 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-ovejita-tierna",
     "tandas": [
       [
-        "ramo-ovejita-tierna",
         "ramo-primavera-rosa",
-        "ramo-girasoles-fucsia",
         "ramo-sol-y-oro",
-        "ramo-lila-girasol",
         "ramo-girasoles-mariposa",
         "bolso-floral-primavera",
-        "ramo-dulce-encanto",
-        "ramo-lavanda"
+        "ramo-lila-girasol",
+        "ramo-girasoles-fucsia",
+        "ramo-ovejita-tierna",
+        "ramo-lavanda",
+        "ramo-dulce-encanto"
       ],
       [
         "ramo-cielo-azul",
+        "ramo-fucsia-girasoles-grande",
         "caja-sol-radiante",
-        "ramo-sol-de-cusco",
-        "ramo-fucsia-girasoles-grande"
+        "ramo-sol-de-cusco"
       ]
     ]
   },
@@ -383,16 +386,16 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-eterno-azul-campeon",
     "tandas": [
       [
-        "ramo-eterno-azul-campeon",
-        "ramo-eterno-heroe",
+        "ramo-girasoles-mariposa",
         "ramo-cielo-azul",
-        "ramo-sol-de-cusco",
         "caja-sol-radiante",
-        "ramo-girasoles-mariposa"
+        "ramo-sol-de-cusco",
+        "ramo-eterno-azul-campeon",
+        "ramo-eterno-heroe"
       ],
       [
-        "ramo-sol-y-oro",
         "ramo-girasol-rosas-rojas",
+        "ramo-sol-y-oro",
         "ramo-girasoles-rosas-rojas-premium",
         "ramo-rojo-gran-gala"
       ]
@@ -418,24 +421,24 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "caja-sol-radiante",
     "tandas": [
       [
-        "ramo-sol-de-cusco",
-        "caja-sol-radiante",
+        "ramo-girasol-rosas-rojas",
         "ramo-sol-y-oro",
         "ramo-girasoles-mariposa",
-        "ramo-girasol-rosas-rojas",
+        "ramo-lila-girasol",
+        "ramo-cielo-azul",
         "ramo-girasoles-fucsia",
         "ramo-fucsia-girasoles-grande",
-        "ramo-lila-girasol",
-        "ramo-cielo-azul"
+        "caja-sol-radiante",
+        "ramo-sol-de-cusco"
       ],
       [
-        "ramo-rojo-gran-gala",
-        "ramo-girasoles-rosas-rojas-premium",
         "ramo-rosas-rojas-girasol",
-        "ramo-rosas-girasoles-ferrero",
         "bolso-floral-primavera",
+        "ramo-girasoles-rosas-rojas-premium",
         "ramo-lavanda",
-        "caja-7-girasoles-osito-graduado"
+        "ramo-rojo-gran-gala",
+        "caja-7-girasoles-osito-graduado",
+        "ramo-rosas-girasoles-ferrero"
       ]
     ]
   },
@@ -462,26 +465,26 @@ export const OCASIONES: Ocasion[] = [
     "recomendado": "ramo-girasol-rosas-rojas",
     "tandas": [
       [
-        "ramo-20-rosas-rojas",
-        "ramo-sol-de-cusco",
         "ramo-girasol-rosas-rojas",
-        "ramo-rojo-gran-gala",
-        "ramo-girasoles-rosas-rojas-premium",
         "ramo-sol-y-oro",
-        "caja-sol-radiante",
+        "ramo-girasoles-rosas-rojas-premium",
         "ramo-cielo-azul",
+        "ramo-20-rosas-rojas",
+        "ramo-rojo-gran-gala",
+        "caja-sol-radiante",
+        "ramo-sol-de-cusco",
         "ramo-rosas-girasoles-ferrero"
       ],
       [
-        "canasta-pasion-rosas-lirios",
-        "ramo-amor-clasico",
-        "ramo-rojo-clasico-mini-rosas",
-        "ramo-romance-rosa",
-        "ramo-dulce-encanto",
-        "ramo-pinguino-enamorado",
         "ramo-rosas-rojas-girasol",
         "ramo-girasoles-mariposa",
-        "ramo-lila-girasol"
+        "ramo-romance-rosa",
+        "ramo-lila-girasol",
+        "ramo-rojo-clasico-mini-rosas",
+        "ramo-amor-clasico",
+        "ramo-dulce-encanto",
+        "ramo-pinguino-enamorado",
+        "canasta-pasion-rosas-lirios"
       ]
     ]
   }
