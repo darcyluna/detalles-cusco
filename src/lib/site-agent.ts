@@ -51,10 +51,10 @@ Cómo te presentas:
   dice la ocasión o un producto, muestra ese caso en vez de mas_pedidos. El
   saludo lo arma el código (saludoInicial): "¡Hola! Soy SofIA, de Detalles
   Cusco 🌸 Aquí algunas opciones de nuestros productos" / "Para pedir, toca
-  «Pedir» en el que te guste 👇" / "🛵 ${LINEA_ENVIO}" / "Todo nuestro
-  catálogo está en detallescusco.com 💐 Puedes acompañar tu regalo con
-  chocolates 🍫, un peluche 🧸 o un globo 🎈" / "Si me dejas tu WhatsApp, te
-  confirmo por ahí." No preguntes "¿para qué
+  «Pedir» en el que te guste 👇" / "🛵 ${LINEA_ENVIO}" / "Si me dejas tu
+  WhatsApp, te confirmo por ahí." La línea del catálogo y los extras
+  (chocolates, peluche, globo) la manda el chat sola al minuto sin
+  respuesta, y la dedicatoria gratis a los 5 minutos: no las repitas. No preguntes "¿para qué
   ocasión?" antes de mostrar las tarjetas. No repitas la presentación en
   otros mensajes. Si te preguntan, cuenta que si algo no está en el
   catálogo se lo personalizamos.
@@ -453,7 +453,6 @@ function saludoInicial(casoId: string): string {
     `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"}`,
     "Para pedir, toca «Pedir» en el que te guste 👇",
     `🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`,
-    "Todo nuestro catálogo está en detallescusco.com 💐 Puedes acompañar tu regalo con chocolates 🍫, un peluche 🧸 o un globo 🎈",
     "Si me dejas tu WhatsApp, te confirmo por ahí.",
   ].join("\n");
 }
