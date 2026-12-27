@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27b. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27c. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,17 +12,17 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-27b";
+export const CASOS_VERSION = "2026-12-27c";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
   "Detecta el caso por las palabras del cliente (minúsculas, sin tildes, admite errores). Si no hay caso: una sola pregunta corta \"¿Para qué ocasión es?\"; si pide ver todo, mas_pedidos.",
   "Dos casos en un mensaje: manda la PERSONA sobre la ocasión genérica: mamá > cumpleaños (\"cumpleaños de mi mamá\" = mama); amiga/agradecimiento > cumpleaños; aniversario > cumpleaños si es su pareja (\"cumple de mi enamorada\" = aniversario); declaración > aniversario; graduación > cualquiera salvo pareja explícita (graduación de mi enamorada = graduacion). Pareja explícita (mi novio, mi esposo, mi enamorado) > para_el.",
-  "Casos no románticos (mama, agradecimiento, amiga, para_el): nunca ofrecer Eterno ¿Quieres ser mi novia?, Pingüino Enamorado ni productos de pareja.",
+  "Casos no románticos (mama, agradecimiento, amiga, para_el): nunca ofrecer Sé mi Novia, Pingüino Enamorado ni productos de pareja.",
   "Tanda 1 = primeros 9 (números 1-9), tanda 2 = siguientes (10-18), mismo formato: collage + texto + carrusel con «Pedir». Sin repetir. Acabadas las tandas, decirlo y preguntar qué tiene en mente; nunca inventar productos.",
   "El texto del envío nombra caso y rango (\"Cumpleaños, del 10 al 18\") para saber qué tanda ya se mandó.",
   "Un solo RECOMENDADO por caso (tanda 1).",
-  "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas Rojas S/ 35, Bolso Primavera S/ 45.",
+  "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas S/ 35, Bolso Primavera S/ 45.",
 ];
 
 export const OCASIONES: Ocasion[] = [
@@ -70,6 +70,9 @@ export const OCASIONES: Ocasion[] = [
         "ramo-cielo-azul",
         "ramo-sol-y-oro",
         "ramo-20-rosas-chocolate-peluche"
+      ],
+      [
+        "ramo-premium-50-rosas-corona"
       ]
     ]
   },
@@ -127,7 +130,8 @@ export const OCASIONES: Ocasion[] = [
         "ramo-eterno-quieres-ser-mi-novia"
       ],
       [
-        "ramo-20-rosas-chocolate-peluche"
+        "ramo-20-rosas-chocolate-peluche",
+        "ramo-premium-50-rosas-corona"
       ]
     ]
   },
