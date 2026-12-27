@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27b. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,25 +12,25 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-27";
+export const CASOS_VERSION = "2026-12-27b";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
-  'Detecta el caso por las palabras del cliente (minúsculas, sin tildes, admite errores). Si no hay caso: una sola pregunta corta "¿Para qué ocasión es?"; si pide ver todo, mas_pedidos.',
-  'Dos casos en un mensaje: manda la PERSONA sobre la ocasión genérica: mamá > cumpleaños ("cumpleaños de mi mamá" = mama); amiga/agradecimiento > cumpleaños; aniversario > cumpleaños si es su pareja ("cumple de mi enamorada" = aniversario); declaración > aniversario; graduación > cualquiera salvo pareja explícita (graduación de mi enamorada = graduacion). Pareja explícita (mi novio, mi esposo, mi enamorado) > para_el.',
+  "Detecta el caso por las palabras del cliente (minúsculas, sin tildes, admite errores). Si no hay caso: una sola pregunta corta \"¿Para qué ocasión es?\"; si pide ver todo, mas_pedidos.",
+  "Dos casos en un mensaje: manda la PERSONA sobre la ocasión genérica: mamá > cumpleaños (\"cumpleaños de mi mamá\" = mama); amiga/agradecimiento > cumpleaños; aniversario > cumpleaños si es su pareja (\"cumple de mi enamorada\" = aniversario); declaración > aniversario; graduación > cualquiera salvo pareja explícita (graduación de mi enamorada = graduacion). Pareja explícita (mi novio, mi esposo, mi enamorado) > para_el.",
   "Casos no románticos (mama, agradecimiento, amiga, para_el): nunca ofrecer Eterno ¿Quieres ser mi novia?, Pingüino Enamorado ni productos de pareja.",
   "Tanda 1 = primeros 9 (números 1-9), tanda 2 = siguientes (10-18), mismo formato: collage + texto + carrusel con «Pedir». Sin repetir. Acabadas las tandas, decirlo y preguntar qué tiene en mente; nunca inventar productos.",
-  'El texto del envío nombra caso y rango ("Cumpleaños, del 10 al 18") para saber qué tanda ya se mandó.',
+  "El texto del envío nombra caso y rango (\"Cumpleaños, del 10 al 18\") para saber qué tanda ya se mandó.",
   "Un solo RECOMENDADO por caso (tanda 1).",
   "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas Rojas S/ 35, Bolso Primavera S/ 45.",
 ];
 
 export const OCASIONES: Ocasion[] = [
   {
-    id: "declaracion",
-    titulo: "Declaración de amor",
-    romantico: true,
-    palabras: [
+    "id": "declaracion",
+    "titulo": "Declaración de amor",
+    "romantico": true,
+    "palabras": [
       "declarar",
       "me le voy a declarar",
       "declaración",
@@ -45,10 +45,10 @@ export const OCASIONES: Ocasion[] = [
       "conquistar",
       "impresionar a una chica",
       "sorprender a la chica que me gusta",
-      "primera cita",
+      "primera cita"
     ],
-    recomendado: "ramo-eterno-quieres-ser-mi-novia",
-    tandas: [
+    "recomendado": "ramo-eterno-quieres-ser-mi-novia",
+    "tandas": [
       [
         "ramo-eterno-quieres-ser-mi-novia",
         "ramo-20-rosas-rojas",
@@ -58,7 +58,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-amor-clasico",
         "ramo-romance-rosa",
         "bolso-rosas-rojas",
-        "ramo-girasol-rosas-rojas",
+        "ramo-girasol-rosas-rojas"
       ],
       [
         "ramo-rojo-clasico-mini-rosas",
@@ -69,14 +69,15 @@ export const OCASIONES: Ocasion[] = [
         "ramo-lila-girasol",
         "ramo-cielo-azul",
         "ramo-sol-y-oro",
-      ],
-    ],
+        "ramo-20-rosas-chocolate-peluche"
+      ]
+    ]
   },
   {
-    id: "aniversario",
-    titulo: "Amor y aniversario",
-    romantico: true,
-    palabras: [
+    "id": "aniversario",
+    "titulo": "Amor y aniversario",
+    "romantico": true,
+    "palabras": [
       "aniversario",
       "aniversari",
       "cumplimos",
@@ -99,10 +100,10 @@ export const OCASIONES: Ocasion[] = [
       "romántico",
       "reconciliar",
       "pedir perdón",
-      "reconciliarnos",
+      "reconciliarnos"
     ],
-    recomendado: "ramo-rojo-gran-gala",
-    tandas: [
+    "recomendado": "ramo-rojo-gran-gala",
+    "tandas": [
       [
         "ramo-20-rosas-rojas",
         "ramo-rojo-gran-gala",
@@ -112,7 +113,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-rojo-clasico-mini-rosas",
         "ramo-romance-rosa",
         "ramo-girasoles-rosas-rojas-premium",
-        "ramo-rosas-rojas-girasol",
+        "ramo-rosas-rojas-girasol"
       ],
       [
         "ramo-girasol-rosas-rojas",
@@ -123,15 +124,18 @@ export const OCASIONES: Ocasion[] = [
         "ramo-lila-girasol",
         "ramo-eterno-pinguino-rojo",
         "ramo-pinguino-enamorado",
-        "ramo-eterno-quieres-ser-mi-novia",
+        "ramo-eterno-quieres-ser-mi-novia"
       ],
-    ],
+      [
+        "ramo-20-rosas-chocolate-peluche"
+      ]
+    ]
   },
   {
-    id: "cumpleanos",
-    titulo: "Cumpleaños",
-    romantico: false,
-    palabras: [
+    "id": "cumpleanos",
+    "titulo": "Cumpleaños",
+    "romantico": false,
+    "palabras": [
       "cumpleaños",
       "cumpleanos",
       "cumple",
@@ -142,10 +146,10 @@ export const OCASIONES: Ocasion[] = [
       "onomastico",
       "sus años",
       "sus 15",
-      "quinceañero",
+      "quinceañero"
     ],
-    recomendado: "ramo-sol-de-cusco",
-    tandas: [
+    "recomendado": "ramo-sol-de-cusco",
+    "tandas": [
       [
         "ramo-sol-de-cusco",
         "ramo-dulce-encanto",
@@ -155,7 +159,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-lavanda",
         "bolso-floral-primavera",
         "ramo-ovejita-tierna",
-        "ramo-eterno-cumpleanos-rojo",
+        "ramo-eterno-cumpleanos-rojo"
       ],
       [
         "ramo-pinguino-enamorado",
@@ -166,15 +170,15 @@ export const OCASIONES: Ocasion[] = [
         "ramo-lila-girasol",
         "caja-sol-radiante",
         "ramo-romance-rosa",
-        "ramo-eterno-pinguino-rojo",
-      ],
-    ],
+        "ramo-eterno-pinguino-rojo"
+      ]
+    ]
   },
   {
-    id: "mama",
-    titulo: "Para mamá",
-    romantico: false,
-    palabras: [
+    "id": "mama",
+    "titulo": "Para mamá",
+    "romantico": false,
+    "palabras": [
       "mamá",
       "mama",
       "mami",
@@ -187,10 +191,10 @@ export const OCASIONES: Ocasion[] = [
       "abuelita",
       "tía",
       "tia",
-      "madrina",
+      "madrina"
     ],
-    recomendado: "ramo-dulce-encanto",
-    tandas: [
+    "recomendado": "ramo-dulce-encanto",
+    "tandas": [
       [
         "ramo-dulce-encanto",
         "ramo-primavera-rosa",
@@ -200,7 +204,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-eterno-reina",
         "ramo-lavanda",
         "ramo-sol-de-cusco",
-        "ramo-amor-clasico",
+        "ramo-amor-clasico"
       ],
       [
         "ramo-romance-rosa",
@@ -211,15 +215,15 @@ export const OCASIONES: Ocasion[] = [
         "ramo-rosas-girasoles-ferrero",
         "ramo-ovejita-tierna",
         "ramo-girasoles-mariposa",
-        "ramo-cielo-azul",
-      ],
-    ],
+        "ramo-cielo-azul"
+      ]
+    ]
   },
   {
-    id: "graduacion",
-    titulo: "Graduación",
-    romantico: false,
-    palabras: [
+    "id": "graduacion",
+    "titulo": "Graduación",
+    "romantico": false,
+    "palabras": [
       "graduación",
       "graduacion",
       "gradua",
@@ -240,10 +244,10 @@ export const OCASIONES: Ocasion[] = [
       "su grado",
       "obtiene su grado",
       "su título",
-      "su titulo",
+      "su titulo"
     ],
-    recomendado: "caja-7-girasoles-osito-graduado",
-    tandas: [
+    "recomendado": "caja-7-girasoles-osito-graduado",
+    "tandas": [
       [
         "caja-7-girasoles-osito-graduado",
         "ramo-graduacion-pinguino-feliz",
@@ -253,7 +257,7 @@ export const OCASIONES: Ocasion[] = [
         "box-graduado-snacks-globo",
         "caja-girasoles-del-graduado",
         "ramo-eterno-graduado-dorado",
-        "ramo-girasoles-mariposa",
+        "ramo-girasoles-mariposa"
       ],
       [
         "ramo-sol-de-cusco",
@@ -262,15 +266,15 @@ export const OCASIONES: Ocasion[] = [
         "ramo-girasol-rosas-rojas",
         "ramo-cielo-azul",
         "ramo-lila-girasol",
-        "ramo-girasoles-fucsia",
-      ],
-    ],
+        "ramo-girasoles-fucsia"
+      ]
+    ]
   },
   {
-    id: "agradecimiento",
-    titulo: "Agradecimiento",
-    romantico: false,
-    palabras: [
+    "id": "agradecimiento",
+    "titulo": "Agradecimiento",
+    "romantico": false,
+    "palabras": [
       "gracias",
       "agradecer",
       "agradecimiento",
@@ -290,10 +294,10 @@ export const OCASIONES: Ocasion[] = [
       "asesora",
       "tutora",
       "mi jefa",
-      "compañera de oficina",
+      "compañera de oficina"
     ],
-    recomendado: "ramo-girasoles-mariposa",
-    tandas: [
+    "recomendado": "ramo-girasoles-mariposa",
+    "tandas": [
       [
         "ramo-girasoles-mariposa",
         "ramo-sol-de-cusco",
@@ -303,21 +307,21 @@ export const OCASIONES: Ocasion[] = [
         "ramo-cielo-azul",
         "ramo-lavanda",
         "ramo-primavera-rosa",
-        "bolso-floral-primavera",
+        "bolso-floral-primavera"
       ],
       [
         "ramo-dulce-encanto",
         "ramo-girasoles-fucsia",
         "ramo-fucsia-girasoles-grande",
-        "ramo-ovejita-tierna",
-      ],
-    ],
+        "ramo-ovejita-tierna"
+      ]
+    ]
   },
   {
-    id: "amiga",
-    titulo: "Para una amiga",
-    romantico: false,
-    palabras: [
+    "id": "amiga",
+    "titulo": "Para una amiga",
+    "romantico": false,
+    "palabras": [
       "amiga",
       "amigui",
       "mejor amiga",
@@ -328,10 +332,10 @@ export const OCASIONES: Ocasion[] = [
       "hermana",
       "hermanita",
       "sobrina",
-      "cuñada",
+      "cuñada"
     ],
-    recomendado: "ramo-ovejita-tierna",
-    tandas: [
+    "recomendado": "ramo-ovejita-tierna",
+    "tandas": [
       [
         "ramo-ovejita-tierna",
         "ramo-primavera-rosa",
@@ -341,21 +345,21 @@ export const OCASIONES: Ocasion[] = [
         "ramo-girasoles-mariposa",
         "bolso-floral-primavera",
         "ramo-dulce-encanto",
-        "ramo-lavanda",
+        "ramo-lavanda"
       ],
       [
         "ramo-cielo-azul",
         "caja-sol-radiante",
         "ramo-sol-de-cusco",
-        "ramo-fucsia-girasoles-grande",
-      ],
-    ],
+        "ramo-fucsia-girasoles-grande"
+      ]
+    ]
   },
   {
-    id: "para_el",
-    titulo: "Para él",
-    romantico: false,
-    palabras: [
+    "id": "para_el",
+    "titulo": "Para él",
+    "romantico": false,
+    "palabras": [
       "para un hombre",
       "para un chico",
       "mi papá",
@@ -370,31 +374,31 @@ export const OCASIONES: Ocasion[] = [
       "mi jefe hombre",
       "es para él",
       "regalo para él",
-      "detalle para él",
+      "detalle para él"
     ],
-    recomendado: "ramo-eterno-azul-campeon",
-    tandas: [
+    "recomendado": "ramo-eterno-azul-campeon",
+    "tandas": [
       [
         "ramo-eterno-azul-campeon",
         "ramo-eterno-heroe",
         "ramo-cielo-azul",
         "ramo-sol-de-cusco",
         "caja-sol-radiante",
-        "ramo-girasoles-mariposa",
+        "ramo-girasoles-mariposa"
       ],
       [
         "ramo-sol-y-oro",
         "ramo-girasol-rosas-rojas",
         "ramo-girasoles-rosas-rojas-premium",
-        "ramo-rojo-gran-gala",
-      ],
-    ],
+        "ramo-rojo-gran-gala"
+      ]
+    ]
   },
   {
-    id: "girasoles",
-    titulo: "Girasoles y Año Nuevo",
-    romantico: false,
-    palabras: [
+    "id": "girasoles",
+    "titulo": "Girasoles y Año Nuevo",
+    "romantico": false,
+    "palabras": [
       "girasol",
       "girasoles",
       "amarillo",
@@ -405,10 +409,10 @@ export const OCASIONES: Ocasion[] = [
       "fin de año",
       "31 de diciembre",
       "buena suerte",
-      "prosperidad",
+      "prosperidad"
     ],
-    recomendado: "caja-sol-radiante",
-    tandas: [
+    "recomendado": "caja-sol-radiante",
+    "tandas": [
       [
         "ramo-sol-de-cusco",
         "caja-sol-radiante",
@@ -418,7 +422,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-girasoles-fucsia",
         "ramo-fucsia-girasoles-grande",
         "ramo-lila-girasol",
-        "ramo-cielo-azul",
+        "ramo-cielo-azul"
       ],
       [
         "ramo-rojo-gran-gala",
@@ -427,15 +431,15 @@ export const OCASIONES: Ocasion[] = [
         "ramo-rosas-girasoles-ferrero",
         "bolso-floral-primavera",
         "ramo-lavanda",
-        "caja-7-girasoles-osito-graduado",
-      ],
-    ],
+        "caja-7-girasoles-osito-graduado"
+      ]
+    ]
   },
   {
-    id: "mas_pedidos",
-    titulo: "Los más pedidos",
-    romantico: false,
-    palabras: [
+    "id": "mas_pedidos",
+    "titulo": "Los más pedidos",
+    "romantico": false,
+    "palabras": [
       "catálogo",
       "catalogo",
       "qué tienen",
@@ -449,10 +453,10 @@ export const OCASIONES: Ocasion[] = [
       "más pedidos",
       "recomiéndame",
       "recomiendame",
-      "no sé qué regalar",
+      "no sé qué regalar"
     ],
-    recomendado: "ramo-girasol-rosas-rojas",
-    tandas: [
+    "recomendado": "ramo-girasol-rosas-rojas",
+    "tandas": [
       [
         "ramo-20-rosas-rojas",
         "ramo-sol-de-cusco",
@@ -462,7 +466,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-sol-y-oro",
         "caja-sol-radiante",
         "ramo-cielo-azul",
-        "ramo-rosas-girasoles-ferrero",
+        "ramo-rosas-girasoles-ferrero"
       ],
       [
         "canasta-pasion-rosas-lirios",
@@ -473,10 +477,10 @@ export const OCASIONES: Ocasion[] = [
         "ramo-pinguino-enamorado",
         "ramo-rosas-rojas-girasol",
         "ramo-girasoles-mariposa",
-        "ramo-lila-girasol",
-      ],
-    ],
-  },
+        "ramo-lila-girasol"
+      ]
+    ]
+  }
 ];
 
 export function getOcasion(id: string): Ocasion | undefined {
