@@ -392,6 +392,12 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
     run: () =>
       query(`UPDATE products SET stock = 19, updated_at = now() WHERE slug = 'ramo-20-rosas-rojas' AND stock = 20`),
   },
+  {
+    // darcy, 27 dic: nombres cortos. El ramo de 50 rosas pasa a "Corona de Princesa" (la dirección no cambia).
+    key: "nombre-corona-princesa-2026-12-27",
+    run: () =>
+      query(`UPDATE products SET name = 'Corona de Princesa', updated_at = now() WHERE slug = 'ramo-premium-50-rosas-corona' AND name = 'Ramo Premium 50 Rosas con Corona de Princesa'`),
+  },
 ];
 
 /** Garantiza que los ramos reales existan en la base de datos (una sola vez por instancia). */
