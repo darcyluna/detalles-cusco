@@ -10,15 +10,17 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <div className="group flex h-full flex-col">
       <Link href={`/producto/${product.slug}`} className="block">
-        <div className="relative aspect-[16/15] overflow-hidden rounded-2xl bg-brand-neutral">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-brand-neutral">
           {product.image && (
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover object-[center_68%] transition-transform duration-300 group-hover:scale-105"
-            />
+            <div className="absolute inset-x-[5%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-xl">
+              <Image
+                src={product.image}
+                alt={product.name}
+                fill
+                sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                className="object-contain"
+              />
+            </div>
           )}
           {product.stock !== undefined ? (
             <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-teal">

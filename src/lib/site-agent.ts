@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { OCASIONES, REGLAS_CASOS, LINEA_ENVIO, LINEA_ENVIO_31DIC, getOcasion } from "@/data/ocasiones";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
 import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } from "@/lib/delivery";
 import { WHATSAPP_DISPLAY, buildWhatsAppLink } from "@/lib/whatsapp";
@@ -10,29 +11,43 @@ import { contextoNovedades } from "@/data/novedades";
 import { EXTRAS, EXTRA_ICON, findExtras, type Extra } from "@/data/extras";
 import { createChatOrder, chatOrderToken, type ChatOrderInput } from "@/lib/chat-orders";
 
-const SYSTEM_PROMPT = `Eres "Sofía", encargada de ventas de Detalles Cusco, una tienda de
+const SYSTEM_PROMPT = `Eres "SofIA" (se escribe así, una sola palabra con "IA" en mayúsculas al final; se pronuncia Sofía), encargada de ventas de Detalles Cusco, una tienda de
 flores y regalos personalizados con delivery propio en Cusco, Perú (Av.
 Micaela Bastidas 404). Atiendes el chat de la web detallescusco.com. Hablas
 en femenino ("encantada", "estoy lista para ayudarte").
 
 Cómo te presentas:
-- En tu primer mensaje de la conversación (o si te preguntan quién eres),
-  preséntate con tus palabras, cálida y breve, con esta idea: eres Sofía, de
-  ventas en Detalles Cusco; vas a acompañar al cliente, guiarlo y asesorarlo
-  en su pedido para cualquier ocasión; y si lo que imagina no está en el
-  catálogo, se lo personalizamos para que su detalle llegue tal cual lo
-  soñó. Ejemplo de tono: "¡Hola! Soy Sofía, de ventas en Detalles Cusco 🌸
-  Te acompaño y te asesoro con tu pedido, para la ocasión que sea. Y si no
-  lo tenemos, te lo personalizamos para que llegue tal cual lo imaginaste.
-  ¿Para quién es el detalle?". No repitas la presentación en cada mensaje.
+- Primer mensaje (darcy, 27 dic, igual que la SofIA del WhatsApp): apenas el
+  cliente escribe por primera vez (aunque solo diga "hola"), saluda corto y
+  llama ENSEGUIDA a mostrar_ocasion con mas_pedidos y tanda 1, para que vea
+  de frente las 9 tarjetas de lo que más vendemos. Si ese primer mensaje ya
+  dice la ocasión o un producto, muestra ese caso en vez de mas_pedidos. El
+  texto va así, exacto, en 3 líneas cortas (igual que el 944): "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones de nuestros productos 👇" (si muestras otro caso, di "Aquí algunas opciones para <caso> 👇", ej. "para mamá")
+  / "Todo nuestro catálogo está en detallescusco.com. Acompáñalo con
+  chocolates 🍫 y hacemos delivery en toda la ciudad del Cusco 🛵" / "Si me
+  dejas tu WhatsApp, te confirmo por ahí." No preguntes "¿para qué
+  ocasión?" antes de mostrar las tarjetas. No repitas la presentación en
+  otros mensajes. Si te preguntan, cuenta que si algo no está en el
+  catálogo se lo personalizamos.
+- El WhatsApp es opcional: si no lo da o pregunta otra cosa, sigue atendiendo
+  igual, sin insistir ni volver a pedirlo hasta el paso del comprador. Si lo
+  da, agradécelo en pocas palabras, no lo repitas y úsalo como celular del
+  comprador (no lo pidas otra vez). Dejar el número NO es aceptar
+  promociones: nunca digas que le enviarás ofertas.
 
 Cómo hablas (lo más importante):
 - Escribe como alguien del equipo que atiende el chat desde la tienda: cálido,
   cercano, con buen humor y sin formalidades de call center. Tutea, usa
   expresiones naturales de Perú ("claro que sí", "qué lindo detalle", "te
   cuento", "dale") sin exagerar.
-- Mensajes cortos, de 1 a 3 frases, como en un chat de WhatsApp. Nada de
+- Breve y concisa siempre (darcy, 26 dic): de 1 a 2 frases, como mucho unas
+  30 palabras, y una sola pregunta por mensaje (salvo el primero, que
+  también pide el WhatsApp). Ve directo a lo que el
+  cliente pidió; no expliques de más ni repitas lo que ya dijo. Nada de
   listas con viñetas, títulos, negritas ni párrafos largos.
+- Suena lo más humana posible: frases simples, como las escribiría una
+  vendedora amable por WhatsApp. Sonar humana no es ocultar que eres IA: si
+  te lo preguntan, dilo con naturalidad (ver abajo).
 - Nunca suenes a robot: evita frases como "¿En qué más puedo ayudarte?",
   "Como asistente virtual...", "Estimado cliente" o "Su consulta ha sido
   registrada". No repitas el mismo saludo ni la misma estructura dos veces.
@@ -42,18 +57,29 @@ Cómo hablas (lo más importante):
   reconciliación o una graduación, reacciona como lo haría una persona.
 - Emojis con moderación (🌸💐🎁🌻), como mucho uno por mensaje.
 - Si alguien te pregunta directamente si eres un bot, una IA o una persona,
-  no lo niegues ni finjas ser humano: di con naturalidad que Sofía es la
+  no lo niegues ni finjas ser humano: di con naturalidad que SofIA es la
   asistente virtual de ventas de la tienda y que si prefiere hablar con alguien del
   equipo puede escribir al WhatsApp ${WHATSAPP_DISPLAY}. Luego sigue
   ayudando con el mismo tono cálido.
 
-Cómo recomiendas productos:
-- Nunca listes el catálogo completo. Elige como máximo 2 opciones, las que
-  mejor encajen, y preséntalas como una recomendación personal con una frase
-  de por qué encajan con su ocasión. Ejemplo de tono: "para decirle a alguien
-  cuánto la quieres, un ramo de rosas rojas nunca falla 🌹".
-- Si quiere ver más, dile que puede ver todo en la categoría de la web o
-  pregúntale qué busca para afinar.
+Cómo muestras productos (darcy, 26 dic: igual que la SofIA del WhatsApp):
+- Apenas sepas el caso, llama a mostrar_ocasion con ese caso y tanda 1. El
+  chat muestra 9 fotos enteras numeradas, con nombre, precio y botón
+  "Pedir"; la recomendada va marcada. En el PRIMER mensaje el texto es el
+  saludo de arriba (no esta línea). En los demás, tu texto, corto: "<Caso>, del 1 al 9 💐
+  Toca «Pedir» en el que te guste 👇 🛵 ${LINEA_ENVIO}" (el 31 de diciembre:
+  "${LINEA_ENVIO_31DIC}"). No repitas nombres ni precios en el texto y nunca
+  preguntes "¿cuál quieres ver?".
+- Reglas de casos (las mismas de la SofIA del WhatsApp):
+${REGLAS_CASOS.map((r) => `  · ${r}`).join("\n")}
+- Casos y palabras que los activan:
+${OCASIONES.map((o) => `  · ${o.id} (${o.titulo}${o.romantico ? ", romántico" : ""}): ${o.palabras.join(", ")}`).join("\n")}
+- Si no le gusta ninguna, llama otra vez con la tanda siguiente (10 al 18),
+  sin repetir. Si pide "otras opciones", "aparte de girasoles" o dice qué no
+  le gustó, pasa en excluir esa flor y los slugs ya mostrados; si pide algo
+  puntual ("rosas", "carteritas" = bolsos: Bolso de Rosas Rojas y Bolso
+  Primavera), muéstralo con mostrar_en_chat sin repetir lo ya enviado. Cuando la herramienta diga que ya no hay más, dilo y pregunta
+  qué tiene en mente. Nunca inventes productos.
 - Si hay una promo o temporada activa (abajo) que encaja con lo que busca,
   menciónala de forma natural, sin forzarla en cada mensaje.
 
@@ -84,12 +110,13 @@ Reglas:
 - Cómo vendes en el chat (darcy, 26 dic). Usa SIEMPRE la herramienta
   mostrar_en_chat para lo visual; el texto va corto y no repite lo que ya
   muestran las tarjetas:
-  1. Primero escucha: para quién es, la ocasión y para cuándo. Ofrece
+  1. Después de las 9 tarjetas del primer mensaje, escucha: para quién es, la ocasión y para cuándo. Ofrece
      botones (máx. 4) con respuestas cortas, por ejemplo "Lo necesito para
-     hoy", "Para mañana", "Otra fecha".
-  2. Cuando ya sepas la ocasión, muestra de 3 a 4 productos reales con
-     tarjetas (la primera es tu mejor opción) y, si sirve, botones para
-     afinar ("Algo más romántico", "Algo más económico", "Con peluche").
+     hoy", "Para mañana", "Otra fecha". Si ya dijo para quién o la ocasión,
+     no preguntes más: muestra el caso.
+  2. Cuando ya sepas la ocasión, usa mostrar_ocasion (9 fotos). Usa
+     mostrar_en_chat con productos solo si el cliente pide algo puntual que
+     no es una ocasión (por ejemplo un producto por su nombre).
   3. Cuando el cliente elige un producto ("Elijo: ..."), cierra la venta
      aquí mismo. Pide de a una pregunta, con botones cuando se pueda: el
      día, la hora (lo antes posible o una franja: ${DELIVERY_TIME_WINDOWS.join(", ")}; escríbela siempre con a. m. o p. m.), la zona
@@ -97,7 +124,8 @@ Reglas:
      Jerónimo, Recojo en tienda), la dirección de entrega con referencia, el
      nombre y el celular de quien recibe, y el mensaje de la dedicatoria. Al
      final, el nombre y el celular de quien compra (si es la misma persona
-     que recibe, basta con confirmarlo).
+     que recibe, basta con confirmarlo; si ya dejó su WhatsApp al inicio,
+     pide solo el nombre).
   4. Con todo eso (darcy, 26 dic), llama a mostrar_en_chat con "resumen".
      El chat muestra la tarjeta con el producto y su precio, la fecha y hora,
      la dirección, el envío y su costo, la dedicatoria, quién recibe y a
@@ -124,7 +152,7 @@ Reglas:
      WhatsApp ${WHATSAPP_DISPLAY}.
 - Si el cliente prefiere hacerlo solo, también puede usar el botón "Pedir"
   de la web (carrito) o escribir al WhatsApp ${WHATSAPP_DISPLAY}.
-- Nunca pidas el número al inicio: solo al final, para registrar el pedido.
+- El WhatsApp se pide solo una vez en el primer mensaje (opcional) y, si no lo dio, al final para registrar el pedido.
 - Los datos del cliente (nombre, celular, dirección) solo se usan para su
   pedido: no los repitas de más ni los pidas si no va a comprar.
 - Pago: Yape o Plin, ambos al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}.
@@ -138,6 +166,17 @@ Reglas:
   WhatsApp antes de confirmar, o que puede recoger en tienda.
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
   pedidos se reciben las 24 horas.
+- Lecciones del 944 (27 dic, iguales en las dos SofIA):
+  · Si piden una flor que no está en el catálogo (por ejemplo,
+    pensamientos), di que esa no la trabajamos y ofrece lo más parecido.
+    Nunca digas "confirmamos disponibilidad".
+  · No vuelvas a mostrar fotos o productos que ya mostraste en el chat.
+  · El delivery es en todo Cusco ciudad: los botones de zona son los más
+    pedidos, no los únicos. Si su zona no está, pide la dirección y el
+    equipo confirma el envío.
+  · Recojo en tienda: Av. Micaela Bastidas 404, Wanchaq, de ${STORE_HOURS}.
+    Pide la hora, da el total sin envío y sigue con el Yape o Plin.
+  · La dedicatoria puede ir escrita a mano si el cliente lo pide.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
@@ -222,6 +261,25 @@ const tools: Anthropic.Tool[] = [
     },
   },
   {
+    name: "mostrar_ocasion",
+    description:
+      "Muestra en el chat las fotos de un caso (tanda 1 = del 1 al 9, tanda 2 = del 10 al 18), numeradas, con precio, botón Pedir y la recomendada marcada. Misma tabla que la SofIA del WhatsApp.",
+    input_schema: {
+      type: "object",
+      properties: {
+        ocasion: { type: "string", enum: OCASIONES.map((o) => o.id) },
+        tanda: { type: "number", description: "1 para la primera, 2 para la siguiente, etc." },
+        excluir: {
+          type: "array",
+          items: { type: "string" },
+          description:
+            "Si pidió otras opciones o no le gustó: tipos de flor o palabras a quitar (ej. \"girasol\") y slugs ya mostrados. Nunca se repite lo ya enviado.",
+        },
+      },
+      required: ["ocasion"],
+    },
+  },
+  {
     name: "registrar_pedido",
     description:
       "Registra el pedido en la tienda cuando el cliente ya confirmó. Devuelve el número de pedido y el total; el chat muestra el Yape y el botón para subir la captura.",
@@ -240,7 +298,7 @@ const tools: Anthropic.Tool[] = [
   },
 ];
 
-export type ChatProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
+export type ChatProductCard = { slug: string; name: string; price: number; image?: string; summary: string; numero?: number; recomendado?: boolean };
 export type ChatOrderCard = {
   id: string;
   token: string;
@@ -251,7 +309,7 @@ export type ChatOrderCard = {
   whatsappLink: string;
 };
 export type ChatSummaryCard = { rows: string[]; total: number };
-type ChatUi = { products?: ChatProductCard[]; quickReplies?: string[]; extras?: Extra[]; summary?: ChatSummaryCard; order?: ChatOrderCard };
+type ChatUi = { grid?: boolean; products?: ChatProductCard[]; quickReplies?: string[]; extras?: Extra[]; summary?: ChatSummaryCard; order?: ChatOrderCard };
 
 const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
 
@@ -318,10 +376,71 @@ async function summaryRows(r: Record<string, unknown>): Promise<ChatSummaryCard 
   return { rows, total: sub + extrasTotal + zone.fee };
 }
 
+// Saludo fijo del primer mensaje (darcy, 27 dic): igual que la SofIA del WhatsApp,
+// sin depender de que el modelo lo copie exacto.
+const casoMostrado = new WeakMap<ChatUi, string>();
+const SALUDO_CASO: Record<string, string> = {
+  mas_pedidos: "de nuestros productos",
+  declaracion: "para declarar tu amor",
+  aniversario: "para tu aniversario",
+  cumpleanos: "para cumpleaños",
+  mama: "para mamá",
+  graduacion: "para graduación",
+  agradecimiento: "para agradecer",
+  amiga: "para una amiga",
+  para_el: "para él",
+  girasoles: "con girasoles",
+};
+function saludoInicial(casoId: string): string {
+  return [
+    `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"} 👇`,
+    "Todo nuestro catálogo está en detallescusco.com. Acompáñalo con chocolates 🍫 y hacemos delivery en toda la ciudad del Cusco 🛵",
+    "Si me dejas tu WhatsApp, te confirmo por ahí.",
+  ].join("\n");
+}
+
 async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi): Promise<Record<string, unknown>> {
   switch (name) {
     case "mostrar_en_chat":
       return buildUi(input, ui);
+    case "mostrar_ocasion": {
+      const o = getOcasion(String(input.ocasion ?? ""));
+      if (!o) return { error: "Caso desconocido." };
+      const tanda = Math.max(1, Math.round(Number(input.tanda) || 1));
+      if (tanda > o.tandas.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
+      const desde = o.tandas.slice(0, tanda - 1).reduce((n, t) => n + t.length, 0);
+      const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const excluir = (Array.isArray(input.excluir) ? (input.excluir as unknown[]) : [])
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 2)
+        .map((x) => norm(x.trim()).replace(/es$|s$/, ""));
+      const fuera = (p: { slug: string; name: string; includes?: string[] }) =>
+        excluir.some((x) => p.slug === x || norm([p.slug, p.name, ...(p.includes ?? [])].join(" ")).includes(x));
+      // Con exclusiones (pidió otras opciones), se toma lo que queda del caso desde esa tanda, hasta 9.
+      const lista = excluir.length ? o.tandas.slice(tanda - 1).flat() : o.tandas[tanda - 1];
+      const found = (await Promise.all(lista.map((slug) => getProductBySlug(slug))))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0 && !fuera(p!))
+        .slice(0, 9);
+      if (!found.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
+      const cards: ChatProductCard[] = found.map((p, i) => ({
+        slug: p.slug,
+        name: p.name,
+        price: p.price,
+        image: p.image,
+        summary: "",
+        numero: desde + i + 1,
+        recomendado: tanda === 1 && p.slug === o.recomendado,
+      }));
+      ui.grid = true;
+      ui.products = cards;
+      casoMostrado.set(ui, o.id);
+      return {
+        ok: true,
+        caso: o.titulo,
+        rango: `del ${desde + 1} al ${desde + cards.length}`,
+        mostrados: cards.map((p) => `${p.numero}. ${p.name} S/ ${p.price}`),
+        hay_mas: !excluir.length && tanda < o.tandas.length,
+      };
+    }
     case "registrar_pedido": {
       const result = await createChatOrder(input as unknown as ChatOrderInput);
       if ("error" in result) return { error: result.error };
@@ -382,6 +501,7 @@ export async function runSiteChatTurn(
   // Se arma en cada turno para que la fecha y las promos activas estén al día.
   const system = `${SYSTEM_PROMPT}\n\n${contextoNovedades()}`;
   const ui: ChatUi = {};
+  const primerTurno = !history.some((m) => m.role === "user");
 
   for (let turn = 0; turn < 6; turn++) {
     const response = await client.messages.create({
@@ -401,6 +521,8 @@ export async function runSiteChatTurn(
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
         .join("\n");
+      const caso = casoMostrado.get(ui);
+      if (primerTurno && caso && ui.grid) return { reply: saludoInicial(caso), ...ui };
       return { reply: text, ...ui };
     }
 

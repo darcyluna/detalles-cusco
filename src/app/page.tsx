@@ -4,7 +4,30 @@ import { getPublishedCategories, getProductsByCategory, getAllPublishedProducts 
 import ProductCard from "@/components/ProductCard";
 import HeroDeliveriesCollage from "@/components/HeroDeliveriesCollage";
 import { ENAMORA_CATEGORY } from "@/data/lines";
-import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import OpenSofiaButton from "@/components/OpenSofiaButton";
+import { OCASIONES } from "@/data/ocasiones";
+import { PRESUPUESTOS } from "@/lib/presupuestos";
+
+// Nombre corto para los cuadros de ocasión (mismos casos que SofIA).
+const CORTO: Record<string, string> = {
+  declaracion: "Declaración",
+  aniversario: "Amor y aniversario",
+  cumpleanos: "Cumpleaños",
+  mama: "Mamá",
+  graduacion: "Graduación",
+  agradecimiento: "Agradecer",
+  amiga: "Amiga",
+  para_el: "Para él",
+  girasoles: "Girasoles",
+  mas_pedidos: "Más pedidos",
+};
+
+const CONFIANZA = [
+  { icono: "🛵", texto: "Entrega en 1 hora en Cusco" },
+  { icono: "📲", texto: "Paga con Yape o Plin" },
+  { icono: "🎥", texto: "Entregas reales en video" },
+  { icono: "🕗", texto: "Tienda 8:30 a. m. a 8:30 p. m. · pedidos 24 h" },
+];
 
 // Catalog can change anytime from /admin.
 export const dynamic = "force-dynamic";
@@ -40,63 +63,80 @@ export default async function Home() {
       .map(async (c) => ({ category: c, items: (await getProductsByCategory(c.slug)).slice(0, 8) }))
   );
 
-  // Comprar por ocasión (idea de Sorprende Lima): una foto real por categoría, sin texto extra.
-  const ocasiones = rows
-    .filter((r) => r.items.length > 0)
-    .slice(0, 4)
-    .map((r) => ({ category: r.category, image: r.items.find((p) => p.image)?.image }));
+  // Comprar por ocasión con los mismos casos de SofIA; foto = su recomendado.
+  const ocasiones = OCASIONES.filter((o) => o.id !== "mas_pedidos").map((o) => ({
+    o,
+    image: bySlug.get(o.recomendado)?.image ?? bySlug.get(o.tandas[0]?.[0] ?? "")?.image,
+  }));
 
   return (
     <>
+      {/* 1. Primera pantalla: qué vendemos, 1 hora en Cusco y botón para comprar. */}
       <section className="mx-auto max-w-6xl px-4 pt-4">
-        <div className="overflow-hidden rounded-t-[18px]">
-          <HeroDeliveriesCollage />
-        </div>
-        <div className="-mt-1 flex flex-wrap items-center justify-between gap-3 rounded-b-[18px] bg-brand-teal px-4 py-4 text-white sm:px-6">
+        <div className="rounded-[18px] bg-brand-teal px-4 py-5 text-white sm:flex sm:items-center sm:justify-between sm:px-8 sm:py-7">
           <div>
-            <h1 className="font-display text-2xl font-bold leading-tight sm:text-4xl">
-              La primera florería digital de Cusco
-            </h1>
-            <p className="mt-1 text-sm text-[#dcebea]">Armado y entregado por manos cusqueñas · Yape o Plin · Envío desde S/ 10</p>
+            <h1 className="font-display text-[26px] font-bold leading-tight sm:text-4xl">Flores a domicilio en Cusco, en 1 hora</h1>
+            <p className="mt-1.5 text-sm text-[#dcebea]">La primera florería digital de Cusco · Yape o Plin · Envío desde S/ 10</p>
           </div>
-          <a
-            href={buildWhatsAppLink(GENERIC_WHATSAPP_MESSAGE)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden h-[50px] items-center rounded-[14px] bg-brand-coral px-6 text-sm font-semibold text-white md:inline-flex"
-          >
-            Pedir por WhatsApp
-          </a>
+          <div className="mt-4 flex gap-2 sm:mt-0 sm:shrink-0">
+            <a href="#ramos" className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] bg-[#faf7f2] px-5 text-sm font-semibold text-brand-teal sm:flex-none">
+              Ver más pedidos
+            </a>
+            <OpenSofiaButton className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] border border-white/40 px-5 text-sm font-semibold text-white sm:flex-none" />
+          </div>
+        </div>
+        {/* 2. Confianza, pegada al botón de comprar. */}
+        <ul className="mt-3 grid grid-cols-2 gap-2 text-[12px] leading-tight sm:grid-cols-4 sm:text-[13px]">
+          {CONFIANZA.map((c) => (
+            <li key={c.texto} className="flex items-center gap-2 rounded-xl bg-brand-neutral px-3 py-2.5">
+              <span aria-hidden>{c.icono}</span>
+              <span>{c.texto}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 3. Comprar por ocasión: los mismos casos que SofIA. */}
+      <section className="mx-auto max-w-6xl pt-6" aria-label="Comprar por ocasión">
+        <h2 className="px-4 font-display text-xl font-bold text-brand-teal sm:text-2xl">¿Para qué ocasión?</h2>
+        <div className="mt-3 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-9 sm:overflow-visible [&::-webkit-scrollbar]:hidden">
+          {ocasiones.map(({ o, image }) => (
+            <Link key={o.id} href={`/ocasion/${o.id}`} className="w-[88px] shrink-0 snap-start text-center sm:w-auto">
+              <span className="relative block aspect-square overflow-hidden rounded-full border-2 border-[#c9a24a]/60 bg-brand-neutral">
+                {image && <Image src={image} alt="" fill sizes="110px" className="object-cover" />}
+              </span>
+              <span className="mt-1.5 block text-[12px] font-medium leading-tight">{CORTO[o.id] ?? o.titulo}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {ocasiones.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-6" aria-label="Comprar por ocasión">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {ocasiones.map(({ category: c, image }) => (
-              <Link
-                key={c.slug}
-                href={`/${c.slug}`}
-                className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-brand-teal-light"
-              >
-                {image && (
-                  <Image src={image} alt="" fill sizes="(min-width: 640px) 25vw, 50vw" className="object-cover object-[center_68%]" />
-                )}
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-2 pt-6 text-sm font-semibold text-white">
-                  {c.name}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* 4. Comprar por presupuesto. */}
+      <section className="mx-auto max-w-6xl px-4 pt-5" aria-label="Comprar por presupuesto">
+        <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <span className="shrink-0 text-[13px] font-semibold text-brand-teal">Presupuesto:</span>
+          {PRESUPUESTOS.map((r) => (
+            <Link key={r.id} href={`/presupuesto/${r.id}`} className="inline-flex h-9 shrink-0 items-center rounded-full border border-[#d9e2e0] bg-white px-3 text-[13px] font-medium">
+              {r.nombre}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
         <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Más pedidos</h2>
-        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4 lg:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
           {masPedidos.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+      </section>
+
+      {/* 6. Entregas reales: la prueba de que llegamos. */}
+      <section className="mx-auto max-w-6xl px-4 pt-8" aria-label="Entregas reales">
+        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Entregas reales en Cusco</h2>
+        <div className="mt-3 overflow-hidden rounded-[18px]">
+          <HeroDeliveriesCollage />
         </div>
       </section>
 

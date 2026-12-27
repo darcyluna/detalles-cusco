@@ -4,10 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SofiaAvatar from "./SofiaAvatar";
+import { SofiaName } from "./SofiaName";
 import WhatsAppIcon from "./WhatsAppIcon";
+import { trackEvent } from "./Analytics";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
-type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
+type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string; numero?: number; recomendado?: boolean };
 type ExtraCard = { id: string; name: string; price: number; category?: string; image?: string };
 const EXTRA_EMOJI: Record<string, string> = { chocolates: "🍫", cintas: "🎀", globos: "🎈", peluches: "🧸" };
 type SummaryCard = { rows: string[]; total: number };
@@ -23,6 +25,7 @@ type OrderCard = {
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
+  grid?: boolean;
   products?: ProductCard[];
   quickReplies?: string[];
   extras?: ExtraCard[];
@@ -36,7 +39,7 @@ export const OPEN_SOFIA_EVENT = "sofia:open";
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy Sofía, de Detalles Cusco 🌸 Cuéntame para quién es y te ayudo a elegir el detalle perfecto, hoy mismo si hace falta.",
+    "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Escríbeme o toca una opción y te muestro de frente lo que más vendemos.",
   quickReplies: ["Es un cumpleaños", "Para mi pareja", "Lo necesito para hoy", "Ver lo más pedido"],
 };
 
@@ -62,7 +65,7 @@ const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
 function historyText(m: ChatMessage) {
   const extra: string[] = [];
   if (m.products?.length) {
-    extra.push(`[Mostré: ${m.products.map((p) => `${p.name} (${p.slug}) ${soles(p.price)}`).join("; ")}]`);
+    extra.push(`[Mostré: ${m.products.map((p) => `${p.numero ? `${p.numero}. ` : ""}${p.name} (${p.slug}) ${soles(p.price)}`).join("; ")}]`);
   }
   if (m.extras?.length) extra.push(`[Ofrecí extras: ${m.extras.map((e) => `${e.name} (${e.id}) ${soles(e.price)}`).join("; ")}]`);
   if (m.summary) extra.push(`[Resumen mostrado: ${m.summary.rows.join(" | ")} | Total ${soles(m.summary.total)}]`);
@@ -105,7 +108,10 @@ export default function SiteChatWidget() {
       // ignore corrupted storage
     }
     setHydrated(true);
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      setOpen(true);
+      trackEvent("sofia_open", { from: "boton_portada" });
+    };
     window.addEventListener(OPEN_SOFIA_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SOFIA_EVENT, onOpen);
   }, []);
@@ -153,6 +159,7 @@ export default function SiteChatWidget() {
           role: "assistant",
           content: data.reply ?? "No pude responder eso, intenta de nuevo 🌸",
           products: data.products,
+          grid: data.grid,
           quickReplies: data.quickReplies,
           extras: data.extras,
           summary: data.summary,
@@ -194,12 +201,12 @@ export default function SiteChatWidget() {
         }`}
         style={{ height: "min(75vh, 600px)" }}
         role="dialog"
-        aria-label="Chat con Sofía"
+        aria-label="Chat con SofIA"
       >
         <div className="flex items-center gap-3 bg-brand-teal px-4 py-3 text-white">
-          <SofiaAvatar className="h-9 w-9" />
+          <SofiaAvatar className="h-10 w-10" />
           <div className="flex-1">
-            <p className="font-display text-base leading-tight">Sofía</p>
+            <p className="font-display text-base leading-tight"><SofiaName iaClassName="text-brand-sun" /></p>
             <p className="text-[11px] text-white/70">Te ayuda a elegir y pedir · Detalles Cusco</p>
           </div>
           <button
@@ -215,9 +222,10 @@ export default function SiteChatWidget() {
           {messages.map((m, i) => (
             <div key={i} data-msg className="space-y-2">
               {m.content && (
-                <div className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`flex items-end gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                  {m.role === "assistant" && <SofiaAvatar className="h-7 w-7" />}
                   <div
-                    className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                    className={`max-w-[82%] whitespace-pre-line rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
                       m.role === "user"
                         ? "rounded-br-sm bg-brand-coral text-white"
                         : "rounded-bl-sm bg-white text-[#1c2b28] shadow-sm"
@@ -228,13 +236,47 @@ export default function SiteChatWidget() {
                 </div>
               )}
 
-              {m.products && m.products.length > 0 && (
+              {m.grid && m.products && m.products.length > 0 && (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {m.products.map((p) => (
+                    <div key={p.slug} className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm">
+                      <Link href={`/producto/${p.slug}`} className="relative block aspect-[4/5] bg-[#f1ebe1]">
+                        {p.image && (
+                          <div className="absolute inset-x-[5%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-lg">
+                            <Image src={p.image} alt={p.name} fill sizes="120px" className="object-contain" />
+                          </div>
+                        )}
+                        <span className="absolute left-1 top-1 rounded-full bg-white/90 px-1.5 text-[10px] font-bold text-brand-teal">{p.numero}</span>
+                        {p.recomendado && (
+                          <span className="absolute inset-x-1 bottom-1 rounded-full bg-brand-teal py-0.5 text-center text-[9px] font-semibold uppercase text-white">
+                            Recomendado
+                          </span>
+                        )}
+                      </Link>
+                      <div className="flex flex-1 flex-col p-1.5">
+                        <p className="line-clamp-2 text-[11px] font-medium leading-tight">{p.name}</p>
+                        <p className="mt-auto pt-0.5 text-[12px] font-semibold text-brand-coral">{soles(p.price)}</p>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => send(`Elijo: ${p.name}`)}
+                          className="mt-1 h-7 w-full rounded-[10px] bg-brand-coral text-[11px] font-semibold text-white disabled:opacity-50"
+                        >
+                          Pedir
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!m.grid && m.products && m.products.length > 0 && (
                 <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1">
                   {m.products.map((p, j) => (
                     <div key={p.slug} className="w-[150px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm">
-                      <div className="relative aspect-[16/15] bg-[#e6f0f0]">
+                      <div className="relative aspect-[4/5] bg-[#e6f0f0]">
                         {p.image && (
-                          <Image src={p.image} alt={p.name} fill sizes="150px" className="object-cover object-[center_68%]" />
+                          <div className="absolute inset-x-[5%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-xl"><Image src={p.image} alt={p.name} fill sizes="150px" className="object-contain" /></div>
                         )}
                         {j === 0 && (
                           <span className="absolute left-2 top-2 rounded-full bg-brand-teal px-2 py-0.5 text-[10px] font-semibold text-white">
@@ -370,9 +412,10 @@ export default function SiteChatWidget() {
           ))}
 
           {loading && (
-            <div className="flex justify-start">
+            <div className="flex items-end justify-start gap-2">
+              <SofiaAvatar className="h-7 w-7" />
               <div className="rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm text-[#1c2b28]/50 shadow-sm">
-                Sofía está escribiendo…
+                SofIA está escribiendo…
               </div>
             </div>
           )}
@@ -427,19 +470,19 @@ export default function SiteChatWidget() {
             Seguir por WhatsApp con una persona
           </a>
           <p className="mt-1 text-center text-[10.5px] text-[#1c2b28]/45">
-            Sofía es una asistente virtual y guardamos el chat para atenderte mejor.
+            SofIA es una asistente virtual y guardamos el chat para atenderte mejor.
           </p>
         </div>
       </div>
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Cerrar el chat con Sofía" : "Abrir el chat con Sofía"}
+        aria-label={open ? "Cerrar el chat con SofIA" : "Abrir el chat con SofIA"}
         className="fixed bottom-5 right-5 z-50 hidden h-14 items-center gap-2 rounded-full bg-gradient-to-br from-[#32E076] to-[#1DA851] pl-4 pr-5 text-white shadow-xl ring-2 ring-white transition-transform hover:scale-105 md:flex"
       >
         {!open && <span className="absolute inset-0 animate-wa-ring rounded-full bg-[#25D366]" />}
         {open ? <span className="relative text-2xl leading-none">×</span> : <WhatsAppIcon className="relative h-7 w-7" />}
-        <span className="relative text-base font-semibold">{open ? "Cerrar" : "Sofía"}</span>
+        <span className="relative text-base font-semibold">{open ? "Cerrar" : <SofiaName iaClassName="text-brand-teal" />}</span>
       </button>
     </>
   );

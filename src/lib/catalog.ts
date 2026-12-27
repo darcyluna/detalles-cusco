@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26, realProductsDic27 } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
@@ -20,7 +20,7 @@ export type Product = {
   compareAtPrice?: number;
   emoji: string;
   image?: string;
-  badge?: "Nuevo" | "Más pedido" | "Edición limitada";
+  badge?: "Nuevo" | "Más pedido" | "Edición limitada" | "Recomendado";
   /** Video vertical del producto real (opcional). */
   video?: string;
   /** Sin precio fijo todavía: se consulta por WhatsApp y no va al carrito. */
@@ -74,7 +74,8 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-22", items: realProductsDic22, base: -300 },
   { key: "real-products-2026-12-23", items: realProductsDic23, base: -310 },
   { key: "real-products-2026-12-24", items: realProductsDic24, base: -320 },
-  { key: "real-products-2026-12-26", items: realProductsDic26, base: -330 },
+  { key: "real-products-2026-12-26", items: realProductsDic26, base: -325 },
+  { key: "real-products-2026-12-27", items: realProductsDic27, base: -330 },
 ];
 let seedPromise: Promise<void> | null = null;
 
@@ -384,6 +385,12 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
                 updated_at = now()
           WHERE includes::text LIKE '%eucalipto%'`
       ),
+  },
+  {
+    // WA-011 (24 dic, pedido por WhatsApp): se vendió 1 ramo de 20 rosas. Solo resta si sigue en 20.
+    key: "stock-20-rosas-wa011-2026-12-26",
+    run: () =>
+      query(`UPDATE products SET stock = 19, updated_at = now() WHERE slug = 'ramo-20-rosas-rojas' AND stock = 20`),
   },
 ];
 
