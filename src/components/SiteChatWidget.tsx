@@ -26,6 +26,8 @@ type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   grid?: boolean;
+  /** Caso de SofIA de las tarjetas mostradas (mas_pedidos = aún no se sabe la ocasión). */
+  caso?: string;
   products?: ProductCard[];
   quickReplies?: string[];
   extras?: ExtraCard[];
@@ -44,10 +46,19 @@ const GREETING: ChatMessage = {
 };
 
 const STORAGE_KEY = "detalles-cusco-sofia-v2";
-// darcy, 27 dic: si vio las opciones y pasa ~1 minuto sin responder, SofIA escribe UNA vez.
+// darcy, 27 dic (igual que el 944): tras las 9 tarjetas del saludo, si pasa 1 minuto
+// sin respuesta, SofIA pregunta UNA vez la ocasión; si sigue sin responder, a los
+// 5 minutos ofrece UNA vez la dedicatoria gratis. Si la ocasión ya se sabe, solo
+// va la dedicatoria al minuto.
+const OCASION_NUDGE =
+  "¿Para qué ocasión es el detalle? 😊 Así elegimos juntos las mejores opciones de nuestro catálogo, y le muestro algunas diferentes a las anteriores.";
+const OCASION_BOTONES = [
+  "Amor y aniversario", "Declaración de amor", "Cumpleaños", "Para mamá", "Graduación",
+  "Agradecimiento", "Para una amiga", "Para él", "Girasoles", "Ver más opciones",
+];
 const DEDICATORIA_NUDGE =
   "Y también acompañamos su regalo con una dedicatoria impresa, totalmente gratis 💌 ¿Qué le gustaría dedicarle?";
-const NUDGE_MS = 60_000;
+const MINUTO = 60_000;
 const CHAT_ID_KEY = "detalles-cusco-sofia-chat-id";
 
 function getChatId() {
@@ -107,14 +118,24 @@ export default function SiteChatWidget() {
   useEffect(() => {
     if (!open || loading || !hydrated) return;
     const last = messages[messages.length - 1];
-    if (!last || last.role !== "assistant" || !last.products?.length) return;
+    if (!last || last.role !== "assistant" || input.trim()) return;
     if (messages.some((m) => m.content === DEDICATORIA_NUDGE || m.order)) return;
-    if (input.trim()) return;
+    const yaPregunto = messages.some((m) => m.content === OCASION_NUDGE);
+    let next: ChatMessage | null = null;
+    let wait = MINUTO;
+    if (last.content === OCASION_NUDGE) {
+      next = { role: "assistant", content: DEDICATORIA_NUDGE };
+      wait = 5 * MINUTO;
+    } else if (last.products?.length) {
+      next = last.caso === "mas_pedidos" && !yaPregunto
+        ? { role: "assistant", content: OCASION_NUDGE, quickReplies: OCASION_BOTONES }
+        : { role: "assistant", content: DEDICATORIA_NUDGE };
+    }
+    if (!next) return;
+    const msg = next;
     const t = window.setTimeout(() => {
-      setMessages((prev) =>
-        prev[prev.length - 1] === last ? [...prev, { role: "assistant", content: DEDICATORIA_NUDGE }] : prev
-      );
-    }, NUDGE_MS);
+      setMessages((prev) => (prev[prev.length - 1] === last ? [...prev, msg] : prev));
+    }, wait);
     return () => window.clearTimeout(t);
   }, [open, loading, hydrated, messages, input]);
 
@@ -179,6 +200,7 @@ export default function SiteChatWidget() {
           content: data.reply ?? "No pude responder eso, intenta de nuevo 🌸",
           products: data.products,
           grid: data.grid,
+          caso: data.caso,
           quickReplies: data.quickReplies,
           extras: data.extras,
           summary: data.summary,

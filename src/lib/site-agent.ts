@@ -114,6 +114,10 @@ ${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}
     S/ 39,90, y hay detalles que ya lo traen (como el Ramo 20 Rosas con
     Chocolate y Peluche).
   · La dedicatoria impresa va gratis con todo regalo.
+  · Si tras el saludo el chat te preguntó "¿Para qué ocasión es el detalle?"
+    y el cliente toca o escribe una ocasión, llama a mostrar_ocasion con ese
+    caso, tanda 1, y en excluir los slugs que ya vio (no repitas tarjetas).
+    "Ver más opciones" = mas_pedidos tanda 2 (del 10 al 18).
 - Si no le gusta ninguna, llama otra vez con la tanda siguiente (10 al 18),
   sin repetir. Si pide "otras opciones", "aparte de girasoles" o dice qué no
   le gustó, pasa en excluir esa flor y los slugs ya mostrados; si pide algo
@@ -349,7 +353,7 @@ export type ChatOrderCard = {
   whatsappLink: string;
 };
 export type ChatSummaryCard = { rows: string[]; total: number };
-type ChatUi = { grid?: boolean; products?: ChatProductCard[]; quickReplies?: string[]; extras?: Extra[]; summary?: ChatSummaryCard; order?: ChatOrderCard };
+type ChatUi = { grid?: boolean; caso?: string; products?: ChatProductCard[]; quickReplies?: string[]; extras?: Extra[]; summary?: ChatSummaryCard; order?: ChatOrderCard };
 
 const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
 
@@ -472,6 +476,7 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
         recomendado: tanda === 1 && p.slug === o.recomendado,
       }));
       ui.grid = true;
+      ui.caso = o.id;
       ui.products = cards;
       casoMostrado.set(ui, o.id);
       return {
