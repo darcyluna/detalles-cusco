@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 // Orden por CALIDAD de imagen (darcy, 27 dic): primero los más nítidos y con mejor luz;
 // los opacos van al final (siguen en la sección de entregas). Al sumar una entrega nueva,
 // ubicarla según su calidad, no solo por fecha.
-const CLIPS = ["graduacion", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
+const CLIPS = ["graduacion", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
