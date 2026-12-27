@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import SofiaAvatar from "./SofiaAvatar";
 import { SofiaName } from "./SofiaName";
 import WhatsAppIcon from "./WhatsAppIcon";
+import { trackEvent } from "./Analytics";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
 type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string; numero?: number; recomendado?: boolean };
@@ -107,7 +108,10 @@ export default function SiteChatWidget() {
       // ignore corrupted storage
     }
     setHydrated(true);
-    const onOpen = () => setOpen(true);
+    const onOpen = () => {
+      setOpen(true);
+      trackEvent("sofia_open", { from: "boton_portada" });
+    };
     window.addEventListener(OPEN_SOFIA_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SOFIA_EVENT, onOpen);
   }, []);

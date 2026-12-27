@@ -20,7 +20,7 @@ export type Product = {
   compareAtPrice?: number;
   emoji: string;
   image?: string;
-  badge?: "Nuevo" | "Más pedido" | "Edición limitada";
+  badge?: "Nuevo" | "Más pedido" | "Edición limitada" | "Recomendado";
   /** Video vertical del producto real (opcional). */
   video?: string;
   /** Sin precio fijo todavía: se consulta por WhatsApp y no va al carrito. */

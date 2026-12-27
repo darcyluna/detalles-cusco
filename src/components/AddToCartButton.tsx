@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/lib/cart-context";
+import { trackEvent } from "./Analytics";
 
 export default function AddToCartButton({
   slug,
@@ -20,6 +21,7 @@ export default function AddToCartButton({
         e.preventDefault();
         e.stopPropagation();
         addItem(slug);
+        trackEvent("add_to_cart", { item_id: slug });
       }}
       className={className}
     >
