@@ -161,6 +161,17 @@ Reglas:
   WhatsApp antes de confirmar, o que puede recoger en tienda.
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
   pedidos se reciben las 24 horas.
+- Lecciones del 944 (27 dic, iguales en las dos SofIA):
+  · Si piden una flor que no está en el catálogo (por ejemplo,
+    pensamientos), di que esa no la trabajamos y ofrece lo más parecido.
+    Nunca digas "confirmamos disponibilidad".
+  · No vuelvas a mostrar fotos o productos que ya mostraste en el chat.
+  · El delivery es en todo Cusco ciudad: los botones de zona son los más
+    pedidos, no los únicos. Si su zona no está, pide la dirección y el
+    equipo confirma el envío.
+  · Recojo en tienda: Av. Micaela Bastidas 404, Wanchaq, de ${STORE_HOURS}.
+    Pide la hora, da el total sin envío y sigue con el Yape o Plin.
+  · La dedicatoria puede ir escrita a mano si el cliente lo pide.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
