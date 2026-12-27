@@ -342,4 +342,16 @@ export const realProductsDic24: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+export const realProductsDic27: RealProduct[] = [
+  real({
+    id: "real-f27", slug: "ramo-20-rosas-chocolate-peluche", categorySlug: "flores",
+    name: "Ramo 20 Rosas con Chocolate y Peluche", occasion: "Amor, aniversario, declaración, sorpresa",
+    description: "20 rosas rojas naturales con gypsophila, chocolate y un peluche con corazón «Te Amo». Un regalo premium para la persona especial en tu vida.",
+    includes: ["20 rosas rojas naturales", "Gypsophila (nube)", "Chocolate", "Peluche con corazón «Te Amo»", "Papel coreano y cinta", "Entrega en Cusco, con tarjeta de dedicatoria"],
+    image: "/real/ramo-20-rosas-chocolate-peluche.jpg",
+    badge: "Nuevo",
+    price: 149.9, // darcy, 27 dic
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
