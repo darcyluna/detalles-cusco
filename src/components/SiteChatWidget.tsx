@@ -8,7 +8,7 @@ import { SofiaName } from "./SofiaName";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
-type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string };
+type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string; numero?: number; recomendado?: boolean };
 type ExtraCard = { id: string; name: string; price: number; category?: string; image?: string };
 const EXTRA_EMOJI: Record<string, string> = { chocolates: "🍫", cintas: "🎀", globos: "🎈", peluches: "🧸" };
 type SummaryCard = { rows: string[]; total: number };
@@ -24,6 +24,7 @@ type OrderCard = {
 type ChatMessage = {
   role: "user" | "assistant";
   content: string;
+  grid?: boolean;
   products?: ProductCard[];
   quickReplies?: string[];
   extras?: ExtraCard[];
@@ -63,7 +64,7 @@ const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
 function historyText(m: ChatMessage) {
   const extra: string[] = [];
   if (m.products?.length) {
-    extra.push(`[Mostré: ${m.products.map((p) => `${p.name} (${p.slug}) ${soles(p.price)}`).join("; ")}]`);
+    extra.push(`[Mostré: ${m.products.map((p) => `${p.numero ? `${p.numero}. ` : ""}${p.name} (${p.slug}) ${soles(p.price)}`).join("; ")}]`);
   }
   if (m.extras?.length) extra.push(`[Ofrecí extras: ${m.extras.map((e) => `${e.name} (${e.id}) ${soles(e.price)}`).join("; ")}]`);
   if (m.summary) extra.push(`[Resumen mostrado: ${m.summary.rows.join(" | ")} | Total ${soles(m.summary.total)}]`);
@@ -154,6 +155,7 @@ export default function SiteChatWidget() {
           role: "assistant",
           content: data.reply ?? "No pude responder eso, intenta de nuevo 🌸",
           products: data.products,
+          grid: data.grid,
           quickReplies: data.quickReplies,
           extras: data.extras,
           summary: data.summary,
@@ -230,7 +232,41 @@ export default function SiteChatWidget() {
                 </div>
               )}
 
-              {m.products && m.products.length > 0 && (
+              {m.grid && m.products && m.products.length > 0 && (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {m.products.map((p) => (
+                    <div key={p.slug} className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm">
+                      <Link href={`/producto/${p.slug}`} className="relative block aspect-[4/5] bg-[#f1ebe1]">
+                        {p.image && (
+                          <div className="absolute inset-x-[5%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-lg">
+                            <Image src={p.image} alt={p.name} fill sizes="120px" className="object-contain" />
+                          </div>
+                        )}
+                        <span className="absolute left-1 top-1 rounded-full bg-white/90 px-1.5 text-[10px] font-bold text-brand-teal">{p.numero}</span>
+                        {p.recomendado && (
+                          <span className="absolute inset-x-1 bottom-1 rounded-full bg-brand-teal py-0.5 text-center text-[9px] font-semibold uppercase text-white">
+                            Recomendado
+                          </span>
+                        )}
+                      </Link>
+                      <div className="flex flex-1 flex-col p-1.5">
+                        <p className="line-clamp-2 text-[11px] font-medium leading-tight">{p.name}</p>
+                        <p className="mt-auto pt-0.5 text-[12px] font-semibold text-brand-coral">{soles(p.price)}</p>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => send(`Elijo: ${p.name}`)}
+                          className="mt-1 h-7 w-full rounded-[10px] bg-brand-coral text-[11px] font-semibold text-white disabled:opacity-50"
+                        >
+                          Pedir
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {!m.grid && m.products && m.products.length > 0 && (
                 <div className="-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1">
                   {m.products.map((p, j) => (
                     <div key={p.slug} className="w-[150px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-sm">
