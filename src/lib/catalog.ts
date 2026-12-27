@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
@@ -75,6 +75,7 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-23", items: realProductsDic23, base: -310 },
   { key: "real-products-2026-12-24", items: realProductsDic24, base: -320 },
   { key: "real-products-2026-12-27", items: realProductsDic27, base: -330 },
+  { key: "real-products-2026-12-27b", items: realProductsDic27b, base: -340 },
 ];
 let seedPromise: Promise<void> | null = null;
 
