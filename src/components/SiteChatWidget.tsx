@@ -325,7 +325,7 @@ export default function SiteChatWidget() {
                         {p.image && (
                           <div className="absolute inset-x-[5%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-xl"><Image src={p.image} alt={p.name} fill sizes="150px" className="object-contain" /></div>
                         )}
-                        {j === 0 && (
+                        {(p.recomendado ?? j === 0) && (
                           <span className="absolute left-2 top-2 rounded-full bg-brand-teal px-2 py-0.5 text-[10px] font-semibold text-white">
                             Mejor opción
                           </span>
