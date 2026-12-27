@@ -501,7 +501,8 @@ function isAiCatalogImage(image: string | null | undefined): boolean {
 async function publishedDbProducts(): Promise<Product[]> {
   await ensureRealProducts();
   const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE image IS NOT NULL AND hidden IS NOT TRUE ORDER BY sort_order`
+    // darcy, 27 dic: en la web todo va de menor a mayor precio.
+    `SELECT * FROM products WHERE image IS NOT NULL AND hidden IS NOT TRUE ORDER BY price ASC NULLS LAST, sort_order`
   );
   return rows.map(mapProduct).filter((p) => !isAiCatalogImage(p.image));
 }

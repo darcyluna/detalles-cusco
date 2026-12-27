@@ -55,7 +55,7 @@ export default async function Home() {
   const categories = await getPublishedCategories();
   const all = await getAllPublishedProducts();
   const bySlug = new Map(all.map((p) => [p.slug, p]));
-  const masPedidos = MAS_PEDIDOS.map((s) => bySlug.get(s)).filter((p) => p !== undefined);
+  const masPedidos = MAS_PEDIDOS.map((s) => bySlug.get(s)).filter((p) => p !== undefined).sort((a, b) => a.price - b.price);
 
   const rows = await Promise.all(
     categories

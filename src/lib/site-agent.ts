@@ -373,13 +373,17 @@ async function buildUi(input: Record<string, unknown>, ui: ChatUi): Promise<Reco
     const found = (await Promise.all(slugs.map((slug) => getProductBySlug(slug)))).filter(
       (p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0
     );
-    ui.products = found.map((p) => ({
-      slug: p.slug,
-      name: p.name,
-      price: p.price,
-      image: p.image,
-      summary: (p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
-    }));
+    // darcy, 27 dic: de menor a mayor precio; la que SofIA eligió primero sigue marcada "Mejor opción".
+    ui.products = found
+      .map((p, i) => ({
+        slug: p.slug,
+        name: p.name,
+        price: p.price,
+        image: p.image,
+        summary: (p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
+        recomendado: i === 0,
+      }))
+      .sort((a, b) => a.price - b.price);
     if (found.length < slugs.length) {
       return { ok: true, aviso: "Algunos slugs no existen o no tienen precio; solo se mostraron los válidos.", mostrados: ui.products.map((p) => p.name) };
     }
@@ -494,7 +498,8 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
       const lista = excluir.length || repiteVistos ? o.tandas.slice(tanda - 1).flat() : o.tandas[tanda - 1];
       const found = (await Promise.all(lista.map((slug) => getProductBySlug(slug))))
         .filter((p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0 && !fuera(p!))
-        .slice(0, 9);
+        .slice(0, 9)
+        .sort((a, b) => a.price - b.price); // darcy, 27 dic: cada tanda de menor a mayor precio
       if (!found.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
       const cards: ChatProductCard[] = found.map((p, i) => ({
         slug: p.slug,
