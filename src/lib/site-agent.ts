@@ -26,6 +26,7 @@ const OPCIONES_ELLA = {
   palabras: [] as string[],
   recomendado: "ramo-20-rosas-chocolate-peluche",
   tandas: [[
+    "ramo-premium-50-rosas-corona",
     "ramo-20-rosas-chocolate-peluche",
     "ramo-eterno-cumpleanos-rojo",
     "ramo-eterno-reina",
@@ -34,7 +35,6 @@ const OPCIONES_ELLA = {
     "caja-sol-radiante",
     "ramo-20-rosas-rojas",
     "canasta-pasion-rosas-lirios",
-    "ramo-rojo-gran-gala",
   ]],
 };
 
@@ -107,13 +107,14 @@ ${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}
     vendido", "los más vendidos" ni "los más pedidos".
   · Si es para una chica (cumpleaños de una chica, su enamorada, alguien
     especial) y no dio presupuesto, muestra PRIMERO mostrar_ocasion con
-    opciones_ella (lo más especial: eternos, Ramo 20 Rosas con Chocolate y
+    opciones_ella (lo más especial: Corona de Princesa, eternos, 20 Rosas y
     Peluche, Sol de Cusco, Caja Sol Radiante). Si luego pide más, sigue con
     su caso (cumpleanos o aniversario) excluyendo lo ya mostrado.
   · Si pregunta por un peluche: se puede añadir a cualquier ramo por
-    S/ 39,90, y hay detalles que ya lo traen (como el Ramo 20 Rosas con
-    Chocolate y Peluche).
+    S/ 39,90, y hay detalles que ya lo traen (como 20 Rosas y Peluche).
   · La dedicatoria impresa va gratis con todo regalo.
+  · Los productos tienen nombres cortos (darcy, 27 dic): usa siempre el
+    nombre que trae la herramienta, nunca los nombres largos anteriores.
   · Si tras el saludo el chat te preguntó "¿Para qué ocasión es el detalle?"
     y el cliente toca o escribe una ocasión, llama a mostrar_ocasion con ese
     caso, tanda 1, y en excluir los slugs que ya vio (no repitas tarjetas).
@@ -121,7 +122,7 @@ ${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}
 - Si no le gusta ninguna, llama otra vez con la tanda siguiente (10 al 18),
   sin repetir. Si pide "otras opciones", "aparte de girasoles" o dice qué no
   le gustó, pasa en excluir esa flor y los slugs ya mostrados; si pide algo
-  puntual ("rosas", "carteritas" = bolsos: Bolso de Rosas Rojas y Bolso
+  puntual ("rosas", "carteritas" = bolsos: Bolso de Rosas y Bolso
   Primavera), muéstralo con mostrar_en_chat sin repetir lo ya enviado. Cuando la herramienta diga que ya no hay más, dilo y pregunta
   qué tiene en mente. Nunca inventes productos.
 - Si hay una promo o temporada activa (abajo) que encaja con lo que busca,

@@ -397,6 +397,54 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
     key: "nombre-corona-princesa-2026-12-27",
     run: () =>
       query(`UPDATE products SET name = 'Corona de Princesa', updated_at = now() WHERE slug = 'ramo-premium-50-rosas-corona' AND name = 'Ramo Premium 50 Rosas con Corona de Princesa'`),
+  },  {
+    // darcy, 27 dic ("Apruebo"): nombres cortos para todos los productos. Las direcciones (slugs) no cambian.
+    // Solo cambia el nombre si sigue igual al anterior (si darcy lo editó en /admin, se respeta).
+    key: "nombres-cortos-2026-12-27",
+    run: () =>
+      query(`UPDATE products AS p SET name = v.nuevo, updated_at = now()
+        FROM (VALUES
+          ('ramo-20-rosas-chocolate-peluche', 'Ramo 20 Rosas con Chocolate y Peluche', '20 Rosas y Peluche'),
+          ('ramo-rosas-girasoles-ferrero', 'Ramo Rosas, Girasoles y Ferrero', 'Rosas y Ferrero'),
+          ('ramo-eterno-cumpleanos-rojo', 'Ramo Eterno Cumpleaños Rojo', 'Eterno Cumpleaños'),
+          ('ramo-eterno-heroe', 'Ramo Eterno Héroe', 'Héroe Eterno'),
+          ('ramo-eterno-quieres-ser-mi-novia', 'Ramo Eterno ¿Quieres ser mi novia?', 'Sé mi Novia'),
+          ('ramo-eterno-azul-campeon', 'Ramo Eterno Azul Campeón', 'Azul Campeón'),
+          ('ramo-eterno-reina', 'Ramo Eterno Reina', 'Reina Eterna'),
+          ('ramo-eterno-pinguino-rojo', 'Ramo Eterno Pingüino Rojo', 'Pingüino Rojo'),
+          ('ramo-eterno-graduado-dorado', 'Ramo Eterno Graduado Dorado', 'Graduado Dorado'),
+          ('caja-7-girasoles-osito-graduado', 'Caja 7 Girasoles con Osito Graduado', 'Osito Graduado'),
+          ('caja-girasoles-del-graduado', 'Caja Girasoles del Graduado', 'Caja Graduado'),
+          ('box-graduado-snacks-globo', 'Box Graduado con Snacks', 'Box Graduado'),
+          ('ramo-graduacion-pinguino-girasol', 'Ramo Graduación Pingüino', 'Pingüino Graduado'),
+          ('ramo-graduacion-pinguino-feliz', 'Ramo Graduación Pingüino Feliz', 'Pingüino Feliz'),
+          ('ramo-graduacion-osito-girasoles', 'Ramo Graduación Osito y Girasoles', 'Osito y Girasoles'),
+          ('ramo-graduada-osita-rosa', 'Ramo Graduada Osita Rosa', 'Osita Graduada'),
+          ('ramo-20-rosas-rojas', 'Ramo 20 Rosas Rojas', '20 Rosas Rojas'),
+          ('ramo-sol-de-cusco', 'Ramo Sol de Cusco', 'Sol de Cusco'),
+          ('ramo-rojo-gran-gala', 'Ramo Rojo Gran Gala', 'Rojo Gran Gala'),
+          ('ramo-rojo-clasico-mini-rosas', 'Ramo Rojo Clásico', 'Rojo Clásico'),
+          ('ramo-amor-clasico', 'Ramo Amor Clásico', 'Amor Clásico'),
+          ('ramo-dulce-encanto', 'Ramo Dulce Encanto', 'Dulce Encanto'),
+          ('ramo-romance-rosa', 'Ramo Romance Rosa', 'Romance Rosa'),
+          ('ramo-primavera-rosa', 'Ramo Primavera Rosa', 'Primavera Rosa'),
+          ('ramo-lavanda', 'Ramo Lavanda', 'Lavanda'),
+          ('ramo-pinguino-enamorado', 'Ramo Pingüino Enamorado', 'Pingüino Enamorado'),
+          ('ramo-ovejita-tierna', 'Ramo Ovejita Tierna', 'Ovejita Tierna'),
+          ('ramo-cielo-azul', 'Ramo Cielo Azul', 'Cielo Azul'),
+          ('ramo-lila-girasol', 'Ramo Lila y Girasol', 'Lila y Girasol'),
+          ('ramo-sol-y-oro', 'Ramo Sol y Oro', 'Sol y Oro'),
+          ('ramo-girasol-rosas-rojas', 'Ramo Girasol y Rosas Rojas', 'Girasol Enamora'),
+          ('ramo-rosas-rojas-girasol', 'Ramo Rosas Rojas y Girasol', 'Rosas y Girasol'),
+          ('ramo-girasoles-rosas-rojas-premium', 'Ramo Girasoles y Rosas Premium', 'Girasol Premium'),
+          ('ramo-girasoles-mariposa', 'Ramo Girasoles Mariposa', 'Girasol Mariposa'),
+          ('ramo-girasoles-fucsia', 'Ramo Girasoles Fucsia', 'Girasol Fucsia'),
+          ('ramo-fucsia-girasoles-grande', 'Ramo Fucsia y Girasoles', 'Fucsia Grande'),
+          ('canasta-aniversario-globo-dulces', 'Canasta Aniversario con Globo y Dulces', 'Canasta Aniversario'),
+          ('bolso-floral-primavera', 'Bolso Floral Primavera', 'Bolso Primavera'),
+          ('bolso-rosas-rojas', 'Bolso de Rosas Rojas', 'Bolso de Rosas')
+        ) AS v(slug, anterior, nuevo)
+        WHERE p.slug = v.slug AND p.name = v.anterior`),
   },
 ];
 
