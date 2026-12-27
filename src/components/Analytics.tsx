@@ -76,6 +76,8 @@ export default function Analytics() {
 
 /** No-op when GA isn't configured, so call sites never need to check. */
 export function trackEvent(name: string, params?: Record<string, unknown>) {
-  if (typeof window === "undefined" || !window.gtag) return;
-  window.gtag("event", name, params);
+  if (typeof window === "undefined") return;
+  if (window.gtag) window.gtag("event", name, params);
+  // Con solo GTM no hay gtag: el evento va a la capa de datos para medir clics en Pedir, SofIA, etc.
+  else if (window.dataLayer) window.dataLayer.push({ event: name, ...params });
 }
