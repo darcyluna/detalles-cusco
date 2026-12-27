@@ -444,6 +444,20 @@ function saludoInicial(casoId: string): string {
   ].join("\n");
 }
 
+// Slugs de tarjetas ya mostradas en este chat (vienen en el historial como "[Mostré: … (slug) …]").
+const vistosEnChat = new WeakMap<ChatUi, Set<string>>();
+function slugsVistos(history: Anthropic.MessageParam[]): Set<string> {
+  const out = new Set<string>();
+  for (const m of history) {
+    if (m.role !== "assistant" || typeof m.content !== "string") continue;
+    for (const linea of m.content.split("\n")) {
+      if (!linea.startsWith("[Mostré:")) continue;
+      for (const x of linea.matchAll(/\(([a-z0-9-]+)\)/g)) out.add(x[1]);
+    }
+  }
+  return out;
+}
+
 async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi): Promise<Record<string, unknown>> {
   switch (name) {
     case "mostrar_en_chat":
@@ -458,10 +472,13 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
       const excluir = (Array.isArray(input.excluir) ? (input.excluir as unknown[]) : [])
         .filter((x): x is string => typeof x === "string" && x.trim().length > 2)
         .map((x) => norm(x.trim()).replace(/es$|s$/, ""));
+      // darcy, 27 dic: nunca repetir tarjetas que el cliente ya vio en este chat.
+      const vistos = vistosEnChat.get(ui) ?? new Set<string>();
       const fuera = (p: { slug: string; name: string; includes?: string[] }) =>
-        excluir.some((x) => p.slug === x || norm([p.slug, p.name, ...(p.includes ?? [])].join(" ")).includes(x));
+        vistos.has(p.slug) || excluir.some((x) => p.slug === x || norm([p.slug, p.name, ...(p.includes ?? [])].join(" ")).includes(x));
       // Con exclusiones (pidió otras opciones), se toma lo que queda del caso desde esa tanda, hasta 9.
-      const lista = excluir.length ? o.tandas.slice(tanda - 1).flat() : o.tandas[tanda - 1];
+      const repiteVistos = (o.tandas[tanda - 1] ?? []).some((slug) => vistos.has(slug));
+      const lista = excluir.length || repiteVistos ? o.tandas.slice(tanda - 1).flat() : o.tandas[tanda - 1];
       const found = (await Promise.all(lista.map((slug) => getProductBySlug(slug))))
         .filter((p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0 && !fuera(p!))
         .slice(0, 9);
@@ -548,6 +565,7 @@ export async function runSiteChatTurn(
   const system = `${SYSTEM_PROMPT}\n\n${contextoNovedades()}`;
   const ui: ChatUi = {};
   const primerTurno = !history.some((m) => m.role === "user");
+  vistosEnChat.set(ui, slugsVistos(history));
 
   for (let turn = 0; turn < 6; turn++) {
     const response = await client.messages.create({
