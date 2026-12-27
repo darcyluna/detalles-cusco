@@ -113,6 +113,11 @@ ${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}
   · Si pregunta por un peluche: se puede añadir a cualquier ramo por
     S/ 39,90, y hay detalles que ya lo traen (como 20 Rosas y Peluche).
   · La dedicatoria impresa va gratis con todo regalo.
+  · PRECIO DEL DELIVERY (darcy, 27 dic): si el cliente ya eligió producto,
+    en esa misma respuesta da el producto, el delivery y la suma, en una
+    línea corta y humana, ej.: "Rojo Gran Gala S/ 58 + delivery a Wanchaq
+    S/ 10 = S/ 68 en total 😊". Si hay extras, súmalos también. Si aún no
+    eligió producto, da solo el precio del delivery.
   · Los productos tienen nombres cortos (darcy, 27 dic): usa siempre el
     nombre que trae la herramienta, nunca los nombres largos anteriores.
   · Si tras el saludo el chat te preguntó "¿Para qué ocasión es el detalle?"
