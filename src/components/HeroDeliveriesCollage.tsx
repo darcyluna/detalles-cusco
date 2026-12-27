@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 
 // Clips cortos y sin sonido de entregas reales ya publicadas (personas que
 // autorizaron su imagen). Hechos desde public/videos/entregas/ en 540x960.
-const CLIPS = ["caja-peluche-26dic", "ramo-gerbera-26dic", "ramo-ferrero-24dic", "dos-ramos-24dic", "graduacion", "rosas-puesto-18dic", "sorpresa", "globo-cumpleanos-18dic", "dos-ramos"];
+// Orden por CALIDAD de imagen (darcy, 27 dic): primero los más nítidos y con mejor luz;
+// los opacos van al final (siguen en la sección de entregas). Al sumar una entrega nueva,
+// ubicarla según su calidad, no solo por fecha.
+const CLIPS = ["graduacion", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
