@@ -358,7 +358,7 @@ export const realProductsDic27: RealProduct[] = [
 export const realProductsDic27b: RealProduct[] = [
   real({
     id: "real-p27", slug: "ramo-premium-50-rosas-corona", categorySlug: "flores",
-    name: "Ramo Premium 50 Rosas con Corona de Princesa", occasion: "Declaración, aniversario, pedir perdón, matrimonio",
+    name: "Corona de Princesa", occasion: "Declaración, aniversario, pedir perdón, matrimonio",
     description: "50 rosas en dos tonos, rosa palo y blanco, con corona de princesa dorada, mariposas doradas, cinta rosada con escarcha y gypsophila alrededor. Decorado con amor: ideal para declarar tu amor, un aniversario, pedir perdón o pedir matrimonio.",
     includes: ["50 rosas naturales en dos tonos (rosa palo y blanco)", "Corona de princesa dorada", "2 mariposas doradas", "Cinta rosada con escarcha", "Gypsophila (nube) alrededor", "Papel coreano y lazo", "Entrega en Cusco, con tarjeta de dedicatoria"],
     image: "/real/ramo-premium-50-rosas-corona.jpg",
