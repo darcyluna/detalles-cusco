@@ -1,5 +1,5 @@
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26, realProductsDic27 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26, realProductsDic27, realProductsDic27b } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
@@ -76,6 +76,7 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-24", items: realProductsDic24, base: -320 },
   { key: "real-products-2026-12-26", items: realProductsDic26, base: -325 },
   { key: "real-products-2026-12-27", items: realProductsDic27, base: -330 },
+  { key: "real-products-2026-12-27b", items: realProductsDic27b, base: -340 },
 ];
 let seedPromise: Promise<void> | null = null;
 
@@ -391,6 +392,12 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
     key: "stock-20-rosas-wa011-2026-12-26",
     run: () =>
       query(`UPDATE products SET stock = 19, updated_at = now() WHERE slug = 'ramo-20-rosas-rojas' AND stock = 20`),
+  },
+  {
+    // darcy, 27 dic: nombres cortos. El ramo de 50 rosas pasa a "Corona de Princesa" (la dirección no cambia).
+    key: "nombre-corona-princesa-2026-12-27",
+    run: () =>
+      query(`UPDATE products SET name = 'Corona de Princesa', updated_at = now() WHERE slug = 'ramo-premium-50-rosas-corona' AND name = 'Ramo Premium 50 Rosas con Corona de Princesa'`),
   },
 ];
 
