@@ -39,11 +39,15 @@ export const OPEN_SOFIA_EVENT = "sofia:open";
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Escríbeme o toca una opción y te muestro de frente lo que más vendemos.",
-  quickReplies: ["Es un cumpleaños", "Para mi pareja", "Lo necesito para hoy", "Ver lo más pedido"],
+    "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Escríbeme o toca una opción y te muestro de frente nuestras opciones.",
+  quickReplies: ["Es un cumpleaños", "Para mi pareja", "Lo necesito para hoy", "Ver opciones"],
 };
 
 const STORAGE_KEY = "detalles-cusco-sofia-v2";
+// darcy, 27 dic: si vio las opciones y pasa ~1 minuto sin responder, SofIA escribe UNA vez.
+const DEDICATORIA_NUDGE =
+  "Y también acompañamos su regalo con una dedicatoria impresa, totalmente gratis 💌 ¿Qué le gustaría dedicarle?";
+const NUDGE_MS = 60_000;
 const CHAT_ID_KEY = "detalles-cusco-sofia-chat-id";
 
 function getChatId() {
@@ -98,6 +102,21 @@ export default function SiteChatWidget() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, messages.length]);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Recordatorio único de la dedicatoria gratis (igual que la SofIA del WhatsApp).
+  useEffect(() => {
+    if (!open || loading || !hydrated) return;
+    const last = messages[messages.length - 1];
+    if (!last || last.role !== "assistant" || !last.products?.length) return;
+    if (messages.some((m) => m.content === DEDICATORIA_NUDGE || m.order)) return;
+    if (input.trim()) return;
+    const t = window.setTimeout(() => {
+      setMessages((prev) =>
+        prev[prev.length - 1] === last ? [...prev, { role: "assistant", content: DEDICATORIA_NUDGE }] : prev
+      );
+    }, NUDGE_MS);
+    return () => window.clearTimeout(t);
+  }, [open, loading, hydrated, messages, input]);
 
   useEffect(() => {
     try {

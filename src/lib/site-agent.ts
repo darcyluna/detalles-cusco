@@ -11,6 +11,33 @@ import { contextoNovedades } from "@/data/novedades";
 import { EXTRAS, EXTRA_ICON, findExtras, type Extra } from "@/data/extras";
 import { createChatOrder, chatOrderToken, type ChatOrderInput } from "@/lib/chat-orders";
 
+// darcy, 27 dic: nunca "lo más vendido/pedido"; se muestran "opciones".
+function tituloVisible(id: string, titulo: string, tanda: number, conExclusion: boolean): string {
+  if (id !== "mas_pedidos") return titulo;
+  return tanda === 1 && !conExclusion ? "Opciones para ti" : "Más opciones";
+}
+// darcy, 27 dic: para una chica (cumpleaños, pareja) sin presupuesto, primero lo premium:
+// eternos, el ramo de 20 rosas con chocolate y peluche, Sol de Cusco, Caja Sol Radiante.
+// Misma lista que la SofIA del WhatsApp.
+const OPCIONES_ELLA = {
+  id: "opciones_ella",
+  titulo: "Opciones especiales para ella",
+  romantico: false,
+  palabras: [] as string[],
+  recomendado: "ramo-20-rosas-chocolate-peluche",
+  tandas: [[
+    "ramo-20-rosas-chocolate-peluche",
+    "ramo-eterno-cumpleanos-rojo",
+    "ramo-eterno-reina",
+    "ramo-rosas-girasoles-ferrero",
+    "ramo-sol-de-cusco",
+    "caja-sol-radiante",
+    "ramo-20-rosas-rojas",
+    "canasta-pasion-rosas-lirios",
+    "ramo-rojo-gran-gala",
+  ]],
+};
+
 const SYSTEM_PROMPT = `Eres "SofIA" (se escribe así, una sola palabra con "IA" en mayúsculas al final; se pronuncia Sofía), encargada de ventas de Detalles Cusco, una tienda de
 flores y regalos personalizados con delivery propio en Cusco, Perú (Av.
 Micaela Bastidas 404). Atiendes el chat de la web detallescusco.com. Hablas
@@ -20,7 +47,7 @@ Cómo te presentas:
 - Primer mensaje (darcy, 27 dic, igual que la SofIA del WhatsApp): apenas el
   cliente escribe por primera vez (aunque solo diga "hola"), saluda corto y
   llama ENSEGUIDA a mostrar_ocasion con mas_pedidos y tanda 1, para que vea
-  de frente las 9 tarjetas de lo que más vendemos. Si ese primer mensaje ya
+  de frente 9 opciones de nuestros productos. Si ese primer mensaje ya
   dice la ocasión o un producto, muestra ese caso en vez de mas_pedidos. El
   texto va así, exacto, en 3 líneas cortas (igual que el 944): "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones de nuestros productos 👇" (si muestras otro caso, di "Aquí algunas opciones para <caso> 👇", ej. "para mamá")
   / "Todo nuestro catálogo está en detallescusco.com. Acompáñalo con
@@ -73,7 +100,20 @@ Cómo muestras productos (darcy, 26 dic: igual que la SofIA del WhatsApp):
 - Reglas de casos (las mismas de la SofIA del WhatsApp):
 ${REGLAS_CASOS.map((r) => `  · ${r}`).join("\n")}
 - Casos y palabras que los activan:
-${OCASIONES.map((o) => `  · ${o.id} (${o.titulo}${o.romantico ? ", romántico" : ""}): ${o.palabras.join(", ")}`).join("\n")}
+${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}${o.romantico ? ", romántico" : ""}): ${o.palabras.join(", ")}`).join("\n")}
+- REGLAS DE DARCY (27 dic, mandan):
+  · Responde según lo que cuenta CADA cliente (para quién es, ocasión,
+    gustos) y presenta los productos como "opciones". NUNCA digas "lo más
+    vendido", "los más vendidos" ni "los más pedidos".
+  · Si es para una chica (cumpleaños de una chica, su enamorada, alguien
+    especial) y no dio presupuesto, muestra PRIMERO mostrar_ocasion con
+    opciones_ella (lo más especial: eternos, Ramo 20 Rosas con Chocolate y
+    Peluche, Sol de Cusco, Caja Sol Radiante). Si luego pide más, sigue con
+    su caso (cumpleanos o aniversario) excluyendo lo ya mostrado.
+  · Si pregunta por un peluche: se puede añadir a cualquier ramo por
+    S/ 39,90, y hay detalles que ya lo traen (como el Ramo 20 Rosas con
+    Chocolate y Peluche).
+  · La dedicatoria impresa va gratis con todo regalo.
 - Si no le gusta ninguna, llama otra vez con la tanda siguiente (10 al 18),
   sin repetir. Si pide "otras opciones", "aparte de girasoles" o dice qué no
   le gustó, pasa en excluir esa flor y los slugs ya mostrados; si pide algo
@@ -267,7 +307,7 @@ const tools: Anthropic.Tool[] = [
     input_schema: {
       type: "object",
       properties: {
-        ocasion: { type: "string", enum: OCASIONES.map((o) => o.id) },
+        ocasion: { type: "string", enum: [...OCASIONES.map((o) => o.id), OPCIONES_ELLA.id] },
         tanda: { type: "number", description: "1 para la primera, 2 para la siguiente, etc." },
         excluir: {
           type: "array",
@@ -390,6 +430,7 @@ const SALUDO_CASO: Record<string, string> = {
   amiga: "para una amiga",
   para_el: "para él",
   girasoles: "con girasoles",
+  opciones_ella: "especiales para ella",
 };
 function saludoInicial(casoId: string): string {
   return [
@@ -404,7 +445,7 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
     case "mostrar_en_chat":
       return buildUi(input, ui);
     case "mostrar_ocasion": {
-      const o = getOcasion(String(input.ocasion ?? ""));
+      const o = String(input.ocasion ?? "") === OPCIONES_ELLA.id ? OPCIONES_ELLA : getOcasion(String(input.ocasion ?? ""));
       if (!o) return { error: "Caso desconocido." };
       const tanda = Math.max(1, Math.round(Number(input.tanda) || 1));
       if (tanda > o.tandas.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
@@ -435,7 +476,7 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
       casoMostrado.set(ui, o.id);
       return {
         ok: true,
-        caso: o.titulo,
+        caso: tituloVisible(o.id, o.titulo, tanda, excluir.length > 0),
         rango: `del ${desde + 1} al ${desde + cards.length}`,
         mostrados: cards.map((p) => `${p.numero}. ${p.name} S/ ${p.price}`),
         hay_mas: !excluir.length && tanda < o.tandas.length,
