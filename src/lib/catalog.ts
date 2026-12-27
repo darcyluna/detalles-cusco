@@ -305,6 +305,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 27 dic: video de marca "Flores con cinturón" en la ficha de Corona de Princesa.
+    key: "video-corona-cinturon-2026-12-27",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1 AND video IS NULL`, [
+        "ramo-premium-50-rosas-corona",
+        "/videos/marca/corona-cinturon.mp4",
+      ]),
+  },
+  {
     // 23 dic: el precio más bajo ya no es S/ 29,90; los ramos ENAMORA están a S/ 49,90.
     key: "enamora-desde-49-2026-12-23",
     run: () =>
