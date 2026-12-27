@@ -39,7 +39,7 @@ export const OPEN_SOFIA_EVENT = "sofia:open";
 const GREETING: ChatMessage = {
   role: "assistant",
   content:
-    "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Cuéntame para quién es y te ayudo a elegir el detalle perfecto, hoy mismo si hace falta.",
+    "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Escríbeme o toca una opción y te muestro de frente lo que más vendemos.",
   quickReplies: ["Es un cumpleaños", "Para mi pareja", "Lo necesito para hoy", "Ver lo más pedido"],
 };
 
