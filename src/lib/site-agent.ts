@@ -376,6 +376,29 @@ async function summaryRows(r: Record<string, unknown>): Promise<ChatSummaryCard 
   return { rows, total: sub + extrasTotal + zone.fee };
 }
 
+// Saludo fijo del primer mensaje (darcy, 27 dic): igual que la SofIA del WhatsApp,
+// sin depender de que el modelo lo copie exacto.
+const casoMostrado = new WeakMap<ChatUi, string>();
+const SALUDO_CASO: Record<string, string> = {
+  mas_pedidos: "de nuestros productos",
+  declaracion: "para declarar tu amor",
+  aniversario: "para tu aniversario",
+  cumpleanos: "para cumpleaños",
+  mama: "para mamá",
+  graduacion: "para graduación",
+  agradecimiento: "para agradecer",
+  amiga: "para una amiga",
+  para_el: "para él",
+  girasoles: "con girasoles",
+};
+function saludoInicial(casoId: string): string {
+  return [
+    `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"} 👇`,
+    "Todo nuestro catálogo está en detallescusco.com. Acompáñalo con chocolates 🍫 y hacemos delivery en toda la ciudad del Cusco 🛵",
+    "Si me dejas tu WhatsApp, te confirmo por ahí.",
+  ].join("\n");
+}
+
 async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi): Promise<Record<string, unknown>> {
   switch (name) {
     case "mostrar_en_chat":
@@ -409,6 +432,7 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
       }));
       ui.grid = true;
       ui.products = cards;
+      casoMostrado.set(ui, o.id);
       return {
         ok: true,
         caso: o.titulo,
@@ -477,6 +501,7 @@ export async function runSiteChatTurn(
   // Se arma en cada turno para que la fecha y las promos activas estén al día.
   const system = `${SYSTEM_PROMPT}\n\n${contextoNovedades()}`;
   const ui: ChatUi = {};
+  const primerTurno = !history.some((m) => m.role === "user");
 
   for (let turn = 0; turn < 6; turn++) {
     const response = await client.messages.create({
@@ -496,6 +521,8 @@ export async function runSiteChatTurn(
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
         .join("\n");
+      const caso = casoMostrado.get(ui);
+      if (primerTurno && caso && ui.grid) return { reply: saludoInicial(caso), ...ui };
       return { reply: text, ...ui };
     }
 
