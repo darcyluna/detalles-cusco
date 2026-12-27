@@ -376,9 +376,11 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
         .map((x) => norm(x.trim()).replace(/es$|s$/, ""));
       const fuera = (p: { slug: string; name: string; includes?: string[] }) =>
         excluir.some((x) => p.slug === x || norm([p.slug, p.name, ...(p.includes ?? [])].join(" ")).includes(x));
-      const found = (await Promise.all(o.tandas[tanda - 1].map((slug) => getProductBySlug(slug)))).filter(
-        (p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0 && !fuera(p!)
-      );
+      // Con exclusiones (pidió otras opciones), se toma lo que queda del caso desde esa tanda, hasta 9.
+      const lista = excluir.length ? o.tandas.slice(tanda - 1).flat() : o.tandas[tanda - 1];
+      const found = (await Promise.all(lista.map((slug) => getProductBySlug(slug))))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0 && !fuera(p!))
+        .slice(0, 9);
       if (!found.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
       const cards: ChatProductCard[] = found.map((p, i) => ({
         slug: p.slug,
@@ -396,7 +398,7 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
         caso: o.titulo,
         rango: `del ${desde + 1} al ${desde + cards.length}`,
         mostrados: cards.map((p) => `${p.numero}. ${p.name} S/ ${p.price}`),
-        hay_mas: tanda < o.tandas.length,
+        hay_mas: !excluir.length && tanda < o.tandas.length,
       };
     }
     case "registrar_pedido": {
