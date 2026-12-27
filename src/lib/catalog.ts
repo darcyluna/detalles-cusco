@@ -301,6 +301,17 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precio-rojo-gran-gala-2026-12-27",
     precios: { "ramo-rojo-gran-gala": 79.9 },
   },
+  {
+    // darcy, 27 dic 5:32 p. m.: corrección de precios.
+    key: "precios-correccion-2026-12-27",
+    precios: {
+      "ramo-sol-de-cusco": 94.9,
+      "ramo-girasol-rosas-rojas": 34.9,
+      "ramo-girasoles-rosas-rojas-premium": 49.9,
+      "ramo-sol-y-oro": 41.9,
+      "ramo-rosas-girasoles-ferrero": 109.9,
+    },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
