@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-26. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-27. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-26";
+export const CASOS_VERSION = "2026-12-27";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -22,6 +22,7 @@ export const REGLAS_CASOS: string[] = [
   "Tanda 1 = primeros 9 (números 1-9), tanda 2 = siguientes (10-18), mismo formato: collage + texto + carrusel con «Pedir». Sin repetir. Acabadas las tandas, decirlo y preguntar qué tiene en mente; nunca inventar productos.",
   'El texto del envío nombra caso y rango ("Cumpleaños, del 10 al 18") para saber qué tanda ya se mandó.',
   "Un solo RECOMENDADO por caso (tanda 1).",
+  "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas Rojas S/ 35, Bolso Primavera S/ 45.",
 ];
 
 export const OCASIONES: Ocasion[] = [

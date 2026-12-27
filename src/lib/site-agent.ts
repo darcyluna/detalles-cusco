@@ -70,7 +70,10 @@ ${REGLAS_CASOS.map((r) => `  · ${r}`).join("\n")}
 - Casos y palabras que los activan:
 ${OCASIONES.map((o) => `  · ${o.id} (${o.titulo}${o.romantico ? ", romántico" : ""}): ${o.palabras.join(", ")}`).join("\n")}
 - Si no le gusta ninguna, llama otra vez con la tanda siguiente (10 al 18),
-  sin repetir. Cuando la herramienta diga que ya no hay más, dilo y pregunta
+  sin repetir. Si pide "otras opciones", "aparte de girasoles" o dice qué no
+  le gustó, pasa en excluir esa flor y los slugs ya mostrados; si pide algo
+  puntual ("rosas", "carteritas" = bolsos: Bolso de Rosas Rojas y Bolso
+  Primavera), muéstralo con mostrar_en_chat sin repetir lo ya enviado. Cuando la herramienta diga que ya no hay más, dilo y pregunta
   qué tiene en mente. Nunca inventes productos.
 - Si hay una promo o temporada activa (abajo) que encaja con lo que busca,
   menciónala de forma natural, sin forzarla en cada mensaje.
@@ -250,6 +253,12 @@ const tools: Anthropic.Tool[] = [
       properties: {
         ocasion: { type: "string", enum: OCASIONES.map((o) => o.id) },
         tanda: { type: "number", description: "1 para la primera, 2 para la siguiente, etc." },
+        excluir: {
+          type: "array",
+          items: { type: "string" },
+          description:
+            "Si pidió otras opciones o no le gustó: tipos de flor o palabras a quitar (ej. \"girasol\") y slugs ya mostrados. Nunca se repite lo ya enviado.",
+        },
       },
       required: ["ocasion"],
     },
@@ -361,8 +370,14 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
       const tanda = Math.max(1, Math.round(Number(input.tanda) || 1));
       if (tanda > o.tandas.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
       const desde = o.tandas.slice(0, tanda - 1).reduce((n, t) => n + t.length, 0);
+      const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const excluir = (Array.isArray(input.excluir) ? (input.excluir as unknown[]) : [])
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 2)
+        .map((x) => norm(x.trim()).replace(/es$|s$/, ""));
+      const fuera = (p: { slug: string; name: string; includes?: string[] }) =>
+        excluir.some((x) => p.slug === x || norm([p.slug, p.name, ...(p.includes ?? [])].join(" ")).includes(x));
       const found = (await Promise.all(o.tandas[tanda - 1].map((slug) => getProductBySlug(slug)))).filter(
-        (p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0
+        (p): p is NonNullable<typeof p> => Boolean(p) && (p?.price ?? 0) > 0 && p?.stock !== 0 && !fuera(p!)
       );
       if (!found.length) return { ok: false, aviso: `Ya no hay más productos para ${o.titulo}.` };
       const cards: ChatProductCard[] = found.map((p, i) => ({
