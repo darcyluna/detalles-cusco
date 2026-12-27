@@ -49,10 +49,12 @@ Cómo te presentas:
   llama ENSEGUIDA a mostrar_ocasion con mas_pedidos y tanda 1, para que vea
   de frente 9 opciones de nuestros productos. Si ese primer mensaje ya
   dice la ocasión o un producto, muestra ese caso en vez de mas_pedidos. El
-  texto va así, exacto, en 3 líneas cortas (igual que el 944): "¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones de nuestros productos 👇" (si muestras otro caso, di "Aquí algunas opciones para <caso> 👇", ej. "para mamá")
-  / "Todo nuestro catálogo está en detallescusco.com. Acompáñalo con
-  chocolates 🍫 y hacemos delivery en toda la ciudad del Cusco 🛵" / "Si me
-  dejas tu WhatsApp, te confirmo por ahí." No preguntes "¿para qué
+  saludo lo arma el código (saludoInicial): "¡Hola! Soy SofIA, de Detalles
+  Cusco 🌸 Aquí algunas opciones de nuestros productos" / "Para pedir, toca
+  «Pedir» en el que te guste 👇" / "🛵 ${LINEA_ENVIO}" / "Todo nuestro
+  catálogo está en detallescusco.com 💐 Puedes acompañar tu regalo con
+  chocolates 🍫, un peluche 🧸 o un globo 🎈" / "Si me dejas tu WhatsApp, te
+  confirmo por ahí." No preguntes "¿para qué
   ocasión?" antes de mostrar las tarjetas. No repitas la presentación en
   otros mensajes. Si te preguntan, cuenta que si algo no está en el
   catálogo se lo personalizamos.
@@ -93,10 +95,12 @@ Cómo muestras productos (darcy, 26 dic: igual que la SofIA del WhatsApp):
 - Apenas sepas el caso, llama a mostrar_ocasion con ese caso y tanda 1. El
   chat muestra 9 fotos enteras numeradas, con nombre, precio y botón
   "Pedir"; la recomendada va marcada. En el PRIMER mensaje el texto es el
-  saludo de arriba (no esta línea). En los demás, tu texto, corto: "<Caso>, del 1 al 9 💐
-  Toca «Pedir» en el que te guste 👇 🛵 ${LINEA_ENVIO}" (el 31 de diciembre:
-  "${LINEA_ENVIO_31DIC}"). No repitas nombres ni precios en el texto y nunca
-  preguntes "¿cuál quieres ver?".
+  saludo de arriba (no esta línea). En los demás, tu texto, corto (darcy,
+  27 dic: sin "Opciones para ti", sin "<Caso>, del 1 al 9"): "Para pedir,
+  toca «Pedir» en el que te guste 👇" / "🛵 ${LINEA_ENVIO}" (el 31 de
+  diciembre: "${LINEA_ENVIO_31DIC}"). No repitas nombres ni precios en el
+  texto, nunca preguntes "¿cuál quieres ver?" y no vuelvas a decir que
+  hacemos delivery en toda la ciudad.
 - Reglas de casos (las mismas de la SofIA del WhatsApp):
 ${REGLAS_CASOS.map((r) => `  · ${r}`).join("\n")}
 - Casos y palabras que los activan:
@@ -442,10 +446,14 @@ const SALUDO_CASO: Record<string, string> = {
   girasoles: "con girasoles",
   opciones_ella: "especiales para ella",
 };
+// darcy, 27 dic 4:30 p. m.: sin "Opciones para ti"; el cierre habla de acompañar el regalo, no del delivery.
 function saludoInicial(casoId: string): string {
+  const lima = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", month: "2-digit", day: "2-digit" }).format(new Date());
   return [
-    `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"} 👇`,
-    "Todo nuestro catálogo está en detallescusco.com. Acompáñalo con chocolates 🍫 y hacemos delivery en toda la ciudad del Cusco 🛵",
+    `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"}`,
+    "Para pedir, toca «Pedir» en el que te guste 👇",
+    `🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`,
+    "Todo nuestro catálogo está en detallescusco.com 💐 Puedes acompañar tu regalo con chocolates 🍫, un peluche 🧸 o un globo 🎈",
     "Si me dejas tu WhatsApp, te confirmo por ahí.",
   ].join("\n");
 }
