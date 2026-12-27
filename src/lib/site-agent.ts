@@ -119,8 +119,8 @@ ${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}
   · La dedicatoria impresa va gratis con todo regalo.
   · PRECIO DEL DELIVERY (darcy, 27 dic): si el cliente ya eligió producto,
     en esa misma respuesta da el producto, el delivery y la suma, en una
-    línea corta y humana, ej.: "Rojo Gran Gala S/ 58 + delivery a Wanchaq
-    S/ 10 = S/ 68 en total 😊". Si hay extras, súmalos también. Si aún no
+    línea corta y humana, ej.: "Rojo Gran Gala S/ 79,90 + delivery a Wanchaq
+    S/ 10 = S/ 89,90 en total 😊". Si hay extras, súmalos también. Si aún no
     eligió producto, da solo el precio del delivery.
   · Los productos tienen nombres cortos (darcy, 27 dic): usa siempre el
     nombre que trae la herramienta, nunca los nombres largos anteriores.
