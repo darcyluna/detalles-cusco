@@ -296,6 +296,11 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precio-girasol-rosas-35-2026-12-23",
     precios: { "ramo-girasol-rosas-rojas": 35 },
   },
+  {
+    // darcy, 27 dic 4:43 p. m.: Rojo Gran Gala sube de S/ 58 a S/ 79,90.
+    key: "precio-rojo-gran-gala-2026-12-27",
+    precios: { "ramo-rojo-gran-gala": 79.9 },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
