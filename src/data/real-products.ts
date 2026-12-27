@@ -362,6 +362,7 @@ export const realProductsDic27b: RealProduct[] = [
     description: "50 rosas en dos tonos, rosa palo y blanco, con corona de princesa dorada, mariposas doradas, cinta rosada con escarcha y gypsophila alrededor. Decorado con amor: ideal para declarar tu amor, un aniversario, pedir perdón o pedir matrimonio.",
     includes: ["50 rosas naturales en dos tonos (rosa palo y blanco)", "Corona de princesa dorada", "2 mariposas doradas", "Cinta rosada con escarcha", "Gypsophila (nube) alrededor", "Papel coreano y lazo", "Entrega en Cusco, con tarjeta de dedicatoria"],
     image: "/real/ramo-premium-50-rosas-corona.jpg",
+    video: "/videos/marca/corona-cinturon.mp4", // video de marca con voz de Zoe (IA), aprobado por darcy 27 dic
     badge: "Nuevo",
     price: 249.9, // darcy, 27 dic
   }),
