@@ -20,6 +20,14 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "pinguino-28dic",
+    kind: "video",
+    date: "2026-12-28",
+    title: "¡Misión cumplida! El pingüino ya llegó",
+    caption: "Pingüino Enamorado entregado en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "ramo-rosas-27dic",
     kind: "video",
     date: "2026-12-27",

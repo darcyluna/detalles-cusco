@@ -10,7 +10,7 @@ import { archivoEntrega } from "@/data/entregas";
 // ubicarla según su calidad, no solo por fecha.
 // "corona-cinturon-v5" es video de marca (darcy lo aprobó el 27 dic), no una entrega.
 const MARCA: Record<string, string> = { "corona-cinturon-v5": "Video del ramo Corona de Princesa" };
-const CLIPS = ["graduacion", "corona-cinturon-v5", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
+const CLIPS = ["graduacion", "corona-cinturon-v5", "pinguino-28dic", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
