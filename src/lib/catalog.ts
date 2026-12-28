@@ -320,6 +320,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 28 dic: video nuevo del Pingüino Enamorado (formato "Ramo protagonista").
+    key: "pinguino-enamorado-video-nuevo-2026-12-28",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1`, [
+        "ramo-pinguino-enamorado",
+        "/videos/real/pinguino-enamorado-28dic.mp4",
+      ]),
+  },
+  {
     // darcy, 28 dic: foto nueva del Pingüino Enamorado (sin margaritas); se retira la foto y el video v12.
     key: "pinguino-enamorado-foto-nueva-2026-12-28",
     run: () =>
