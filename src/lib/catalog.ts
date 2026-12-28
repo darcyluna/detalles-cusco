@@ -311,10 +311,25 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
       "ramo-sol-y-oro": 41.9,
       "ramo-rosas-girasoles-ferrero": 109.9,
     },
+  },  {
+    // darcy, 28 dic: Pingüino Enamorado pasa a la línea Enamora a S/ 84,90.
+    key: "precio-pinguino-enamorado-2026-12-28",
+    precios: { "ramo-pinguino-enamorado": 84.9 },
   },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    // darcy, 28 dic: Pingüino Enamorado pasa a la línea Enamora; el peluche se puede cambiar.
+    key: "pinguino-enamorado-linea-enamora-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET category_slug = 'enamora',
+           includes = replace(includes::text, '"Peluche de pingüino"', '"Peluche de pingüino (puedes cambiarlo por otro peluche)"')::jsonb,
+           updated_at = now()
+         WHERE slug = 'ramo-pinguino-enamorado'`,
+      ),
+  },
   {
     // darcy, 28 dic: versión nueva (v5) del video "Flores con cinturón".
     key: "video-corona-cinturon-v5-2026-12-28",

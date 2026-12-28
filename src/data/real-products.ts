@@ -31,10 +31,10 @@ export const realProducts: RealProduct[] = [
     image: "/real/v15.jpg", video: "/videos/real/v15.mp4",
   }),
   real({
-    id: "real-v12", slug: "ramo-pinguino-enamorado", categorySlug: "ramo-con-peluche",
+    id: "real-v12", slug: "ramo-pinguino-enamorado", categorySlug: "enamora",
     name: "Pingüino Enamorado", occasion: "Cumpleaños, amistad, ternura, novios",
     description: "Tierno pingüino de peluche entre rosas rojas, margaritas y flores lilas, en envoltura lila. Un detalle que saca sonrisas.",
-    includes: ["Peluche de pingüino", "Rosas rojas y margaritas", "Flores de relleno lilas", "Envoltura lila con lazo", DELIVERY],
+    includes: ["Peluche de pingüino (puedes cambiarlo por otro peluche)", "Rosas rojas y margaritas", "Flores de relleno lilas", "Envoltura lila con lazo", DELIVERY],
     image: "/real/v12.jpg", video: "/videos/real/v12.mp4",
   }),
   real({
