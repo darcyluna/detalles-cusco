@@ -32,7 +32,7 @@ export const realProducts: RealProduct[] = [
   }),
   real({
     id: "real-v12", slug: "ramo-pinguino-enamorado", categorySlug: "enamora",
-    name: "Pingüino Enamorado", occasion: "Cumpleaños, amistad, ternura, novios",
+    name: "Pingüino Enamorado", occasion: "San Valentín, aniversario, cumpleaños, matrimonio, novios",
     description: "Tierno pingüino de peluche entre rosas rojas, flores lilas y moradas y florecitas blancas, en envoltura lila. Un detalle que saca sonrisas.",
     includes: ["Peluche de pingüino (puedes cambiarlo por otro peluche)", "Rosas rojas", "Flores lilas y moradas con florecitas blancas", "Envoltura lila con lazo", DELIVERY],
     image: "/real/pinguino-enamorado-28dic.jpg", video: "/videos/real/pinguino-enamorado-28dic.mp4",
