@@ -8,6 +8,7 @@ import { SofiaName } from "./SofiaName";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { trackEvent } from "./Analytics";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
+import { LINEA_ENVIO, LINEA_ENVIO_31DIC } from "@/data/ocasiones";
 
 type ProductCard = { slug: string; name: string; price: number; image?: string; summary: string; numero?: number; recomendado?: boolean };
 type ExtraCard = { id: string; name: string; price: number; category?: string; image?: string };
@@ -50,12 +51,12 @@ const STORAGE_KEY = "detalles-cusco-sofia-v2";
 // sin respuesta, SofIA pregunta UNA vez la ocasión; si sigue sin responder, a los
 // 5 minutos ofrece UNA vez la dedicatoria gratis. Si la ocasión ya se sabe, solo
 // va la línea del catálogo al minuto y la dedicatoria a los 5.
-// darcy, 27 dic 4:45 p. m.: la línea del catálogo ya no va en el saludo; sale al
-// minuto sin respuesta. Si la ocasión no se sabe, va junto con la pregunta.
-const CATALOGO_LINEA =
-  "Todo nuestro catálogo está en detallescusco.com 💐 Puedes acompañar tu regalo con chocolates 🍫, un peluche 🧸 o un globo 🎈";
-const OCASION_NUDGE = `${CATALOGO_LINEA}. ¿Para qué ocasión es el detalle? 😊`;
-const CATALOGO_NUDGE = CATALOGO_LINEA;
+// darcy, 28 dic noche (MENOS PASOS, igual que el 944): sin línea de catálogo. Si la
+// ocasión no se sabe, al minuto va un mensaje corto con la pregunta y la línea de
+// entrega (una sola vez). Si ya se sabe, solo la dedicatoria a los 5 minutos.
+const ES_31DIC =
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", month: "2-digit", day: "2-digit" }).format(new Date()) === "12-31";
+const OCASION_NUDGE = `¿Para qué ocasión es el detalle? 😊\n🛵 ${ES_31DIC ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`;
 const OCASION_BOTONES = [
   "Amor y aniversario", "Declaración de amor", "Cumpleaños", "Para mamá", "Graduación",
   "Agradecimiento", "Para una amiga", "Para él", "Girasoles", "Ver más opciones",
@@ -124,18 +125,19 @@ export default function SiteChatWidget() {
     const last = messages[messages.length - 1];
     if (!last || last.role !== "assistant" || input.trim()) return;
     if (messages.some((m) => m.content === DEDICATORIA_NUDGE || m.order)) return;
-    const yaPregunto = messages.some((m) => m.content === OCASION_NUDGE || m.content === CATALOGO_NUDGE);
+    const yaPregunto = messages.some((m) => m.content === OCASION_NUDGE);
     let next: ChatMessage | null = null;
     let wait = MINUTO;
-    if (last.content === OCASION_NUDGE || last.content === CATALOGO_NUDGE) {
+    if (last.content === OCASION_NUDGE) {
       next = { role: "assistant", content: DEDICATORIA_NUDGE };
       wait = 5 * MINUTO;
     } else if (last.products?.length) {
-      next = yaPregunto
-        ? { role: "assistant", content: DEDICATORIA_NUDGE }
-        : last.caso === "mas_pedidos"
-          ? { role: "assistant", content: OCASION_NUDGE, quickReplies: OCASION_BOTONES }
-          : { role: "assistant", content: CATALOGO_NUDGE };
+      if (!yaPregunto && last.caso === "mas_pedidos") {
+        next = { role: "assistant", content: OCASION_NUDGE, quickReplies: OCASION_BOTONES };
+      } else {
+        next = { role: "assistant", content: DEDICATORIA_NUDGE };
+        if (!yaPregunto) wait = 5 * MINUTO;
+      }
     }
     if (!next) return;
     const msg = next;

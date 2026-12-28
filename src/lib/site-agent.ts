@@ -484,7 +484,8 @@ function saludoInicial(casoId: string): string {
   return [
     `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"}`,
     "Para pedir, toca «Pedir» en el que te guste 👇",
-    `🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`,
+    // MENOS PASOS (28 dic): si la ocasión no se sabe, la línea de entrega va con la pregunta de ocasión.
+    ...(casoId === "mas_pedidos" ? [] : [`🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`]),
     "Si me dejas tu WhatsApp, te confirmo por ahí.",
   ].join("\n");
 }

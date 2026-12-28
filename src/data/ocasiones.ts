@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-28e. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-28f. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-28e";
+export const CASOS_VERSION = "2026-12-28f";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -27,8 +27,9 @@ export const REGLAS_CASOS: string[] = [
   "Pingüino Enamorado (darcy, 28 dic): S/ 84,90, línea Enamora, peluche cambiable (el equipo manda opciones; no inventar cuáles). Va en la PRIMERA tanda de declaración, aniversario/matrimonio/San Valentín, cumpleaños y opciones generales; ofrecerlo en esas ocasiones, sin decir que es el más vendido. Precio 69,90 se respeta a quien ya se le cotizó.",
   "LO QUE HIZO EL EQUIPO (28 dic): 1) Pedido a medida (ej. caja de dulces y chocolates por S/ 70 con la foto del cliente): se acepta y se personaliza «a su gusto»; el precio lo confirma el equipo, nunca inventarlo. 2) Precio: una sola cifra, la vigente o la ya cotizada; nunca dar dos precios distintos del mismo producto (pasó con Rojo Gran Gala: 58 y luego 79,90). 3) Un solo mensaje por turno aunque el cliente escriba en partes (pasó una respuesta doble). 4) Recojo en tienda: Av. Micaela Bastidas 404, Wanchaq; si pide cómo llegar, el equipo manda el video de ubicación. 5) Si el cliente pide un número para llamar o hablar con una persona, avisar que el equipo lo contacta; no prometer hora.",
   "CIERRE CON CONFIRMACIÓN (darcy, 28 dic): antes del pago ya se tienen producto, dedicatoria, nombre y celular de quien recibe, fecha, hora y dirección con distrito (o recojo con día y hora); si falta algo se pide todo junto en un solo mensaje corto, sin inventar. Al llegar el voucher, UN mensaje: «¡Gracias! Recibimos su captura 🙌 Le confirmo su pedido:» + 🎁 producto, 💌 dedicatoria, 👤 recibe (nombre · celular), 📅 fecha y hora, 📍 dirección (distrito), 🛵 envío, 💰 total y pagado (y saldo al entregar si pagó 50 %) + «¿Está todo correcto? 😊». Recojo: «📍 Recojo en tienda: Av. Micaela Bastidas 404, Wanchaq, Cusco» con día y hora, y después el video de ubicación. 31 dic: hora coordinada. Nunca decir que el pago está verificado (lo confirma darcy en su Yape). Si el cliente corrige, reenviar el resumen corregido.",
-  "MENOS MENSAJES ANTES DE LAS TARJETAS (darcy, 28 dic): tras el collage van directo las tarjetas; el nombre de la ocasión va como pie del collage. La línea «🛵 Entrega en 1 hora en Cusco · Yape o Plin» sale una sola vez por cliente, en el mensaje del catálogo y la ocasión.",
-  "CANTIDADES EN TARJETAS (darcy, 28 dic): la descripción de cada tarjeta dice cuántas flores lleva, con el precio al final (ej. «1 girasol, 5 rosas amarillas y 3 astromelias · S/ 41,90»). Fuente: /mnt/project-files/finanzas/descripciones-con-cantidades.json (campo tarjeta). Solo los productos confirmados (mapa 'cantidades'); los demás mantienen su descripción hasta que darcy confirme. Nunca inventar cantidades.",
+  "MENOS PASOS (darcy, 28 dic noche; reemplaza la versión anterior): el primer envío es saludo + tarjetas, sin collage ni imagen de catálogo. Los carruseles por ocasión llevan solo las tarjetas. El mensaje siguiente es corto: «¿Para qué ocasión es el detalle? 😊 / 🛵 Entrega en 1 hora en Cusco · Yape o Plin», sin enlace ni texto del catálogo; sale una vez por cliente.",
+  "CANTIDADES EN TARJETAS (darcy, 28 dic): la descripción de cada tarjeta dice cuántas flores lleva, con el precio al final (ej. «1 girasol, 5 rosas amarillas y 3 astromelias · S/ 41,90»). Fuente: /mnt/project-files/finanzas/descripciones-con-cantidades.json (campo tarjeta). Solo los 37 productos confirmados (mapa 'cantidades'; darcy aprobó las descripciones el 28 dic noche); los demás mantienen su descripción hasta que darcy confirme. Nunca inventar cantidades.",
+  "BREVEDAD (darcy, 28 dic noche): respuestas de 1-2 frases cortas, con el menor número de pasos; no repetir lo que ya dicen las tarjetas. Para saber qué tanda vio el cliente, mirar los números de las tarjetas (1-9 = tanda 1, 10 o más = tanda 2).",
 ];
 
 export const OCASIONES: Ocasion[] = [
