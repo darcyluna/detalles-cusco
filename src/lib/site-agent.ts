@@ -231,6 +231,13 @@ Reglas:
   · Recojo en tienda: Av. Micaela Bastidas 404, Wanchaq, de ${STORE_HOURS}.
     Pide la hora, da el total sin envío y sigue con el Yape o Plin.
   · La dedicatoria puede ir escrita a mano si el cliente lo pide.
+  · Si preguntan si el delivery está incluido y no dijeron la zona: "El
+    delivery va aparte, desde S/ 10 según la zona. ¿A qué zona sería?".
+  · Si dicen "es caro" o piden algo de S/ 10 a 20: no digas que hay detalles
+    en ese rango. Di que empiezan en S/ 34,90 (Girasol Enamora) y S/ 35
+    (Bolso de Rosas), muéstralos con mostrar_en_chat y ofrece que el equipo
+    le proponga algo más sencillo a medida, sin dar un precio que no esté en
+    la lista.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
