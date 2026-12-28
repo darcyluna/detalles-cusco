@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-28a. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-28b. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-28a";
+export const CASOS_VERSION = "2026-12-28b";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -24,6 +24,7 @@ export const REGLAS_CASOS: string[] = [
   "Un solo RECOMENDADO por caso (tanda 1).",
   "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas S/ 35, Bolso Primavera S/ 45.",
   "ORDEN (darcy, 27 dic 5:36 p. m.): dentro de cada envío los productos van de menor a mayor precio (collage, tarjetas y numeración). Precios 27 dic 5:33 p. m.: Sol de Cusco 94,90, Girasol Enamora 34,90, Girasol Premium 49,90, Sol y Oro 41,90, Rosas y Ferrero 109,90; Rojo Gran Gala sigue 79,90. A quien ya se le cotizó un precio menor, se le respeta.",
+  "Pingüino Enamorado (darcy, 28 dic): S/ 84,90, línea Enamora, peluche cambiable (el equipo manda opciones; no inventar cuáles). Va en la PRIMERA tanda de declaración, aniversario/matrimonio/San Valentín, cumpleaños y opciones generales; ofrecerlo en esas ocasiones, sin decir que es el más vendido. Precio 69,90 se respeta a quien ya se le cotizó.",
 ];
 
 export const OCASIONES: Ocasion[] = [
@@ -105,7 +106,12 @@ export const OCASIONES: Ocasion[] = [
       "romántico",
       "reconciliar",
       "pedir perdón",
-      "reconciliarnos"
+      "reconciliarnos",
+      "matrimonio",
+      "boda",
+      "san valentin",
+      "14 de febrero",
+      "aniversario de bodas"
     ],
     "recomendado": "ramo-rojo-gran-gala",
     "tandas": [
@@ -113,7 +119,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-rosas-rojas-girasol",
         "ramo-romance-rosa",
         "ramo-girasoles-rosas-rojas-premium",
-        "ramo-rojo-clasico-mini-rosas",
+        "ramo-pinguino-enamorado",
         "ramo-amor-clasico",
         "ramo-20-rosas-rojas",
         "ramo-rojo-gran-gala",
@@ -125,7 +131,7 @@ export const OCASIONES: Ocasion[] = [
         "bolso-rosas-rojas",
         "ramo-cielo-azul",
         "ramo-lila-girasol",
-        "ramo-pinguino-enamorado",
+        "ramo-rojo-clasico-mini-rosas",
         "ramo-eterno-pinguino-rojo",
         "canasta-aniversario-globo-dulces",
         "ramo-eterno-reina",
@@ -162,7 +168,7 @@ export const OCASIONES: Ocasion[] = [
         "bolso-floral-primavera",
         "ramo-girasoles-fucsia",
         "ramo-ovejita-tierna",
-        "ramo-lavanda",
+        "ramo-pinguino-enamorado",
         "ramo-dulce-encanto",
         "ramo-fucsia-girasoles-grande",
         "ramo-sol-de-cusco",
@@ -175,7 +181,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-cielo-azul",
         "ramo-lila-girasol",
         "ramo-romance-rosa",
-        "ramo-pinguino-enamorado",
+        "ramo-lavanda",
         "ramo-eterno-pinguino-rojo",
         "caja-sol-radiante"
       ]
@@ -468,7 +474,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-girasol-rosas-rojas",
         "ramo-sol-y-oro",
         "ramo-girasoles-rosas-rojas-premium",
-        "ramo-cielo-azul",
+        "ramo-pinguino-enamorado",
         "ramo-20-rosas-rojas",
         "ramo-rojo-gran-gala",
         "caja-sol-radiante",
@@ -483,7 +489,7 @@ export const OCASIONES: Ocasion[] = [
         "ramo-rojo-clasico-mini-rosas",
         "ramo-amor-clasico",
         "ramo-dulce-encanto",
-        "ramo-pinguino-enamorado",
+        "ramo-cielo-azul",
         "canasta-pasion-rosas-lirios"
       ]
     ]
