@@ -316,6 +316,16 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 28 dic: versión nueva (v5) del video "Flores con cinturón".
+    key: "video-corona-cinturon-v5-2026-12-28",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1 AND video = $3`, [
+        "ramo-premium-50-rosas-corona",
+        "/videos/marca/corona-cinturon-v5.mp4",
+        "/videos/marca/corona-cinturon.mp4",
+      ]),
+  },
+  {
     // darcy, 27 dic: video de marca "Flores con cinturón" en la ficha de Corona de Princesa.
     key: "video-corona-cinturon-2026-12-27",
     run: () =>
