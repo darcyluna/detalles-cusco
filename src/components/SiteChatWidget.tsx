@@ -415,7 +415,7 @@ export default function SiteChatWidget() {
                     <p className="mt-2.5 rounded-xl bg-[#f3f3f3] p-2.5 text-[13px]">Este pedido fue cancelado. Escríbenos por WhatsApp si tienes dudas.</p>
                   ) : uploads[m.order.id] === "ok" || payStatus[m.order.id] === "por_verificar" ? (
                     <p className="mt-2.5 rounded-xl bg-brand-teal/10 p-2.5 text-[13px] text-brand-teal">
-                      ¡Recibimos tu captura! Verificamos el pago y te escribimos por WhatsApp con el resumen final ✨
+                      ¡Recibimos tu captura! 🙌 Revisa el resumen de arriba: producto, dedicatoria, quién recibe, fecha, hora, dirección y total. ¿Está todo correcto? Si algo cambia, escríbeme aquí.
                     </p>
                   ) : (
                     <label className="mt-2.5 flex h-[46px] cursor-pointer items-center justify-center rounded-[14px] bg-brand-coral text-sm font-semibold text-white">
