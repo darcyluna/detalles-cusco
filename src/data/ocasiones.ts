@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-28b. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-28c. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-28b";
+export const CASOS_VERSION = "2026-12-28c";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -25,6 +25,7 @@ export const REGLAS_CASOS: string[] = [
   "OTRAS OPCIONES (darcy, 27 dic): si el cliente pide otras opciones o dice que no le gustó, nunca repetir un detalle ya enviado ni el mismo tipo de flor que rechazó (ej. ya vio girasoles y pide «aparte de girasoles» = solo rosas, bolsos/carteritas, canastas, eternos). Respetar lo que pide: «rosas» y «carteritas» = Bolso de Rosas S/ 35, Bolso Primavera S/ 45.",
   "ORDEN (darcy, 27 dic 5:36 p. m.): dentro de cada envío los productos van de menor a mayor precio (collage, tarjetas y numeración). Precios 27 dic 5:33 p. m.: Sol de Cusco 94,90, Girasol Enamora 34,90, Girasol Premium 49,90, Sol y Oro 41,90, Rosas y Ferrero 109,90; Rojo Gran Gala sigue 79,90. A quien ya se le cotizó un precio menor, se le respeta.",
   "Pingüino Enamorado (darcy, 28 dic): S/ 84,90, línea Enamora, peluche cambiable (el equipo manda opciones; no inventar cuáles). Va en la PRIMERA tanda de declaración, aniversario/matrimonio/San Valentín, cumpleaños y opciones generales; ofrecerlo en esas ocasiones, sin decir que es el más vendido. Precio 69,90 se respeta a quien ya se le cotizó.",
+  "LO QUE HIZO EL EQUIPO (28 dic): 1) Pedido a medida (ej. caja de dulces y chocolates por S/ 70 con la foto del cliente): se acepta y se personaliza «a su gusto»; el precio lo confirma el equipo, nunca inventarlo. 2) Precio: una sola cifra, la vigente o la ya cotizada; nunca dar dos precios distintos del mismo producto (pasó con Rojo Gran Gala: 58 y luego 79,90). 3) Un solo mensaje por turno aunque el cliente escriba en partes (pasó una respuesta doble). 4) Recojo en tienda: Av. Micaela Bastidas 404, Wanchaq; si pide cómo llegar, el equipo manda el video de ubicación. 5) Si el cliente pide un número para llamar o hablar con una persona, avisar que el equipo lo contacta; no prometer hora.",
 ];
 
 export const OCASIONES: Ocasion[] = [
