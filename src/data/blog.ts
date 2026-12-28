@@ -139,7 +139,7 @@ export const blogPosts: BlogPost[] = [
       "Cómo Detalles Cusco pasó a ser una florería digital: fotos reales, videos de entregas, una asesora con IA que cierra pedidos y mejoras cada día.",
     excerpt:
       "Paso a paso fuimos sumando inteligencia artificial donde ayuda al cliente, sin cambiar lo que importa: flores elegidas y armadas a mano.",
-    coverImage: "/real/v12.jpg",
+    coverImage: "/real/pinguino-enamorado-28dic.jpg",
     category: "Florería digital",
     publishedAt: "2026-12-26",
     readingMinutes: 3,

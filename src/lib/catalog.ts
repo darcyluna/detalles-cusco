@@ -320,6 +320,26 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 28 dic: foto nueva del Pingüino Enamorado (sin margaritas); se retira la foto y el video v12.
+    key: "pinguino-enamorado-foto-nueva-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET image = $2, video = NULL, description = $3, includes = $4::jsonb, updated_at = now() WHERE slug = $1`,
+        [
+          "ramo-pinguino-enamorado",
+          "/real/pinguino-enamorado-28dic.jpg",
+          "Tierno pingüino de peluche entre rosas rojas, flores lilas y moradas y florecitas blancas, en envoltura lila. Un detalle que saca sonrisas.",
+          JSON.stringify([
+            "Peluche de pingüino (puedes cambiarlo por otro peluche)",
+            "Rosas rojas",
+            "Flores lilas y moradas con florecitas blancas",
+            "Envoltura lila con lazo",
+            "Entrega en Cusco el mismo día, con tarjeta de dedicatoria",
+          ]),
+        ],
+      ),
+  },
+  {
     // darcy, 28 dic: Pingüino Enamorado pasa a la línea Enamora; el peluche se puede cambiar.
     key: "pinguino-enamorado-linea-enamora-2026-12-28",
     run: () =>
