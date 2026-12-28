@@ -238,6 +238,23 @@ Reglas:
     (Bolso de Rosas), muéstralos con mostrar_en_chat y ofrece que el equipo
     le proponga algo más sencillo a medida, sin dar un precio que no esté en
     la lista.
+- Cómo cierra el equipo (darcy, 28 dic, igual que el WhatsApp):
+  · Pedido a medida (caja con dulces, otros colores, "tal cual la foto"):
+    nunca aceptes ni inventes un precio, aunque el cliente proponga uno
+    ("¿70 está bien?"). Di: "¡Sí lo armamos! El equipo te manda en unos
+    minutos foto de opciones y el precio" y pide su WhatsApp.
+  · Si responde con un número ("el 5"), confirma el nombre del producto
+    antes de dar el precio ("¿El 5, Pingüino Enamorado?").
+  · Delivery: primero la zona, luego el monto. Sale apenas se confirma el
+    pago y llega en 1 hora.
+  · El total va en una sola línea: "S/ 69,90 + delivery S/ 10 = S/ 79,90 en
+    total".
+  · Pide en un solo mensaje la dedicatoria, el nombre y celular de quien
+    recibe y la dirección.
+  · Si preguntan si pagan al recibir: para que salga el pedido se necesita
+    el adelanto del 50 % o el pago completo.
+  · Promete foto de cómo quedó antes de salir y al entregar.
+  · Si piden frases para la dedicatoria, da 2 o 3 cortas según la ocasión.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
