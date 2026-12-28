@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createOrder, type OrderItem, type Order } from "@/lib/orders";
+import { createOrder, findRecentDuplicateOrder, type OrderItem, type Order } from "@/lib/orders";
 import { getProductBySlug } from "@/lib/catalog";
 import { getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { addSpecialDate } from "@/lib/customers";
@@ -69,6 +69,10 @@ export async function POST(request: NextRequest) {
   const deliveryFee = zoneInfo.fee;
   const eta = getDeliveryEta(body.zone);
 
+  // Reintento del mismo pedido (doble envío o error de red): devolver el que ya existe.
+  const repetido = await findRecentDuplicateOrder(body.customerPhone, subtotal + deliveryFee);
+  if (repetido) return NextResponse.json({ order: repetido });
+
   const order = await createOrder({
     customerName: body.customerName,
     customerPhone: body.customerPhone,
@@ -107,7 +111,8 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  await notifyDispatchTeam(order);
+  // El pedido ya está guardado: un fallo al avisar al equipo no debe hacer que el cliente reintente.
+  await notifyDispatchTeam(order).catch((err) => console.error("notifyDispatchTeam", err));
   scheduleOrderSync(order.id);
 
   return NextResponse.json({ order });

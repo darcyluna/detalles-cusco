@@ -150,6 +150,26 @@ export async function findOrderByOperationNumber(operationNumber: string): Promi
   return rows[0] ? getOrder(rows[0].id) : undefined;
 }
 
+/**
+ * Pedido igual hecho hace poco (mismo celular y total, por la tienda web): si el
+ * cliente reintenta tras un error o una red lenta, se devuelve el mismo pedido
+ * en vez de crear otro (27 dic: DC-00008 a 00010 salieron triplicados).
+ */
+export async function findRecentDuplicateOrder(
+  customerPhone: string,
+  total: number,
+  minutes = 15
+): Promise<Order | undefined> {
+  const rows = await query<{ id: string }>(
+    `SELECT id FROM orders
+      WHERE customer_phone = $1 AND total = $2 AND source = 'web' AND status <> 'cancelado'
+        AND created_at > now() - ($3::int * interval '1 minute')
+      ORDER BY created_at DESC LIMIT 1`,
+    [customerPhone, total, minutes]
+  );
+  return rows[0] ? getOrder(rows[0].id) : undefined;
+}
+
 export async function createOrder(input: Omit<Order, "id" | "status" | "createdAt">): Promise<Order> {
   await ensureOrderExtraColumns();
   const client = await pool.connect();
