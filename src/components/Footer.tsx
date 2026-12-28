@@ -60,6 +60,9 @@ export default async function Footer() {
           </p>
           <p className="text-sm text-white/80">WhatsApp: {WHATSAPP_DISPLAY}</p>
           <p className="text-sm text-white/80">{BUSINESS_ADDRESS}</p>
+          <Link href="/contacto#como-llegar" className="text-sm text-white/80 underline hover:text-white">
+            Cómo llegar (video)
+          </Link>
           <p className="text-sm text-white/80">Entrega en 1 hora en Cusco</p>
           <p className="mt-4 text-xs uppercase tracking-wide text-brand-coral-light">Síguenos</p>
           <SocialLinks className="mt-2 gap-4 text-white/85" iconClassName="h-6 w-6" showLabels />

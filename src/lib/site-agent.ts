@@ -7,6 +7,7 @@ import {
   STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
   ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, CARD_TERMS,
 } from "@/lib/business";
+import { SITE_URL } from "@/lib/site";
 import { contextoNovedades } from "@/data/novedades";
 import { EXTRAS, EXTRA_ICON, findExtras, type Extra } from "@/data/extras";
 import { createChatOrder, chatOrderToken, type ChatOrderInput } from "@/lib/chat-orders";
@@ -220,6 +221,9 @@ Reglas:
   WhatsApp antes de confirmar, o que puede recoger en tienda.
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
   pedidos se reciben las 24 horas.
+- Si preguntan dónde queda la tienda o cómo llegar, da la dirección (Av.
+  Micaela Bastidas 404, Wanchaq) y manda el video de cómo llegar:
+  ${SITE_URL}/videos/marca/ubicacion-tienda-v5.mp4 (darcy, 28 dic).
 - Lecciones del 944 (27 dic, iguales en las dos SofIA):
   · Si piden una flor que no está en el catálogo (por ejemplo,
     pensamientos), di que esa no la trabajamos y ofrece lo más parecido.
