@@ -311,7 +311,7 @@ export const realProductsDic22: RealProduct[] = [
     name: "20 Rosas Rojas", occasion: "Amor, aniversario, Navidad, pedida, reconciliación",
     description: "20 rosas rojas naturales y totalmente frescas, con gypsophila y envoltura roja con borde dorado. Lleva su dedicatoria impresa. Edición de lanzamiento: solo 20 ramos.",
     includes: ["20 rosas rojas naturales y frescas", "Gypsophila (velo de novia)", "Envoltura roja con borde dorado", "Dedicatoria impresa", "Entrega en Cusco el mismo día"],
-    image: "/real/ramo-20-rosas-rojas.jpg",
+    image: "/real/ramo-20-rosas-rojas-logo.jpg",
     badge: "Edición limitada",
     price: 79.9,
     stock: 20,
@@ -324,7 +324,7 @@ export const realProductsDic23: RealProduct[] = [
     name: "Osito Graduado", occasion: "Graduación, logro, felicitación",
     description: "Caja con 7 girasoles frescos y un osito graduado con birrete, lentes y diploma. Sin el osito cuesta S/ 79,90: pídelo por WhatsApp.",
     includes: ["7 girasoles frescos", "Osito graduado de peluche", "Caja negra", "Entrega en Cusco el mismo día, con tarjeta de dedicatoria"],
-    image: "/real/caja-7-girasoles-osito-graduado.jpg",
+    image: "/real/caja-7-girasoles-osito-graduado-logo.jpg",
     badge: "Nuevo",
     price: 99.9,
   }),
@@ -336,7 +336,7 @@ export const realProductsDic24: RealProduct[] = [
     name: "Rosas y Ferrero", occasion: "Amor, cumpleaños, aniversario, sorpresa",
     description: "Rosas rojas en conos dorados, girasoles y astromelias, con una caja de Ferrero Rocher. Flores y chocolate en un solo regalo.",
     includes: ["Rosas rojas", "3 girasoles", "Astromelias", "Caja de Ferrero Rocher", "Entrega en Cusco, con tarjeta de dedicatoria"],
-    image: "/real/ramo-rosas-girasoles-ferrero.jpg",
+    image: "/real/ramo-rosas-girasoles-ferrero-logo.jpg",
     badge: "Nuevo",
     price: 109, // darcy, 26 dic
   }),
@@ -348,7 +348,7 @@ export const realProductsDic27: RealProduct[] = [
     name: "20 Rosas y Peluche", occasion: "Amor, aniversario, declaración, sorpresa",
     description: "20 rosas rojas naturales con gypsophila, chocolate y un peluche con corazón «Te Amo». Un regalo premium para la persona especial en tu vida.",
     includes: ["20 rosas rojas naturales", "Gypsophila (nube)", "Chocolate", "Peluche con corazón «Te Amo»", "Papel coreano y cinta", "Entrega en Cusco, con tarjeta de dedicatoria"],
-    image: "/real/ramo-20-rosas-chocolate-peluche.jpg",
+    image: "/real/ramo-20-rosas-chocolate-peluche-logo.jpg",
     badge: "Nuevo",
     price: 149.9, // darcy, 27 dic
   }),
@@ -361,7 +361,7 @@ export const realProductsDic27b: RealProduct[] = [
     name: "Corona de Princesa", occasion: "Declaración, aniversario, pedir perdón, matrimonio",
     description: "50 rosas en dos tonos, rosa palo y blanco, con corona de princesa dorada, mariposas doradas, cinta rosada con escarcha y gypsophila alrededor. Decorado con amor: ideal para declarar tu amor, un aniversario, pedir perdón o pedir matrimonio.",
     includes: ["50 rosas naturales en dos tonos (rosa palo y blanco)", "Corona de princesa dorada", "2 mariposas doradas", "Cinta rosada con escarcha", "Gypsophila (nube) alrededor", "Papel coreano y lazo", "Entrega en Cusco, con tarjeta de dedicatoria"],
-    image: "/real/ramo-premium-50-rosas-corona.jpg",
+    image: "/real/ramo-premium-50-rosas-corona-logo.jpg",
     video: "/videos/marca/corona-cinturon-v5.mp4", // video de marca con voz de Zoe (IA), aprobado por darcy 27 dic
     badge: "Nuevo",
     price: 249.9, // darcy, 27 dic

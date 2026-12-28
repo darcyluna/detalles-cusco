@@ -320,6 +320,23 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 28 dic: todas las fotos de producto llevan el logo. Estas 5 no lo tenían
+    // (las originales se quedan porque el catálogo de Meta las usa).
+    key: "fotos-con-logo-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET image = replace(image, '.jpg', '-logo.jpg'), updated_at = now()
+         WHERE image = ANY($1::text[])`,
+        [[
+          "/real/caja-7-girasoles-osito-graduado.jpg",
+          "/real/ramo-20-rosas-chocolate-peluche.jpg",
+          "/real/ramo-20-rosas-rojas.jpg",
+          "/real/ramo-premium-50-rosas-corona.jpg",
+          "/real/ramo-rosas-girasoles-ferrero.jpg",
+        ]],
+      ),
+  },
+  {
     // darcy, 28 dic: video nuevo del Pingüino Enamorado (formato "Ramo protagonista").
     key: "pinguino-enamorado-video-nuevo-2026-12-28",
     run: () =>
