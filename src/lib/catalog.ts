@@ -1,3 +1,4 @@
+import { CANTIDADES } from "@/data/cantidades";
 import { query } from "@/lib/db";
 import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
@@ -27,6 +28,8 @@ export type Product = {
   priceOnRequest?: boolean;
   /** Unidades disponibles. undefined = sin límite; 0 = agotado. */
   stock?: number;
+  /** Qué lleva, con cantidades (fuente única de Finanzas, darcy 28 dic). */
+  resumen?: string;
 };
 
 type ProductRow = {
@@ -46,12 +49,14 @@ type ProductRow = {
 };
 
 function mapProduct(row: ProductRow): Product {
+  const cantidades = CANTIDADES[row.slug];
   return {
     id: row.id,
     slug: row.slug,
     categorySlug: row.category_slug,
     name: row.name,
-    description: row.description,
+    description: cantidades?.descripcion ?? row.description,
+    resumen: cantidades?.resumen,
     includes: typeof row.includes === "string" ? JSON.parse(row.includes) : row.includes,
     price: Number(row.price),
     compareAtPrice: row.compare_at_price != null ? Number(row.compare_at_price) : undefined,

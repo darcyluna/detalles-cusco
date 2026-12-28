@@ -408,7 +408,7 @@ async function buildUi(input: Record<string, unknown>, ui: ChatUi): Promise<Reco
         name: p.name,
         price: p.price,
         image: p.image,
-        summary: (p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
+        summary: (p.resumen || p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
         recomendado: i === 0,
       }))
       .sort((a, b) => a.price - b.price);
