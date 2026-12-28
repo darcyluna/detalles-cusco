@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 import HeroDeliveryVideo from "@/components/HeroDeliveryVideo";
-import { HERO_ENTREGA } from "@/data/entregas";
+import { HERO_ENTREGA, archivoEntrega } from "@/data/entregas";
 import { IconChat } from "@/components/icons";
 
 
@@ -17,8 +17,8 @@ export default function CinematicHero() {
       {/* Fondo desenfocado (solo computadora) */}
       <video
         className="absolute inset-0 -z-20 hidden h-full w-full scale-110 object-cover blur-2xl lg:block"
-        src={`/videos/entregas/${HERO_ENTREGA.id}.mp4`}
-        poster={`/entregas/${HERO_ENTREGA.id}.jpg`}
+        src={`/videos/entregas/${archivoEntrega(HERO_ENTREGA.id)}.mp4`}
+        poster={`/entregas/${archivoEntrega(HERO_ENTREGA.id)}.jpg`}
         autoPlay
         muted
         loop
@@ -32,8 +32,8 @@ export default function CinematicHero() {
         {/* Video principal: pantalla completa en celular, marco vertical en computadora */}
         <div className="relative -mx-4 h-[64svh] overflow-hidden lg:mx-auto lg:order-2 lg:aspect-[9/16] lg:h-[66vh] lg:max-h-[700px] lg:overflow-hidden lg:rounded-[2rem] lg:shadow-2xl lg:ring-1 lg:ring-white/30">
           <HeroDeliveryVideo
-            src={`/videos/entregas/${HERO_ENTREGA.id}.mp4`}
-            poster={`/entregas/${HERO_ENTREGA.id}.jpg`}
+            src={`/videos/entregas/${archivoEntrega(HERO_ENTREGA.id)}.mp4`}
+            poster={`/entregas/${archivoEntrega(HERO_ENTREGA.id)}.jpg`}
             label={`Video de una entrega real: ${HERO_ENTREGA.title}`}
           />
           {/* Oscurecido para leer el texto en celular */}

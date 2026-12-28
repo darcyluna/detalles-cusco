@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { archivoEntrega } from "@/data/entregas";
 
 // Clips cortos y sin sonido de entregas reales ya publicadas (personas que
 // autorizaron su imagen). Hechos desde public/videos/entregas/ en 540x960.
@@ -30,8 +31,8 @@ export default function HeroDeliveriesCollage() {
       {CLIPS.map((id, i) => (
         <div key={id} className={`relative aspect-[9/16] overflow-hidden ${i >= 5 ? "hidden" : i >= 3 ? "hidden md:block" : ""}`}>
           <video
-            src={`/videos/portada/${id}.mp4`}
-            poster={`/portada/${id}.jpg`}
+            src={`/videos/portada/${archivoEntrega(id)}.mp4`}
+            poster={`/portada/${archivoEntrega(id)}.jpg`}
             muted
             loop
             playsInline

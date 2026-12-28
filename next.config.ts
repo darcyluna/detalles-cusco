@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
       { source: "/producto/ramo-panda-girasoles", destination: "/ramo-con-peluche", permanent: true },
       { source: "/producto/ramo-eterno-happy-birthday", destination: "/rosas-eternas", permanent: true },
       { source: "/producto/cesta-navidena-de-lujo", destination: "/", permanent: true },
+      // Videos de entregas rehechos en formato "Ramo protagonista" (28 dic): los enlaces viejos
+      // que SofIA ya mandó llevan a la versión nueva.
+      ...["caja-peluche-26dic", "dos-ramos-24dic", "dos-ramos", "globo-cumpleanos-18dic", "graduacion",
+        "ramo-ferrero-24dic", "ramo-gerbera-26dic", "ramo-rosas-27dic", "rosas-puesto-18dic", "sorpresa"].map((id) => ({
+        source: `/videos/entregas/${id}.mp4`,
+        destination: `/videos/entregas/${id}-protagonista.mp4`,
+        permanent: false,
+      })),
     ];
   },
   images: {

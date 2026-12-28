@@ -7,7 +7,7 @@
 export type Entrega = {
   id: string;
   kind: "video" | "foto";
-  /** Video: /videos/entregas/<id>.mp4. Foto o póster: /entregas/<id>.jpg */
+  /** Video: /videos/entregas/<archivo>.mp4. Foto o póster: /entregas/<archivo>.jpg (ver archivoEntrega). */
   title: string;
   caption: string;
   /** La voz del video es generada con IA (se indica en pantalla). */
@@ -97,14 +97,19 @@ export const ENTREGAS: Entrega[] = [
     title: "Dos ramos, una visita",
     caption: "Girasoles y rosas rosadas, en la puerta indicada",
   },
-  {
-    id: "rosas-girasoles",
-    date: "2026-12-17",
-    kind: "foto",
-    title: "Rosas y girasoles",
-    caption: "Entregado en la puerta de su casa",
-  },
 ];
+
+/**
+ * Nombre del archivo de cada entrega. Las 10 se rehicieron en el formato "Ramo protagonista"
+ * (darcy, 28 dic) con nombre nuevo para que no quede la versión vieja en caché.
+ */
+const PROTAGONISTA = new Set([
+  "caja-peluche-26dic", "dos-ramos-24dic", "dos-ramos", "globo-cumpleanos-18dic", "graduacion",
+  "ramo-ferrero-24dic", "ramo-gerbera-26dic", "ramo-rosas-27dic", "rosas-puesto-18dic", "sorpresa",
+]);
+export function archivoEntrega(id: string) {
+  return PROTAGONISTA.has(id) ? `${id}-protagonista` : id;
+}
 
 /** Video de la portada (con voz en off). */
 export const HERO_ENTREGA = ENTREGAS.find((e) => e.id === "graduacion") ?? ENTREGAS[0];
