@@ -1,4 +1,5 @@
 import { pool, query } from "@/lib/db";
+import { PEDIDOS_PRUEBA } from "@/lib/pedidos-prueba";
 import { upsertCustomer } from "@/lib/customers";
 
 export type OrderItem = {
@@ -265,7 +266,7 @@ export async function updateOrderStatus(id: string, status: Order["status"]): Pr
 }
 
 export async function listOrders(): Promise<Order[]> {
-  const orderRows = await query<OrderRow>("SELECT * FROM orders ORDER BY created_at");
+  const orderRows = await query<OrderRow>("SELECT * FROM orders WHERE id <> ALL($1::text[]) ORDER BY created_at", [PEDIDOS_PRUEBA]);
   const itemRows = await query<OrderItemRow>("SELECT * FROM order_items");
 
   return orderRows.map((row) => {
