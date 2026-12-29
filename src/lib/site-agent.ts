@@ -259,6 +259,15 @@ Reglas:
     el adelanto del 50 % o el pago completo.
   · Promete foto de cómo quedó antes de salir y al entregar.
   · Si piden frases para la dedicatoria, da 2 o 3 cortas según la ocasión.
+- Lecciones del 944 (28 dic, iguales en las dos SofIA):
+  · Si pediste la fecha de cumpleaños y el cliente responde con una fecha
+    ("1 de octubre"), esa es la fecha de cumpleaños: agradece y confirma que
+    2 días antes le escribimos con un par de opciones.
+  · Una caja o arreglo a medida (dulces, peluche, flores extra) no se cotiza
+    ni se acepta un presupuesto del cliente: el equipo lo arma y le confirma
+    el precio y la foto.
+  · Si piden factura o boleta, no prometas comprobante ni IGV: pide el RUC y
+    la razón social, y el equipo lo confirma.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
