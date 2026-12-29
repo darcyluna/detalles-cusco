@@ -247,7 +247,11 @@ export const ORDER_STATUSES = ["nuevo", "en_preparacion", "en_camino", "entregad
 /** Estados en los que el pedido ya descontó stock (pago visto y en marcha). */
 const RESERVES_STOCK: Order["status"][] = ["en_preparacion", "en_camino", "entregado"];
 
-export async function updateOrderStatus(id: string, status: Order["status"]): Promise<void> {
+export async function updateOrderStatus(
+  id: string,
+  status: Order["status"],
+  opts: { stock?: boolean } = {}
+): Promise<void> {
   const prev = await query<{ status: Order["status"] }>("SELECT status FROM orders WHERE id = $1", [id]);
   await query("UPDATE orders SET status = $2 WHERE id = $1", [id, status]);
 
@@ -255,7 +259,7 @@ export async function updateOrderStatus(id: string, status: Order["status"]): Pr
   // (o más allá) y se devuelve si el pedido se cancela o vuelve a "nuevo".
   const wasReserved = prev[0] ? RESERVES_STOCK.includes(prev[0].status) : false;
   const isReserved = RESERVES_STOCK.includes(status);
-  if (wasReserved !== isReserved) {
+  if (opts.stock !== false && wasReserved !== isReserved) {
     await query(
       `UPDATE products p SET stock = GREATEST(0, p.stock ${isReserved ? "-" : "+"} i.qty), updated_at = now()
          FROM (SELECT product_slug, SUM(quantity)::int AS qty FROM order_items WHERE order_id = $1 GROUP BY product_slug) i
