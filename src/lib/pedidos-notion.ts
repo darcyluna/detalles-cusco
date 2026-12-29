@@ -19,7 +19,11 @@ export type PedidoResumen = {
 
 export type Decisiones = {
   meta: number;
+  /** Mes actual (AAAA-MM, hora de Lima). */
+  mes: string;
   pagadas: number;
+  /** Las ventas que suman a la meta, de la más nueva a la más antigua. */
+  ventas: PedidoResumen[];
   porVerificar: PedidoResumen[];
   pendientes: PedidoResumen[];
   canalesMes: { canal: string; ventas: number; monto: number }[];
@@ -101,7 +105,9 @@ export async function getDecisiones(now: Date = new Date()): Promise<Decisiones 
     });
     return {
       meta: 100,
+      mes: monthKey,
       pagadas: pagadas.length,
+      ventas: [...pagadas].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.codigo.localeCompare(a.codigo)).map(resumen),
       porVerificar: rows.filter((r) => r.pago === "Por verificar" && r.monto > 0 && !r.noCuenta).map(resumen),
       pendientes: rows
         .filter((r) => ["Confirmado", "Armando", "En camino"].includes(r.estado))

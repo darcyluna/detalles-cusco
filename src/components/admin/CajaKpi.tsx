@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { CajaVenta } from "@/lib/caja-ventas";
+import { PanelModal } from "@/components/admin/DetalleCard";
 
 const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const dia = (key: string) =>
@@ -72,21 +73,11 @@ export function CajaKpi({
         <p className="mt-1 text-[11px] font-semibold text-brand-teal">Ver detalle ›</p>
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setOpen(false)}>
-          <div
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="font-display text-lg font-bold text-brand-teal">{titulo}</h3>
-                <p className="text-xs text-foreground/55">Pagado, sin delivery (Caja) · {soles(total)} · {ventas.length} venta{ventas.length === 1 ? "" : "s"}</p>
-              </div>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-2 py-1 text-sm text-foreground/60 hover:bg-black/5" aria-label="Cerrar">
-                ✕
-              </button>
-            </div>
-
+        <PanelModal
+          titulo={titulo}
+          sub={<>Pagado, sin delivery (Caja) · {soles(total)} · {ventas.length} venta{ventas.length === 1 ? "" : "s"}</>}
+          onClose={() => setOpen(false)}
+        >
             {rows.length === 0 ? (
               <p className="mt-6 text-sm text-foreground/60">Todavía no hay ventas pagadas en este periodo.</p>
             ) : (
@@ -126,8 +117,8 @@ export function CajaKpi({
                       {productos.map((p) => (
                         <tr key={p.product} className="border-t border-black/5">
                           <td className="py-1.5 pr-2">{p.product}</td>
-                          <td className="py-1.5 text-right tabular-nums">{p.count}</td>
-                          <td className="py-1.5 text-right tabular-nums">{soles(p.total)}</td>
+                          <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{p.count}</td>
+                          <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{soles(p.total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -149,7 +140,7 @@ export function CajaKpi({
                             {v.medios.size > 0 && <span className="block text-[11px] text-foreground/50">{[...v.medios].join(" + ")}</span>}
                           </td>
                           <td className="py-1.5 pr-2 text-xs capitalize text-foreground/60">{dia(v.day)}</td>
-                          <td className="py-1.5 text-right tabular-nums">{soles(v.total)}</td>
+                          <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{soles(v.total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -157,8 +148,7 @@ export function CajaKpi({
                 )}
               </>
             )}
-          </div>
-        </div>
+        </PanelModal>
       )}
     </>
   );
