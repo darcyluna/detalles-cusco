@@ -42,7 +42,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-black/5 bg-white p-4 shadow-sm ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-black/5 bg-white p-4 shadow-sm ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground/50">{title}</h2>
         <div className="flex items-center gap-3">
@@ -140,7 +140,7 @@ export function KpiRow({
   return (
     <section className="space-y-2">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Web y operación · pedidos de la tienda en línea</h2>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 [&>*]:min-w-0">
         {!caja && (
           <>
             <KpiDetalle label="Pedidos web del mes" value={soles(m.monthRevenue)} sub="Con delivery, sin confirmar pago" tone="brand" titulo="Pedidos web de este mes">

@@ -56,10 +56,10 @@ export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVen
   return (
     <section className="space-y-2">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-coral-dark">Para decidir hoy · toca cada tarjeta para ver su detalle</h2>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 [&>*]:min-w-0">
         {caja && (
           <>
-            <CajaKpi label="Ventas hoy" value={entero(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} titulo="Productos vendidos hoy" rows={caja.rows.filter((r) => r.day === caja.todayKey)} detalle="productos" tone="brand" />
+            <CajaKpi label="Ventas hoy" value={entero(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} titulo="Ventas de hoy" rows={caja.rows.filter((r) => r.day === caja.todayKey)} detalle="hoy" tone="brand" />
             <CajaKpi label="Ventas del mes" value={entero(caja.month)} sub={change ?? "Pagado, sin delivery (Caja)"} titulo="Productos vendidos este mes" rows={caja.rows} detalle="productos" tone="brand" />
             <CajaKpi label="Ticket promedio" value={entero(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} titulo="Ventas del mes, de mayor a menor" rows={caja.rows} detalle="ventas" />
             <CajaKpi label="Producto que más deja" value={top ? top.product : "Sin ventas"} sub={top ? `${entero(top.total)} · ${top.count} venta${top.count === 1 ? "" : "s"} este mes` : undefined} titulo="Qué productos dejaron más este mes" rows={caja.rows} detalle="productos" />

@@ -81,7 +81,7 @@ export default function OrdersKanban({ initialOrders }: { initialOrders: Order[]
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 [&>*]:min-w-0">
       {COLUMNS.map((col) => {
         const all = orders.filter((o) => o.status === col.status);
         // Las columnas cerradas crecen sin fin: se muestran solo las más recientes salvo que se expandan.

@@ -8,7 +8,7 @@ const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDi
 const dia = (key: string) =>
   new Date(`${key}T12:00:00Z`).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
-export type Detalle = "productos" | "ventas";
+export type Detalle = "productos" | "ventas" | "hoy";
 
 /** Agrupa cobros por producto: adelanto y saldo de un pedido cuentan como una venta. */
 function porProducto(rows: CajaVenta[]) {
@@ -23,9 +23,9 @@ function porProducto(rows: CajaVenta[]) {
 }
 
 function porVenta(rows: CajaVenta[]) {
-  const map = new Map<string, { product: string; day: string; total: number; medios: Set<string> }>();
+  const map = new Map<string, { product: string; day: string; total: number; medios: Set<string>; celular?: string }>();
   for (const r of rows) {
-    const e = map.get(r.sale) ?? { product: r.product, day: r.day, total: 0, medios: new Set<string>() };
+    const e = map.get(r.sale) ?? { product: r.product, day: r.day, total: 0, medios: new Set<string>(), celular: r.celular };
     e.total += r.amount;
     if (r.medio) e.medios.add(r.medio);
     if (r.day > e.day) e.day = r.day;
@@ -68,7 +68,7 @@ export function CajaKpi({
         className="rounded-2xl border border-black/5 bg-white p-4 text-left shadow-sm transition hover:border-brand-teal/40 hover:shadow"
       >
         <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">{label}</p>
-        <p className={`mt-1 text-2xl font-bold tabular-nums ${tone === "brand" ? "text-brand-teal" : "text-foreground"}`}>{value}</p>
+        <p className={`mt-1 break-words text-2xl font-bold tabular-nums ${tone === "brand" ? "text-brand-teal" : "text-foreground"}`}>{value}</p>
         {sub && <p className="mt-0.5 text-xs text-foreground/55">{sub}</p>}
         <p className="mt-1 text-[11px] font-semibold text-brand-teal">Ver detalle ›</p>
       </button>
@@ -104,7 +104,20 @@ export function CajaKpi({
                   )}
                 </div>
 
-                {detalle === "productos" ? (
+                {detalle === "hoy" ? (
+                  <ol className="mt-4 divide-y divide-black/5">
+                    {ventas.map((v, i) => (
+                      <li key={i} className="flex items-start justify-between gap-3 py-2">
+                        <span>
+                          <span className="font-semibold tabular-nums">{i + 1}.</span> {v.product}{" "}
+                          <span className="whitespace-nowrap text-foreground/70">({v.celular ?? "sin celular"})</span>
+                          {v.medios.size > 0 && <span className="block text-[11px] text-foreground/50">{[...v.medios].join(" + ")}</span>}
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap tabular-nums">{soles(v.total)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : detalle === "productos" ? (
                   <table className="mt-4 w-full text-sm">
                     <thead>
                       <tr className="text-left text-[11px] uppercase tracking-wider text-foreground/50">

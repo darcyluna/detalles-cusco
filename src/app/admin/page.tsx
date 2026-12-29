@@ -85,30 +85,30 @@ async function AdminContent() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5">
+      <div className="mx-auto max-w-[1400px] min-w-0 space-y-4 overflow-x-hidden px-4 py-5">
         <DecisionesRow d={decisiones} caja={caja} />
         <KpiRow m={m} caja={caja} orders={orders} customers={customers} />
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <DeliveriesCard m={m} />
           <AttentionCard m={m} />
           <SalesChart m={m} orders={orders} />
           <StatusPipeline m={m} orders={orders} />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
           <TopProducts m={m} orders={orders} />
           <ZonesAndChannels m={m} orders={orders} />
         </div>
 
-        <div id="mapa" className="grid scroll-mt-4 gap-4 lg:grid-cols-3">
+        <div id="mapa" className="grid scroll-mt-4 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <Card title="Mapa de entregas" className="lg:col-span-2">
             <DeliveryMap points={g.points} zones={g.zones} todayKey={m.todayKey} />
           </Card>
           <StrategyInsights g={g} />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <div className="lg:col-span-2">
             <ZonesTable g={g} />
           </div>

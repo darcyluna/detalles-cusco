@@ -70,7 +70,7 @@ export function DetalleCard({
         className="rounded-2xl border border-black/5 bg-white p-4 text-left shadow-sm transition hover:border-brand-teal/40 hover:shadow"
       >
         <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">{label}</p>
-        <p className={`mt-1 text-2xl font-bold tabular-nums ${color}`}>{value}</p>
+        <p className={`mt-1 break-words text-2xl font-bold tabular-nums ${color}`}>{value}</p>
         {sub && <p className="mt-0.5 text-xs text-foreground/55">{sub}</p>}
         <p className="mt-1 text-[11px] font-semibold text-brand-teal">Ver detalle ›</p>
       </button>
