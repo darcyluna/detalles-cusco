@@ -57,6 +57,8 @@ const STORAGE_KEY = "detalles-cusco-sofia-v2";
 const ES_31DIC =
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", month: "2-digit", day: "2-digit" }).format(new Date()) === "12-31";
 const OCASION_NUDGE = `¿Para qué ocasión es el detalle? 😊\n🛵 ${ES_31DIC ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`;
+const DATOS_TRAS_CAPTURA =
+  "¡Recibimos tu captura! 🙌 Para programar tu pedido, pásame en un solo mensaje: nombre y celular de quien recibe, dirección con referencia (o recojo en tienda), día y hora, la dedicatoria, de parte de quién (o anónimo) y si es sorpresa.";
 const OCASION_BOTONES = [
   "Amor y aniversario", "Declaración de amor", "Cumpleaños", "Para mamá", "Graduación",
   "Agradecimiento", "Para una amiga", "Para él", "Girasoles", "Ver más opciones",
@@ -89,7 +91,7 @@ function historyText(m: ChatMessage) {
   }
   if (m.extras?.length) extra.push(`[Ofrecí extras: ${m.extras.map((e) => `${e.name} (${e.id}) ${soles(e.price)}`).join("; ")}]`);
   if (m.summary) extra.push(`[Resumen mostrado: ${m.summary.rows.join(" | ")} | Total ${soles(m.summary.total)}]`);
-  if (m.order) extra.push(`[Pedido registrado: ${m.order.id}, total ${soles(m.order.total)}]`);
+  if (m.order) extra.push(`[Pedido registrado: ${m.order.id} · clave ${m.order.token}, total ${soles(m.order.total)}]`);
   return [m.content, ...extra].filter(Boolean).join("\n");
 }
 
@@ -235,6 +237,8 @@ export default function SiteChatWidget() {
       const res = await fetch("/api/site-chat/voucher", { method: "POST", body: form });
       const data = await res.json();
       setUploads((u) => ({ ...u, [order.id]: res.ok ? "ok" : data.error ?? "No se pudo subir, intenta otra vez." }));
+      // darcy, 28 dic noche (igual que el 944): los datos de entrega se piden recién tras la captura.
+      if (res.ok) setMessages((prev) => [...prev, { role: "assistant", content: DATOS_TRAS_CAPTURA }]);
     } catch {
       setUploads((u) => ({ ...u, [order.id]: "No se pudo subir, intenta otra vez." }));
     }
@@ -417,7 +421,7 @@ export default function SiteChatWidget() {
                     <p className="mt-2.5 rounded-xl bg-[#f3f3f3] p-2.5 text-[13px]">Este pedido fue cancelado. Escríbenos por WhatsApp si tienes dudas.</p>
                   ) : uploads[m.order.id] === "ok" || payStatus[m.order.id] === "por_verificar" ? (
                     <p className="mt-2.5 rounded-xl bg-brand-teal/10 p-2.5 text-[13px] text-brand-teal">
-                      ¡Recibimos tu captura! 🙌 Revisa el resumen de arriba: producto, dedicatoria, quién recibe, fecha, hora, dirección y total. ¿Está todo correcto? Si algo cambia, escríbeme aquí.
+                      ¡Recibimos tu captura! 🙌
                     </p>
                   ) : (
                     <label className="mt-2.5 flex h-[46px] cursor-pointer items-center justify-center rounded-[14px] bg-brand-coral text-sm font-semibold text-white">
