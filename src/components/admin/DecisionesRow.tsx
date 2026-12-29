@@ -35,7 +35,8 @@ const entero = (n: number) => `S/ ${n.toLocaleString("es-PE", { maximumFractionD
  * Lo primero del panel (darcy, 29 dic): los indicadores para decidir, todos con detalle al tocarlos.
  * Ventas = Caja (pagado, sin delivery). Meta, pagos, entregas y canal = Pedidos (lo que anota Sofía).
  */
-export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVentas | null }) {
+export function DecisionesRow({ d, caja, esHoy = true }: { d: Decisiones | null; caja: CajaVentas | null; esHoy?: boolean }) {
+  const diaTxt = caja && !esHoy ? new Date(`${caja.todayKey}T12:00:00Z`).toLocaleDateString("es-PE", { day: "numeric", month: "short", timeZone: "UTC" }) : "";
   if (!d && !caja) return null;
   const change =
     caja?.monthChange == null
@@ -44,12 +45,12 @@ export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVen
   const top = caja ? masVendidos(caja.rows) : [];
   return (
     <section className="space-y-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-coral-dark">Para decidir hoy · toca cada tarjeta para ver su detalle</h2>
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-coral-dark">{esHoy ? "Para decidir hoy" : `Así estaba el ${diaTxt}`} · toca cada tarjeta para ver su detalle</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 [&>*]:min-w-0">
         {caja && (
           <>
-            <CajaKpi label="Ventas hoy" value={entero(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} titulo="Ventas de hoy" rows={caja.rows.filter((r) => r.day === caja.todayKey)} detalle="hoy" tone="brand" />
-            <CajaKpi label="Ventas del mes" value={entero(caja.month)} sub={change ?? "Pagado, sin delivery (Caja)"} titulo="Productos vendidos este mes" rows={caja.rows} detalle="productos" tone="brand" />
+            <CajaKpi label={esHoy ? "Ventas hoy" : `Ventas del ${diaTxt}`} value={entero(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} titulo={esHoy ? "Ventas de hoy" : `Ventas del ${diaTxt}`} rows={caja.rows.filter((r) => r.day === caja.todayKey)} detalle="hoy" tone="brand" />
+            <CajaKpi label={esHoy ? "Ventas del mes" : `Mes hasta el ${diaTxt}`} value={entero(caja.month)} sub={change ?? "Pagado, sin delivery (Caja)"} titulo="Productos vendidos este mes" rows={caja.rows} detalle="productos" tone="brand" />
             <VentasPorDia rows={caja.rows} />
             <CajaKpi label="Ticket promedio" value={entero(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} titulo="Ventas del mes, de mayor a menor" rows={caja.rows} detalle="ventas" />
             <CajaKpi
@@ -66,13 +67,14 @@ export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVen
             />
           </>
         )}
-        {d && <DecisionesCards d={d} />}
+        {d && <DecisionesCards d={d} esHoy={esHoy} />}
       </div>
     </section>
   );
 }
 
-function DecisionesCards({ d }: { d: Decisiones }) {
+function DecisionesCards({ d, esHoy }: { d: Decisiones; esHoy: boolean }) {
+  const actual = esHoy ? "" : " (hoy)";
   const avance = Math.min(100, Math.round((d.pagadas / d.meta) * 100));
   const porVerificarTotal = d.porVerificar.reduce((s, p) => s + p.monto, 0);
   const canalTop = d.canalesMes[0];
@@ -89,7 +91,7 @@ function DecisionesCards({ d }: { d: Decisiones }) {
         <Lista items={d.ventas} vacio="Todavía no hay ventas pagadas." />
       </DetalleCard>
       <DetalleCard
-        label="Pagos por confirmar"
+        label={`Pagos por confirmar${actual}`}
         value={d.porVerificar.length}
         sub={d.porVerificar.length ? `${soles(porVerificarTotal)} por revisar en Yape` : "Todo confirmado"}
         titulo="Pagos por confirmar en Yape o Plin"
@@ -98,7 +100,7 @@ function DecisionesCards({ d }: { d: Decisiones }) {
         <Lista items={d.porVerificar} vacio="No hay pagos por confirmar." />
       </DetalleCard>
       <DetalleCard
-        label="Entregas pendientes"
+        label={`Entregas pendientes${actual}`}
         value={d.pendientes.length}
         sub={d.pendientes[0] ? `Próxima: ${dia(d.pendientes[0].fecha)}` : "Nada pendiente"}
         titulo="Entregas por hacer"
