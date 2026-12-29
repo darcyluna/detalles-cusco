@@ -86,19 +86,19 @@ async function AdminContent() {
       </div>
 
       <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5">
-        <KpiRow m={m} caja={caja} />
-        {decisiones && <DecisionesRow d={decisiones} />}
+        <DecisionesRow d={decisiones} caja={caja} />
+        <KpiRow m={m} caja={caja} orders={orders} customers={customers} />
 
         <div className="grid gap-4 lg:grid-cols-3">
           <DeliveriesCard m={m} />
           <AttentionCard m={m} />
-          <SalesChart m={m} />
-          <StatusPipeline m={m} />
+          <SalesChart m={m} orders={orders} />
+          <StatusPipeline m={m} orders={orders} />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <TopProducts m={m} />
-          <ZonesAndChannels m={m} />
+          <TopProducts m={m} orders={orders} />
+          <ZonesAndChannels m={m} orders={orders} />
         </div>
 
         <div id="mapa" className="grid scroll-mt-4 gap-4 lg:grid-cols-3">

@@ -1,5 +1,7 @@
 import type { Decisiones, PedidoResumen } from "@/lib/pedidos-notion";
 import { DetalleCard } from "@/components/admin/DetalleCard";
+import { CajaKpi } from "@/components/admin/CajaKpi";
+import type { CajaVentas } from "@/lib/caja-ventas";
 
 const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const dia = (key: string) =>
@@ -19,20 +21,62 @@ function Lista({ items, vacio, conEntrega }: { items: PedidoResumen[]; vacio: st
               {conEntrega ? [dia(p.fecha), p.hora, p.distrito].filter(Boolean).join(" · ") : [dia(p.fecha), p.canal].join(" · ")}
             </p>
           </div>
-          <span className="tabular-nums">{soles(p.monto)}</span>
+          <span className="shrink-0 whitespace-nowrap tabular-nums">{soles(p.monto)}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Tarjetas para decidir, leídas en vivo de lo que registra Sofía en Notion (Pedidos). */
-export function DecisionesRow({ d }: { d: Decisiones }) {
+const entero = (n: number) => `S/ ${n.toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
+
+/** Productos que más dinero dejaron (Caja), para la tarjeta de arriba. */
+function topProducto(caja: CajaVentas) {
+  const map = new Map<string, { total: number; sales: Set<string> }>();
+  for (const r of caja.rows) {
+    const e = map.get(r.product) ?? { total: 0, sales: new Set<string>() };
+    e.total += r.amount;
+    e.sales.add(r.sale);
+    map.set(r.product, e);
+  }
+  return [...map.entries()].map(([product, e]) => ({ product, total: e.total, count: e.sales.size })).sort((a, b) => b.total - a.total)[0];
+}
+
+/**
+ * Lo primero del panel (darcy, 29 dic): los indicadores para decidir, todos con detalle al tocarlos.
+ * Ventas = Caja (pagado, sin delivery). Meta, pagos, entregas y canal = Pedidos (lo que anota Sofía).
+ */
+export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVentas | null }) {
+  if (!d && !caja) return null;
+  const change =
+    caja?.monthChange == null
+      ? null
+      : `${caja.monthChange >= 0 ? "▲" : "▼"} ${Math.abs(caja.monthChange * 100).toFixed(0)}% vs. mismo tramo del mes pasado`;
+  const top = caja ? topProducto(caja) : undefined;
+  return (
+    <section className="space-y-2">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-coral-dark">Para decidir hoy · toca cada tarjeta para ver su detalle</h2>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {caja && (
+          <>
+            <CajaKpi label="Ventas hoy" value={entero(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} titulo="Productos vendidos hoy" rows={caja.rows.filter((r) => r.day === caja.todayKey)} detalle="productos" tone="brand" />
+            <CajaKpi label="Ventas del mes" value={entero(caja.month)} sub={change ?? "Pagado, sin delivery (Caja)"} titulo="Productos vendidos este mes" rows={caja.rows} detalle="productos" tone="brand" />
+            <CajaKpi label="Ticket promedio" value={entero(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} titulo="Ventas del mes, de mayor a menor" rows={caja.rows} detalle="ventas" />
+            <CajaKpi label="Producto que más deja" value={top ? top.product : "Sin ventas"} sub={top ? `${entero(top.total)} · ${top.count} venta${top.count === 1 ? "" : "s"} este mes` : undefined} titulo="Qué productos dejaron más este mes" rows={caja.rows} detalle="productos" />
+          </>
+        )}
+        {d && <DecisionesCards d={d} />}
+      </div>
+    </section>
+  );
+}
+
+function DecisionesCards({ d }: { d: Decisiones }) {
   const avance = Math.min(100, Math.round((d.pagadas / d.meta) * 100));
   const porVerificarTotal = d.porVerificar.reduce((s, p) => s + p.monto, 0);
   const canalTop = d.canalesMes[0];
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <>
       <DetalleCard label="Meta de 100 ventas" value={`${d.pagadas} / ${d.meta}`} sub={`${avance} % · ventas pagadas del 944`} titulo="Avance hacia las 100 ventas" tone="brand">
         <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
           <div className="h-full rounded-full bg-brand-teal" style={{ width: `${avance}%` }} />
@@ -40,6 +84,8 @@ export function DecisionesRow({ d }: { d: Decisiones }) {
         <p className="mt-3 text-foreground/70">
           Van {d.pagadas} ventas pagadas por el WhatsApp 944. Faltan {Math.max(0, d.meta - d.pagadas)} para encender el piso 2.
         </p>
+        <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Ventas que suman</p>
+        <Lista items={d.ventas} vacio="Todavía no hay ventas pagadas." />
       </DetalleCard>
       <DetalleCard
         label="Pagos por confirmar"
@@ -71,8 +117,8 @@ export function DecisionesRow({ d }: { d: Decisiones }) {
               {d.canalesMes.map((c) => (
                 <tr key={c.canal} className="border-t border-black/5 first:border-0">
                   <td className="py-1.5">{c.canal}</td>
-                  <td className="py-1.5 text-right tabular-nums">{c.ventas}</td>
-                  <td className="py-1.5 text-right tabular-nums">{soles(c.monto)}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{c.ventas}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{soles(c.monto)}</td>
                 </tr>
               ))}
             </tbody>
@@ -81,7 +127,13 @@ export function DecisionesRow({ d }: { d: Decisiones }) {
           <p className="text-foreground/60">Aún no hay ventas pagadas este mes.</p>
         )}
         <p className="mt-3 text-xs text-foreground/50">Según la columna «Canal de origen» de Pedidos, que anota Sofía.</p>
+        {d.canalesMes.map((c) => (
+          <div key={c.canal} className="mt-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">{c.canal}</p>
+            <Lista items={d.ventas.filter((v) => v.canal === c.canal && v.fecha.startsWith(d.mes))} vacio="Sin ventas." />
+          </div>
+        ))}
       </DetalleCard>
-    </div>
+    </>
   );
 }
