@@ -66,7 +66,8 @@ export async function getDecisiones(now: Date = new Date()): Promise<Decisiones 
       cursor = res.has_more ? res.next_cursor ?? undefined : undefined;
     } while (cursor);
 
-    const monthKey = cuscoDateKey(now).slice(0, 7);
+    const dayKey = cuscoDateKey(now);
+    const monthKey = dayKey.slice(0, 7);
     const rows = pages.map((p) => {
       const pr = p.properties;
       const titulo = texto(pr["Pedido"]);
@@ -91,7 +92,8 @@ export async function getDecisiones(now: Date = new Date()): Promise<Decisiones 
     // Meta de 100: solo ventas pagadas del 944 (códigos WA-).
     // Los primeros pedidos (antes de la columna "Estado de pago") cuentan si se entregaron.
     const wa = rows.filter((r) => r.codigo.startsWith("WA-") && !r.noCuenta);
-    const pagadas = wa.filter((r) => r.pago === "Pagado" || (!r.pago && r.estado === "Entregado"));
+    // Con otra fecha elegida en el panel: solo lo vendido hasta ese día (sin fecha = se cuenta).
+    const pagadas = wa.filter((r) => (r.pago === "Pagado" || (!r.pago && r.estado === "Entregado")) && (!r.fecha || r.fecha <= dayKey));
     const canales = new Map<string, { ventas: number; monto: number }>();
     for (const r of pagadas.filter((x) => x.fecha.startsWith(monthKey))) {
       const c = canales.get(r.canal) ?? { ventas: 0, monto: 0 };

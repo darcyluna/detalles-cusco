@@ -12,7 +12,8 @@ import OrdersKanban from "@/components/admin/OrdersKanban";
 import CustomersPanel from "@/components/admin/CustomersPanel";
 import RemindersPanel from "@/components/admin/RemindersPanel";
 import DraggableDashboard from "@/components/admin/DraggableDashboard";
-import { computeDashboardMetrics } from "@/lib/admin-metrics";
+import { computeDashboardMetrics, cuscoDateKey } from "@/lib/admin-metrics";
+import { FechaPanel } from "@/components/admin/FechaPanel";
 import {
   KpiRow,
   SalesChart,
@@ -29,30 +30,38 @@ import {
 import { computeGeoInsights } from "@/lib/admin-geo";
 import DeliveryMap from "@/components/admin/DeliveryMap";
 
-export default function AdminPage() {
+export default function AdminPage({ searchParams }: { searchParams: Promise<{ fecha?: string }> }) {
   return (
     <Suspense fallback={<div className="px-4 py-10 text-center text-foreground/60">Cargando...</div>}>
-      <AdminContent />
+      <AdminContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AdminContent() {
+async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: string }> }) {
   const authed = await isAdminAuthenticated();
   if (!authed) redirect("/admin/login");
+
+  // darcy (29 dic): una fecha para todo el panel. Sin fecha = hoy (hora de Lima).
+  const hoyKey = cuscoDateKey(new Date());
+  const pedida = (await searchParams).fecha ?? "";
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(pedida) && pedida < hoyKey ? pedida : hoyKey;
+  const esHoy = fecha === hoyKey;
+  // Mediodía de Lima de ese día (o ahora mismo si es hoy).
+  const now = esHoy ? new Date() : new Date(`${fecha}T17:00:00Z`);
 
   const [orders, specialDates, customers, caja, decisiones] = await Promise.all([
     listOrders(),
     listSpecialDates(),
     listCustomers(),
-    getCajaVentas(),
-    getDecisiones(),
+    getCajaVentas(now),
+    getDecisiones(now),
   ]);
 
   const sortedOrders = [...orders].reverse();
-  const m = computeDashboardMetrics(orders, customers, specialDates);
+  const m = computeDashboardMetrics(orders, customers, specialDates, now);
   const g = computeGeoInsights(orders);
-  const todayLabel = new Date().toLocaleDateString("es-PE", {
+  const todayLabel = now.toLocaleDateString("es-PE", {
     timeZone: "America/Lima",
     weekday: "long",
     day: "numeric",
@@ -86,7 +95,8 @@ async function AdminContent() {
       </div>
 
       <div className="mx-auto max-w-[1400px] min-w-0 space-y-4 overflow-x-hidden px-4 py-5">
-        <DecisionesRow d={decisiones} caja={caja} />
+        <FechaPanel fecha={fecha} hoy={hoyKey} />
+        <DecisionesRow d={decisiones} caja={caja} esHoy={esHoy} />
         <KpiRow m={m} caja={caja} orders={orders} customers={customers} />
 
         <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
