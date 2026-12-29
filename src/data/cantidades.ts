@@ -1,10 +1,10 @@
 /**
  * Cuántas flores lleva cada producto (darcy, 28 dic). Copia de
- * /mnt/project-files/finanzas/descripciones-con-cantidades.json, actualizado 2026-12-28 (confirmaciones de darcy, 23:34 UTC).
+ * /mnt/project-files/finanzas/descripciones-con-cantidades.json, actualizado 2026-12-29 (agregado Jardín Rosado).
  * Solo productos con todo confirmado (igual que el 944); los demás conservan su texto. Se regenera con
  * /mnt/project-files/web/cantidades/generar.py. No editar a mano.
  */
-export const CANTIDADES_VERSION = "2026-12-28 (confirmaciones de darcy, 23:34 UTC)";
+export const CANTIDADES_VERSION = "2026-12-29 (agregado Jard\u00edn Rosado)";
 export const CANTIDADES: Record<string, { resumen: string; descripcion: string }> = {
   "ramo-girasol-rosas-rojas": {
     "resumen": "1 girasol, 5 rosas rojas y 3 astromelias",
@@ -153,5 +153,9 @@ export const CANTIDADES: Record<string, { resumen: string; descripcion: string }
   "ramo-premium-50-rosas-corona": {
     "resumen": "50 rosas con corona y 2 mariposas",
     "descripcion": "50 rosas naturales en dos tonos (rosa palo y blanco) con corona de princesa dorada, 2 mariposas, cinta con escarcha y gypsophila."
+  },
+  "ramo-jardin-rosado": {
+    "resumen": "6 rosas rosadas, 3 gerberas, claveles y lilas",
+    "descripcion": "Ramo de 6 rosas rosadas y 3 gerberas (rosadas y fucsia) con claveles rosados, astromelias, statice y verónica lila, gypsophila y hojas verdes, en papel rosado con borde dorado y lazo fucsia."
   }
 };

@@ -368,4 +368,18 @@ export const realProductsDic27b: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+/** Producto nuevo del 28 dic (darcy): no reemplaza a ninguno. */
+export const realProductsDic28: RealProduct[] = [
+  real({
+    id: "real-p28", slug: "ramo-jardin-rosado", categorySlug: "flores",
+    name: "Jardín Rosado", occasion: "Mamá, cumpleaños, amiga, aniversario, agradecimiento",
+    description: "Ramo de 6 rosas rosadas y 3 gerberas (rosadas y fucsia) con claveles rosados, astromelias, statice y verónica lila, gypsophila y hojas verdes, en papel rosado con borde dorado y lazo fucsia.",
+    includes: ["6 rosas rosadas", "3 gerberas (rosadas y fucsia)", "Claveles rosados y astromelias", "Statice, verónica lila y gypsophila", "Papel rosado con borde dorado y lazo fucsia", DELIVERY],
+    image: "/real/ramo-jardin-rosado-logo.jpg",
+    video: "/videos/real/ramo-jardin-rosado.mp4",
+    badge: "Nuevo",
+    price: 43.9, // darcy, 28 dic
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
