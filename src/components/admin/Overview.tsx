@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CajaVentas } from "@/lib/caja-ventas";
+import { CajaKpi } from "@/components/admin/CajaKpi";
 import { STATUS_META, type DashboardMetrics } from "@/lib/admin-metrics";
 import type { GeoInsights } from "@/lib/admin-geo";
 
@@ -86,9 +87,9 @@ export function KpiRow({ m, caja }: { m: DashboardMetrics; caja?: CajaVentas | n
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
       {caja ? (
         <>
-          <Kpi label="Ventas del mes" value={soles(caja.month)} sub={<>Pagado, sin delivery (Caja) · {change}</>} tone="brand" />
-          <Kpi label="Ventas hoy" value={soles(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} />
-          <Kpi label="Ticket promedio" value={soles(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} />
+          <CajaKpi label="Ventas del mes" value={soles(caja.month)} sub={<>Pagado, sin delivery (Caja) · {change}</>} tone="brand" titulo="Productos vendidos este mes" rows={caja.rows} detalle="productos" />
+          <CajaKpi label="Ventas hoy" value={soles(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} titulo="Productos vendidos hoy" rows={caja.rows.filter((r) => r.day === caja.todayKey)} detalle="productos" />
+          <CajaKpi label="Ticket promedio" value={soles(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} titulo="Ventas del mes, de mayor a menor" rows={caja.rows} detalle="ventas" />
         </>
       ) : (
         <>

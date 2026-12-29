@@ -11,7 +11,11 @@ import { isNotionSyncConfigured, notion } from "@/lib/notion-sync";
 
 const DEFAULT_CAJA_DB = "437f2d7786a88150bf2aef6d7bf471f8";
 
+export type CajaVenta = { day: string; product: string; amount: number; sale: string; medio: string };
+
 export type CajaVentas = {
+  rows: CajaVenta[];
+  todayKey: string;
   month: number;
   today: number;
   todayCount: number;
@@ -20,7 +24,14 @@ export type CajaVentas = {
   monthChange: number | null;
 };
 
-type Row = { id: string; properties: Record<string, { number?: number | null; date?: { start?: string } | null; relation?: { id: string }[]; title?: { plain_text: string }[] }> };
+type Row = { id: string; properties: Record<string, { number?: number | null; date?: { start?: string } | null; relation?: { id: string }[]; title?: { plain_text: string }[]; select?: { name: string } | null }> };
+
+/** "Venta (adelanto): Rojo Gran Gala + Ferrero - cliente 9xx" → "Rojo Gran Gala + Ferrero" (sin datos del cliente). */
+function producto(concepto: string) {
+  const sinPrefijo = concepto.replace(/^Venta\s*(\([^)]*\))?\s*:\s*/i, "");
+  const i = sinPrefijo.lastIndexOf(" - ");
+  return (i > 0 ? sinPrefijo.slice(0, i) : sinPrefijo).trim() || "Sin nombre";
+}
 
 function shiftDay(key: string, days: number) {
   const d = new Date(`${key}T12:00:00Z`);
@@ -49,6 +60,8 @@ async function ventasDesde(fromKey: string, toKey: string) {
     cursor = res.has_more ? res.next_cursor ?? undefined : undefined;
   } while (cursor);
   return rows.map((r) => ({
+    product: producto(r.properties["Concepto"]?.title?.map((t) => t.plain_text).join("") ?? ""),
+    medio: r.properties["Medio de pago"]?.select?.name ?? "",
     amount: Number(r.properties["Monto S/"]?.number ?? 0),
     day: (r.properties["Fecha"]?.date?.start ?? "").slice(0, 10),
     // Adelanto y saldo del mismo pedido cuentan como una sola venta.
@@ -72,6 +85,8 @@ export async function getCajaVentas(now: Date = new Date()): Promise<CajaVentas 
     const sales = new Set(cur.map((x) => x.sale)).size;
     const prevTotal = sum(prev);
     return {
+      rows: cur.sort((a, b) => b.day.localeCompare(a.day)),
+      todayKey,
       month,
       today: sum(todayRows),
       todayCount: new Set(todayRows.map((x) => x.sale)).size,
