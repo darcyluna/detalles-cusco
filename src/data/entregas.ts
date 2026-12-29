@@ -7,7 +7,7 @@
 export type Entrega = {
   id: string;
   kind: "video" | "foto";
-  /** Video: /videos/entregas/<id>.mp4. Foto o póster: /entregas/<id>.jpg */
+  /** Video: /videos/entregas/<archivo>.mp4. Foto o póster: /entregas/<archivo>.jpg (ver archivoEntrega). */
   title: string;
   caption: string;
   /** La voz del video es generada con IA (se indica en pantalla). */
@@ -16,9 +16,101 @@ export type Entrega = {
   aiLabel?: string;
   /** Día de la entrega (AAAA-MM-DD). Las más nuevas salen primero. */
   date?: string;
+  /**
+   * Desde cuándo se muestra en la web (hora de Lima, ISO con -05:00). Sirve para que una entrega
+   * salga en la web a la misma hora que en redes (darcy, 29 dic: graduación, una por día).
+   */
+  desde?: string;
 };
 
 export const ENTREGAS: Entrega[] = [
+  {
+    id: "graduacion-29dic-titulo-y-stitch",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2027-01-05T19:30:00-05:00",
+    title: "¿Cuánto pesa un título?",
+    caption: "Pareja de Stitch con birrete para una graduada",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "graduacion-29dic-un-titulo-no-se-logra-solo",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2027-01-04T19:30:00-05:00",
+    title: "Un título no se logra solo",
+    caption: "Graduación en familia con ramos de Detalles Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "graduacion-29dic-tus-madrugadas",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2027-01-03T13:00:00-05:00",
+    title: "Nadie vio tus madrugadas",
+    caption: "Girasoles y rosas para una graduación",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "graduacion-29dic-levanta-ese-birrete",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2027-01-02T13:00:00-05:00",
+    title: "Levanta ese birrete",
+    caption: "Ramos de graduación entregados en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "graduacion-29dic-gracias-por-confiar",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2027-01-01T17:00:00-05:00",
+    title: "Gracias por confiar",
+    caption: "Ramos y detalles en una graduación en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "graduacion-29dic-mision-cumplida",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2026-12-30T20:00:00-05:00",
+    title: "¡Misión cumplida!",
+    caption: "Detalles de graduación para toda la familia",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "graduacion-29dic-sacrificio-de-tus-padres",
+    kind: "video",
+    date: "2026-12-29",
+    desde: "2026-12-29T19:15:00-05:00",
+    title: "El sacrificio de tus padres",
+    caption: "Ramos de graduación entregados en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "pareja-stitch-andina-29dic",
+    kind: "video",
+    date: "2026-12-29",
+    title: "Entregado en menos de una hora",
+    caption: "Pareja de Stitch con rosas amarillas entregada en la Universidad Andina",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "san-sebastian-28dic",
+    kind: "video",
+    date: "2026-12-28",
+    title: "Entregado en 36 minutos",
+    caption: "Ramo Jardín Rosado entregado en San Sebastián",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "pinguino-28dic",
+    kind: "video",
+    date: "2026-12-28",
+    title: "¡Misión cumplida! El pingüino ya llegó",
+    caption: "Pingüino Enamorado entregado en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
   {
     id: "ramo-rosas-27dic",
     kind: "video",
@@ -97,20 +189,39 @@ export const ENTREGAS: Entrega[] = [
     title: "Dos ramos, una visita",
     caption: "Girasoles y rosas rosadas, en la puerta indicada",
   },
-  {
-    id: "rosas-girasoles",
-    date: "2026-12-17",
-    kind: "foto",
-    title: "Rosas y girasoles",
-    caption: "Entregado en la puerta de su casa",
-  },
 ];
+
+/**
+ * Nombre del archivo de cada entrega. Las 10 se rehicieron en el formato "Ramo protagonista"
+ * (darcy, 28 dic) con nombre nuevo para que no quede la versión vieja en caché.
+ */
+const PROTAGONISTA = new Set([
+  "caja-peluche-26dic", "dos-ramos-24dic", "dos-ramos", "globo-cumpleanos-18dic", "graduacion",
+  "ramo-ferrero-24dic", "ramo-gerbera-26dic", "ramo-rosas-27dic", "rosas-puesto-18dic", "sorpresa",
+]);
+export function archivoEntrega(id: string) {
+  return PROTAGONISTA.has(id) ? `${id}-protagonista` : id;
+}
 
 /** Video de la portada (con voz en off). */
 export const HERO_ENTREGA = ENTREGAS.find((e) => e.id === "graduacion") ?? ENTREGAS[0];
 
+/** ¿Ya se puede mostrar? Las que tienen "desde" esperan a esa hora (la misma de redes). */
+export function entregaPublicada(e: Entrega, ahora = Date.now()) {
+  return !e.desde || Date.parse(e.desde) <= ahora;
+}
+const ID_NO_PUBLICADO = new Set(ENTREGAS.filter((e) => e.desde).map((e) => e.id));
+/** Para listas de ids (collage de la portada): oculta los que aún no salen en redes. */
+export function idPublicado(id: string, ahora = Date.now()) {
+  if (!ID_NO_PUBLICADO.has(id)) return true;
+  const e = ENTREGAS.find((x) => x.id === id);
+  return !e || entregaPublicada(e, ahora);
+}
+
 /** Entregas para el collage: las más recientes primero (regla de darcy: se suben el mismo día). */
-export const ENTREGAS_RECIENTES = [...ENTREGAS].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+export const ENTREGAS_RECIENTES = [...ENTREGAS].sort((a, b) =>
+  (b.desde ?? b.date ?? "").localeCompare(a.desde ?? a.date ?? ""),
+);
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export function fechaCorta(date?: string) {

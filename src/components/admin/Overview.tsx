@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
+import type { CajaVentas } from "@/lib/caja-ventas";
 import { STATUS_META, type DashboardMetrics } from "@/lib/admin-metrics";
 import type { GeoInsights } from "@/lib/admin-geo";
+import { cuscoDateKey } from "@/lib/admin-metrics";
+import type { Order } from "@/lib/orders";
+import type { Customer } from "@/lib/customers";
+import { DetalleCard, DetalleModal } from "@/components/admin/DetalleCard";
 
 const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
 
@@ -25,91 +30,189 @@ function waLink(phone: string, text?: string) {
 export function Card({
   title,
   action,
+  detalle,
   children,
   className = "",
 }: {
   title: string;
   action?: ReactNode;
+  /** Detalle que se abre con "Ver detalle ›" junto al título (darcy, 29 dic: todo indicador abre su detalle). */
+  detalle?: { titulo: string; contenido: ReactNode };
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-black/5 bg-white p-4 shadow-sm ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-black/5 bg-white p-4 shadow-sm ${className}`}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground/50">{title}</h2>
-        {action}
+        <div className="flex items-center gap-3">
+          {action}
+          {detalle && <DetalleModal titulo={detalle.titulo}>{detalle.contenido}</DetalleModal>}
+        </div>
       </div>
       {children}
     </section>
   );
 }
 
-function Kpi({
+const ESTADO_PAGO: Record<Order["paymentStatus"], string> = { pendiente: "Pago pendiente", por_verificar: "Pago por verificar", confirmado: "Pago confirmado" };
+
+/** Lista de pedidos web para los detalles: código, productos, zona, estado y total (sin nombres ni teléfonos). */
+export function PedidosLista({ orders, vacio = "No hay pedidos." }: { orders: Order[]; vacio?: string }) {
+  if (!orders.length) return <p className="text-foreground/60">{vacio}</p>;
+  return (
+    <ul className="divide-y divide-black/5">
+      {orders.map((o) => (
+        <li key={o.id} className="flex items-start justify-between gap-3 py-2">
+          <div className="min-w-0">
+            <p className="font-medium">
+              #{o.id} · {o.items.map((i) => `${i.quantity}× ${i.productName}`).join(", ") || "Sin productos"}
+            </p>
+            <p className="text-xs text-foreground/55">
+              {shortDay(cuscoDateKey(o.createdAt))} · {o.zone || "Sin zona"} · {STATUS_META[o.status].label} · {ESTADO_PAGO[o.paymentStatus]}
+            </p>
+          </div>
+          <span className="shrink-0 whitespace-nowrap tabular-nums">{soles(o.total)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function KpiDetalle({
   label,
   value,
   sub,
-  tone = "default",
+  tone,
+  titulo,
+  children,
 }: {
   label: string;
   value: string | number;
   sub?: ReactNode;
-  tone?: "default" | "alert" | "brand";
+  tone?: "alert" | "brand";
+  titulo: string;
+  children: ReactNode;
 }) {
-  const valueColor =
-    tone === "alert" ? "text-brand-coral-dark" : tone === "brand" ? "text-brand-teal" : "text-foreground";
   return (
-    <div
-      className={`rounded-2xl border bg-white p-4 shadow-sm ${
-        tone === "alert" ? "border-brand-coral/30" : "border-black/5"
-      }`}
-    >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">{label}</p>
-      <p className={`mt-1 text-2xl font-bold tabular-nums ${valueColor}`}>{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-foreground/55">{sub}</p>}
-    </div>
+    <DetalleCard label={label} value={value} sub={sub} tone={tone} titulo={titulo}>
+      {children}
+    </DetalleCard>
   );
 }
 
-export function KpiRow({ m }: { m: DashboardMetrics }) {
-  const change =
-    m.monthChange === null ? (
-      "Sin datos del mes anterior"
+function ClienteLista({ list, vacio }: { list: Customer[]; vacio: string }) {
+  return list.length ? (
+      <ul className="divide-y divide-black/5">
+        {list.map((c) => (
+          <li key={c.phone} className="flex justify-between gap-3 py-1.5">
+            <span>{c.name || "Sin nombre"}</span>
+            <span className="shrink-0 tabular-nums text-foreground/70">
+              {c.totalOrders} pedido{c.totalOrders === 1 ? "" : "s"} · {soles(c.totalSpent)}
+            </span>
+          </li>
+        ))}
+      </ul>
     ) : (
-      <span className={m.monthChange >= 0 ? "font-semibold text-emerald-700" : "font-semibold text-brand-coral-dark"}>
-        {m.monthChange >= 0 ? "▲" : "▼"} {Math.abs(m.monthChange * 100).toFixed(0)}% vs. mismo tramo del mes pasado
-      </span>
+      <p className="text-foreground/60">{vacio}</p>
     );
+}
+
+/** Indicadores de la web y la operación (pedidos de la base de la web). Todos abren su detalle. */
+export function KpiRow({
+  m,
+  caja,
+  orders,
+  customers,
+}: {
+  m: DashboardMetrics;
+  caja?: CajaVentas | null;
+  orders: Order[];
+  customers: Customer[];
+}) {
+  const monthKey = m.todayKey.slice(0, 7);
+  const valid = orders.filter((o) => o.status !== "cancelado");
+  const monthOrders = valid.filter((o) => cuscoDateKey(o.createdAt).startsWith(monthKey));
+  const todayOrders = valid.filter((o) => cuscoDateKey(o.createdAt) === m.todayKey);
+  const active = orders.filter((o) => ["nuevo", "en_preparacion", "en_camino"].includes(o.status));
+  const newCustomers = customers.filter((c) => cuscoDateKey(c.createdAt).startsWith(monthKey));
+  const repeat = customers.filter((c) => c.totalOrders > 1).sort((a, b) => b.totalOrders - a.totalOrders);
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      <Kpi label="Ventas del mes" value={soles(m.monthRevenue)} sub={change} tone="brand" />
-      <Kpi label="Ventas hoy" value={soles(m.todayRevenue)} sub={`${m.todayCount} pedido${m.todayCount === 1 ? "" : "s"}`} />
-      <Kpi label="Ticket promedio" value={soles(m.avgTicket)} sub={`${m.monthCount} pedidos este mes`} />
-      <Kpi
-        label="Pedidos en curso"
-        value={m.activeCount}
-        sub={`${m.newOrders.length} nuevo${m.newOrders.length === 1 ? "" : "s"} sin empezar`}
-        tone={m.newOrders.length > 0 ? "alert" : "default"}
-      />
-      <Kpi
-        label="Pagos por verificar"
-        value={m.paymentsToVerify.length}
-        sub={m.paymentsToVerify.length ? `${soles(m.paymentsToVerifyAmount)} en total` : "Todo confirmado"}
-        tone={m.paymentsToVerify.length > 0 ? "alert" : "default"}
-      />
-      <Kpi
-        label="Clientes"
-        value={m.customersTotal}
-        sub={`+${m.newCustomersMonth} este mes · ${m.repeatCustomers} recurrentes`}
-      />
-    </div>
+    <section className="space-y-2">
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground/50">Web y operación · pedidos de la tienda en línea</h2>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6 [&>*]:min-w-0">
+        {!caja && (
+          <>
+            <KpiDetalle label="Pedidos web del mes" value={soles(m.monthRevenue)} sub="Con delivery, sin confirmar pago" tone="brand" titulo="Pedidos web de este mes">
+              <PedidosLista orders={[...monthOrders].reverse()} vacio="Sin pedidos web este mes." />
+            </KpiDetalle>
+            <KpiDetalle label="Pedidos web hoy" value={soles(m.todayRevenue)} sub={`${m.todayCount} pedido${m.todayCount === 1 ? "" : "s"}`} titulo="Pedidos web de hoy">
+              <PedidosLista orders={[...todayOrders].reverse()} vacio="Sin pedidos web hoy." />
+            </KpiDetalle>
+            <KpiDetalle label="Ticket promedio web" value={soles(m.avgTicket)} sub={`${m.monthCount} pedidos este mes`} titulo="Pedidos web del mes, de mayor a menor">
+              <PedidosLista orders={[...monthOrders].sort((a, b) => b.total - a.total)} vacio="Sin pedidos web este mes." />
+            </KpiDetalle>
+          </>
+        )}
+        <KpiDetalle
+          label="Pedidos web en curso"
+          value={m.activeCount}
+          sub={`${m.newOrders.length} nuevo${m.newOrders.length === 1 ? "" : "s"} sin empezar`}
+          tone={m.newOrders.length > 0 ? "alert" : undefined}
+          titulo="Pedidos web en curso"
+        >
+          <PedidosLista orders={[...active].reverse()} vacio="No hay pedidos web en curso." />
+        </KpiDetalle>
+        <KpiDetalle
+          label="Pagos web por verificar"
+          value={m.paymentsToVerify.length}
+          sub={m.paymentsToVerify.length ? `${soles(m.paymentsToVerifyAmount)} en total` : "Todo confirmado"}
+          tone={m.paymentsToVerify.length > 0 ? "alert" : undefined}
+          titulo="Pedidos web sin pago confirmado"
+        >
+          <PedidosLista orders={[...m.paymentsToVerify].reverse()} vacio="Todos los pagos web están confirmados." />
+        </KpiDetalle>
+        <KpiDetalle
+          label="Clientes"
+          value={m.customersTotal}
+          sub={`+${m.newCustomersMonth} este mes · ${m.repeatCustomers} recurrentes`}
+          titulo="Clientes del CRM"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Nuevos este mes ({newCustomers.length})</p>
+          <ClienteLista list={newCustomers} vacio="Ningún cliente nuevo este mes." />
+          <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-foreground/50">Recurrentes ({repeat.length})</p>
+          <ClienteLista list={repeat} vacio="Todavía nadie repitió." />
+        </KpiDetalle>
+      </div>
+    </section>
   );
 }
 
-export function SalesChart({ m }: { m: DashboardMetrics }) {
+export function SalesChart({ m, orders }: { m: DashboardMetrics; orders: Order[] }) {
   const max = Math.max(1, ...m.last14.map((d) => d.revenue));
   const total = m.last14.reduce((s, d) => s + d.revenue, 0);
+  const valid = orders.filter((o) => o.status !== "cancelado");
+  const dias = [...m.last14].reverse().filter((d) => d.orders > 0);
   return (
-    <Card title="Ventas últimos 14 días" action={<span className="text-sm font-semibold text-brand-teal">{soles(total)}</span>}>
+    <Card
+      title="Pedidos web últimos 14 días"
+      action={<span className="text-sm font-semibold text-brand-teal">{soles(total)}</span>}
+      detalle={{
+        titulo: "Pedidos web de los últimos 14 días",
+        contenido: dias.length ? (
+          dias.map((d) => (
+            <div key={d.day} className="mb-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">
+                {shortDay(d.day)} · {d.orders} pedido{d.orders === 1 ? "" : "s"} · {soles(d.revenue)}
+              </p>
+              <PedidosLista orders={valid.filter((o) => cuscoDateKey(o.createdAt) === d.day)} />
+            </div>
+          ))
+        ) : (
+          <p className="text-foreground/60">Sin pedidos web en estos 14 días.</p>
+        ),
+      }}
+    >
       <div className="flex h-36 items-end gap-1.5">
         {m.last14.map((d) => {
           const h = Math.max(2, Math.round((d.revenue / max) * 100));
@@ -136,10 +239,23 @@ export function SalesChart({ m }: { m: DashboardMetrics }) {
   );
 }
 
-export function StatusPipeline({ m }: { m: DashboardMetrics }) {
+export function StatusPipeline({ m, orders }: { m: DashboardMetrics; orders: Order[] }) {
   const total = m.statusCounts.reduce((s, x) => s + x.count, 0);
   return (
-    <Card title={`Estado de pedidos (${total})`}>
+    <Card
+      title={`Estado de pedidos web (${total})`}
+      detalle={{
+        titulo: "Pedidos web por estado",
+        contenido: m.statusCounts.map((st) => (
+          <div key={st.status} className="mb-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: STATUS_META[st.status].color }}>
+              {STATUS_META[st.status].label} ({st.count})
+            </p>
+            <PedidosLista orders={orders.filter((o) => o.status === st.status).reverse()} vacio="Ninguno." />
+          </div>
+        )),
+      }}
+    >
       <div className="flex h-3 overflow-hidden rounded-full bg-brand-neutral">
         {total > 0 &&
           m.statusCounts.map((s) =>
@@ -190,9 +306,38 @@ function RankList({ rows, empty }: { rows: { label: string; value: number; extra
   );
 }
 
-export function TopProducts({ m }: { m: DashboardMetrics }) {
+export function TopProducts({ m, orders }: { m: DashboardMetrics; orders: Order[] }) {
+  const monthKey = m.todayKey.slice(0, 7);
+  const monthOrders = orders.filter((o) => o.status !== "cancelado" && cuscoDateKey(o.createdAt).startsWith(monthKey));
+  const all = new Map<string, { name: string; qty: number; revenue: number; orders: Order[] }>();
+  for (const o of monthOrders)
+    for (const i of o.items) {
+      const e = all.get(i.productSlug) ?? { name: i.productName, qty: 0, revenue: 0, orders: [] };
+      e.qty += i.quantity;
+      e.revenue += i.price * i.quantity;
+      if (!e.orders.includes(o)) e.orders.push(o);
+      all.set(i.productSlug, e);
+    }
+  const lista = [...all.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue);
   return (
-    <Card title="Más vendidos del mes">
+    <Card
+      title="Productos con más pedidos web del mes"
+      detalle={{
+        titulo: "Todos los productos pedidos por la web este mes",
+        contenido: lista.length ? (
+          lista.map((p) => (
+            <div key={p.name} className="mb-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">
+                {p.name} · {p.qty} unid. · {soles(p.revenue)}
+              </p>
+              <PedidosLista orders={p.orders} />
+            </div>
+          ))
+        ) : (
+          <p className="text-foreground/60">Aún no hay pedidos web este mes.</p>
+        ),
+      }}
+    >
       <RankList
         rows={m.topProducts.map((p) => ({ label: p.name, value: p.qty, extra: `· ${soles(p.revenue)}` }))}
         empty="Aún no hay ventas este mes."
@@ -201,11 +346,34 @@ export function TopProducts({ m }: { m: DashboardMetrics }) {
   );
 }
 
-export function ZonesAndChannels({ m }: { m: DashboardMetrics }) {
+export function ZonesAndChannels({ m, orders }: { m: DashboardMetrics; orders: Order[] }) {
   const totalCh = m.channels.web + m.channels.whatsapp;
   const webPct = totalCh ? Math.round((m.channels.web / totalCh) * 100) : 0;
+  const monthKey = m.todayKey.slice(0, 7);
+  const monthOrders = orders.filter((o) => o.status !== "cancelado" && cuscoDateKey(o.createdAt).startsWith(monthKey));
+  const zonas = [...new Set(monthOrders.map((o) => o.zone || "Sin zona"))];
   return (
-    <Card title="Zonas y canales del mes">
+    <Card
+      title="Zonas y canales del mes (web)"
+      detalle={{
+        titulo: "Pedidos web del mes por zona",
+        contenido: zonas.length ? (
+          zonas
+            .map((z) => ({ z, list: monthOrders.filter((o) => (o.zone || "Sin zona") === z) }))
+            .sort((a, b) => b.list.length - a.list.length)
+            .map(({ z, list }) => (
+              <div key={z} className="mb-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-foreground/50">
+                  {z} · {list.length} pedido{list.length === 1 ? "" : "s"}
+                </p>
+                <PedidosLista orders={list} />
+              </div>
+            ))
+        ) : (
+          <p className="text-foreground/60">Sin pedidos web este mes.</p>
+        ),
+      }}
+    >
       <RankList rows={m.topZones.map((z) => ({ label: z.zone, value: z.count }))} empty="Sin pedidos este mes." />
       <div className="mt-4 border-t border-black/5 pt-3">
         <div className="flex justify-between text-xs text-foreground/60">
@@ -374,9 +542,9 @@ export function ZonesTable({ g }: { g: GeoInsights }) {
                 return (
                   <tr key={z.zone}>
                     <td className="py-1.5 pr-2 font-medium text-foreground/85">{z.zone}</td>
-                    <td className="py-1.5 text-right tabular-nums">{z.orders}</td>
-                    <td className="py-1.5 text-right tabular-nums">{soles(z.revenue)}</td>
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{z.orders}</td>
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{soles(z.revenue)}</td>
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">
                       <span className="inline-flex items-center gap-1.5">
                         <span className="hidden h-1.5 w-12 rounded-full bg-brand-neutral sm:inline-block">
                           <span className="block h-1.5 rounded-full bg-brand-teal" style={{ width: pct(z.share) }} />
@@ -384,9 +552,9 @@ export function ZonesTable({ g }: { g: GeoInsights }) {
                         {pct(z.share)}
                       </span>
                     </td>
-                    <td className="py-1.5 text-right tabular-nums">{soles(z.avgTicket)}</td>
-                    <td className="py-1.5 text-right tabular-nums">{z.customers}</td>
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{soles(z.avgTicket)}</td>
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">{z.customers}</td>
+                    <td className="whitespace-nowrap py-1.5 pl-2 text-right tabular-nums">
                       {z.last30}{" "}
                       <span
                         className={`text-xs ${

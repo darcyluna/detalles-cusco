@@ -21,7 +21,7 @@ export default async function OcasionPage({ params }: { params: Promise<{ id: st
   if (!o) notFound();
   const products = (await Promise.all(o.tandas.flat().map((s) => getProductBySlug(s)))).filter(
     (p): p is NonNullable<typeof p> => Boolean(p)
-  );
+  ).sort((a, b) => a.price - b.price); // darcy, 27 dic: de menor a mayor precio
   if (!products.length) notFound();
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-5">

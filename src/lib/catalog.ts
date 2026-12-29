@@ -1,5 +1,6 @@
+import { CANTIDADES } from "@/data/cantidades";
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26, realProductsDic27, realProductsDic27b } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic26, realProductsDic27, realProductsDic27b, realProductsDic28 } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
@@ -27,6 +28,8 @@ export type Product = {
   priceOnRequest?: boolean;
   /** Unidades disponibles. undefined = sin límite; 0 = agotado. */
   stock?: number;
+  /** Qué lleva, con cantidades (fuente única de Finanzas, darcy 28 dic). */
+  resumen?: string;
 };
 
 type ProductRow = {
@@ -46,12 +49,14 @@ type ProductRow = {
 };
 
 function mapProduct(row: ProductRow): Product {
+  const cantidades = CANTIDADES[row.slug];
   return {
     id: row.id,
     slug: row.slug,
     categorySlug: row.category_slug,
     name: row.name,
-    description: row.description,
+    description: cantidades?.descripcion ?? row.description,
+    resumen: cantidades?.resumen,
     includes: typeof row.includes === "string" ? JSON.parse(row.includes) : row.includes,
     price: Number(row.price),
     compareAtPrice: row.compare_at_price != null ? Number(row.compare_at_price) : undefined,
@@ -77,6 +82,7 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-26", items: realProductsDic26, base: -325 },
   { key: "real-products-2026-12-27", items: realProductsDic27, base: -330 },
   { key: "real-products-2026-12-27b", items: realProductsDic27b, base: -340 },
+  { key: "real-products-2026-12-28", items: realProductsDic28, base: -350 },
 ];
 let seedPromise: Promise<void> | null = null;
 
@@ -297,9 +303,114 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
     key: "precio-girasol-rosas-35-2026-12-23",
     precios: { "ramo-girasol-rosas-rojas": 35 },
   },
+  {
+    // darcy, 27 dic 4:43 p. m.: Rojo Gran Gala sube de S/ 58 a S/ 79,90.
+    key: "precio-rojo-gran-gala-2026-12-27",
+    precios: { "ramo-rojo-gran-gala": 79.9 },
+  },
+  {
+    // darcy, 27 dic 5:32 p. m.: corrección de precios.
+    key: "precios-correccion-2026-12-27",
+    precios: {
+      "ramo-sol-de-cusco": 94.9,
+      "ramo-girasol-rosas-rojas": 34.9,
+      "ramo-girasoles-rosas-rojas-premium": 49.9,
+      "ramo-sol-y-oro": 41.9,
+      "ramo-rosas-girasoles-ferrero": 109.9,
+    },
+  },  {
+    // darcy, 28 dic: Pingüino Enamorado pasa a la línea Enamora a S/ 84,90.
+    key: "precio-pinguino-enamorado-2026-12-28",
+    precios: { "ramo-pinguino-enamorado": 84.9 },
+  },
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    // 29 dic: el video nuevo del Pingüino quedó vacío porque el ajuste de la foto (que lo borraba) corrió después.
+    key: "pinguino-enamorado-video-nuevo-2026-12-29",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1`, [
+        "ramo-pinguino-enamorado",
+        "/videos/real/pinguino-enamorado-28dic.mp4",
+      ]),
+  },
+  {
+    // darcy, 28 dic: todas las fotos de producto llevan el logo. Estas 5 no lo tenían
+    // (las originales se quedan porque el catálogo de Meta las usa).
+    key: "fotos-con-logo-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET image = replace(image, '.jpg', '-logo.jpg'), updated_at = now()
+         WHERE image = ANY($1::text[])`,
+        [[
+          "/real/caja-7-girasoles-osito-graduado.jpg",
+          "/real/ramo-20-rosas-chocolate-peluche.jpg",
+          "/real/ramo-20-rosas-rojas.jpg",
+          "/real/ramo-premium-50-rosas-corona.jpg",
+          "/real/ramo-rosas-girasoles-ferrero.jpg",
+        ]],
+      ),
+  },
+  {
+    // darcy, 28 dic: video nuevo del Pingüino Enamorado (formato "Ramo protagonista").
+    key: "pinguino-enamorado-video-nuevo-2026-12-28",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1`, [
+        "ramo-pinguino-enamorado",
+        "/videos/real/pinguino-enamorado-28dic.mp4",
+      ]),
+  },
+  {
+    // darcy, 28 dic: foto nueva del Pingüino Enamorado (sin margaritas); se retira la foto y el video v12.
+    key: "pinguino-enamorado-foto-nueva-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET image = $2, video = NULL, description = $3, includes = $4::jsonb, updated_at = now() WHERE slug = $1`,
+        [
+          "ramo-pinguino-enamorado",
+          "/real/pinguino-enamorado-28dic.jpg",
+          "Tierno pingüino de peluche entre rosas rojas, flores lilas y moradas y florecitas blancas, en envoltura lila. Un detalle que saca sonrisas.",
+          JSON.stringify([
+            "Peluche de pingüino (puedes cambiarlo por otro peluche)",
+            "Rosas rojas",
+            "Flores lilas y moradas con florecitas blancas",
+            "Envoltura lila con lazo",
+            "Entrega en Cusco el mismo día, con tarjeta de dedicatoria",
+          ]),
+        ],
+      ),
+  },
+  {
+    // darcy, 28 dic: Pingüino Enamorado pasa a la línea Enamora; el peluche se puede cambiar.
+    key: "pinguino-enamorado-linea-enamora-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET category_slug = 'enamora',
+           includes = replace(includes::text, '"Peluche de pingüino"', '"Peluche de pingüino (puedes cambiarlo por otro peluche)"')::jsonb,
+           updated_at = now()
+         WHERE slug = 'ramo-pinguino-enamorado'`,
+      ),
+  },
+  {
+    // darcy, 28 dic: versión nueva (v5) del video "Flores con cinturón".
+    key: "video-corona-cinturon-v5-2026-12-28",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1 AND video = $3`, [
+        "ramo-premium-50-rosas-corona",
+        "/videos/marca/corona-cinturon-v5.mp4",
+        "/videos/marca/corona-cinturon.mp4",
+      ]),
+  },
+  {
+    // darcy, 27 dic: video de marca "Flores con cinturón" en la ficha de Corona de Princesa.
+    key: "video-corona-cinturon-2026-12-27",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1 AND video IS NULL`, [
+        "ramo-premium-50-rosas-corona",
+        "/videos/marca/corona-cinturon.mp4",
+      ]),
+  },
   {
     // 23 dic: el precio más bajo ya no es S/ 29,90; los ramos ENAMORA están a S/ 49,90.
     key: "enamora-desde-49-2026-12-23",
@@ -398,6 +509,54 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
     key: "nombre-corona-princesa-2026-12-27",
     run: () =>
       query(`UPDATE products SET name = 'Corona de Princesa', updated_at = now() WHERE slug = 'ramo-premium-50-rosas-corona' AND name = 'Ramo Premium 50 Rosas con Corona de Princesa'`),
+  },  {
+    // darcy, 27 dic ("Apruebo"): nombres cortos para todos los productos. Las direcciones (slugs) no cambian.
+    // Solo cambia el nombre si sigue igual al anterior (si darcy lo editó en /admin, se respeta).
+    key: "nombres-cortos-2026-12-27",
+    run: () =>
+      query(`UPDATE products AS p SET name = v.nuevo, updated_at = now()
+        FROM (VALUES
+          ('ramo-20-rosas-chocolate-peluche', 'Ramo 20 Rosas con Chocolate y Peluche', '20 Rosas y Peluche'),
+          ('ramo-rosas-girasoles-ferrero', 'Ramo Rosas, Girasoles y Ferrero', 'Rosas y Ferrero'),
+          ('ramo-eterno-cumpleanos-rojo', 'Ramo Eterno Cumpleaños Rojo', 'Eterno Cumpleaños'),
+          ('ramo-eterno-heroe', 'Ramo Eterno Héroe', 'Héroe Eterno'),
+          ('ramo-eterno-quieres-ser-mi-novia', 'Ramo Eterno ¿Quieres ser mi novia?', 'Sé mi Novia'),
+          ('ramo-eterno-azul-campeon', 'Ramo Eterno Azul Campeón', 'Azul Campeón'),
+          ('ramo-eterno-reina', 'Ramo Eterno Reina', 'Reina Eterna'),
+          ('ramo-eterno-pinguino-rojo', 'Ramo Eterno Pingüino Rojo', 'Pingüino Rojo'),
+          ('ramo-eterno-graduado-dorado', 'Ramo Eterno Graduado Dorado', 'Graduado Dorado'),
+          ('caja-7-girasoles-osito-graduado', 'Caja 7 Girasoles con Osito Graduado', 'Osito Graduado'),
+          ('caja-girasoles-del-graduado', 'Caja Girasoles del Graduado', 'Caja Graduado'),
+          ('box-graduado-snacks-globo', 'Box Graduado con Snacks', 'Box Graduado'),
+          ('ramo-graduacion-pinguino-girasol', 'Ramo Graduación Pingüino', 'Pingüino Graduado'),
+          ('ramo-graduacion-pinguino-feliz', 'Ramo Graduación Pingüino Feliz', 'Pingüino Feliz'),
+          ('ramo-graduacion-osito-girasoles', 'Ramo Graduación Osito y Girasoles', 'Osito y Girasoles'),
+          ('ramo-graduada-osita-rosa', 'Ramo Graduada Osita Rosa', 'Osita Graduada'),
+          ('ramo-20-rosas-rojas', 'Ramo 20 Rosas Rojas', '20 Rosas Rojas'),
+          ('ramo-sol-de-cusco', 'Ramo Sol de Cusco', 'Sol de Cusco'),
+          ('ramo-rojo-gran-gala', 'Ramo Rojo Gran Gala', 'Rojo Gran Gala'),
+          ('ramo-rojo-clasico-mini-rosas', 'Ramo Rojo Clásico', 'Rojo Clásico'),
+          ('ramo-amor-clasico', 'Ramo Amor Clásico', 'Amor Clásico'),
+          ('ramo-dulce-encanto', 'Ramo Dulce Encanto', 'Dulce Encanto'),
+          ('ramo-romance-rosa', 'Ramo Romance Rosa', 'Romance Rosa'),
+          ('ramo-primavera-rosa', 'Ramo Primavera Rosa', 'Primavera Rosa'),
+          ('ramo-lavanda', 'Ramo Lavanda', 'Lavanda'),
+          ('ramo-pinguino-enamorado', 'Ramo Pingüino Enamorado', 'Pingüino Enamorado'),
+          ('ramo-ovejita-tierna', 'Ramo Ovejita Tierna', 'Ovejita Tierna'),
+          ('ramo-cielo-azul', 'Ramo Cielo Azul', 'Cielo Azul'),
+          ('ramo-lila-girasol', 'Ramo Lila y Girasol', 'Lila y Girasol'),
+          ('ramo-sol-y-oro', 'Ramo Sol y Oro', 'Sol y Oro'),
+          ('ramo-girasol-rosas-rojas', 'Ramo Girasol y Rosas Rojas', 'Girasol Enamora'),
+          ('ramo-rosas-rojas-girasol', 'Ramo Rosas Rojas y Girasol', 'Rosas y Girasol'),
+          ('ramo-girasoles-rosas-rojas-premium', 'Ramo Girasoles y Rosas Premium', 'Girasol Premium'),
+          ('ramo-girasoles-mariposa', 'Ramo Girasoles Mariposa', 'Girasol Mariposa'),
+          ('ramo-girasoles-fucsia', 'Ramo Girasoles Fucsia', 'Girasol Fucsia'),
+          ('ramo-fucsia-girasoles-grande', 'Ramo Fucsia y Girasoles', 'Fucsia Grande'),
+          ('canasta-aniversario-globo-dulces', 'Canasta Aniversario con Globo y Dulces', 'Canasta Aniversario'),
+          ('bolso-floral-primavera', 'Bolso Floral Primavera', 'Bolso Primavera'),
+          ('bolso-rosas-rojas', 'Bolso de Rosas Rojas', 'Bolso de Rosas')
+        ) AS v(slug, anterior, nuevo)
+        WHERE p.slug = v.slug AND p.name = v.anterior`),
   },
 ];
 
@@ -429,7 +588,8 @@ function isAiCatalogImage(image: string | null | undefined): boolean {
 async function publishedDbProducts(): Promise<Product[]> {
   await ensureRealProducts();
   const rows = await query<ProductRow>(
-    `SELECT * FROM products WHERE image IS NOT NULL AND hidden IS NOT TRUE ORDER BY sort_order`
+    // darcy, 27 dic: en la web todo va de menor a mayor precio.
+    `SELECT * FROM products WHERE image IS NOT NULL AND hidden IS NOT TRUE ORDER BY price ASC NULLS LAST, sort_order`
   );
   return rows.map(mapProduct).filter((p) => !isAiCatalogImage(p.image));
 }

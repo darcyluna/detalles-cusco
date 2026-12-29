@@ -36,6 +36,9 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         <div className="pt-2">
           <h3 className="line-clamp-2 min-h-[2.6em] text-sm font-medium leading-tight">{product.name}</h3>
+          {product.resumen && (
+            <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-foreground/60">{product.resumen}</p>
+          )}
           <p className="mt-0.5 text-sm font-semibold text-brand-coral">
             {product.priceOnRequest ? "Consultar" : `S/ ${product.price.toFixed(2).replace(".", ",")}`}
           </p>

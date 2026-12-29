@@ -1,5 +1,6 @@
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 import { BUSINESS_ADDRESS } from "@/lib/business";
+import ComoLlegarVideo from "@/components/ComoLlegarVideo";
 
 export default function ContactPage() {
   return (
@@ -33,6 +34,8 @@ export default function ContactPage() {
           <p className="mt-1 text-sm text-foreground/70">Elige, personaliza y recibe en minutos: entrega inmediata.</p>
         </div>
       </div>
+
+      <ComoLlegarVideo />
     </div>
   );
 }

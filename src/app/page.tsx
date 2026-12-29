@@ -19,7 +19,7 @@ const CORTO: Record<string, string> = {
   amiga: "Amiga",
   para_el: "Para él",
   girasoles: "Girasoles",
-  mas_pedidos: "Más pedidos",
+  mas_pedidos: "Opciones",
 };
 
 const CONFIANZA = [
@@ -42,6 +42,8 @@ const MAS_PEDIDOS = [
   "ramo-sol-y-oro",
   "caja-sol-radiante",
   "ramo-cielo-azul",
+  // darcy, 28 dic: el Pingüino Enamorado siempre a la vista (San Valentín, cumpleaños, aniversarios, matrimonios).
+  "ramo-pinguino-enamorado",
 ];
 
 const ENVIOS = [
@@ -55,7 +57,7 @@ export default async function Home() {
   const categories = await getPublishedCategories();
   const all = await getAllPublishedProducts();
   const bySlug = new Map(all.map((p) => [p.slug, p]));
-  const masPedidos = MAS_PEDIDOS.map((s) => bySlug.get(s)).filter((p) => p !== undefined);
+  const masPedidos = MAS_PEDIDOS.map((s) => bySlug.get(s)).filter((p) => p !== undefined).sort((a, b) => a.price - b.price);
 
   const rows = await Promise.all(
     categories
@@ -80,7 +82,7 @@ export default async function Home() {
           </div>
           <div className="mt-4 flex gap-2 sm:mt-0 sm:shrink-0">
             <a href="#ramos" className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] bg-[#faf7f2] px-5 text-sm font-semibold text-brand-teal sm:flex-none">
-              Ver más pedidos
+              Ver opciones
             </a>
             <OpenSofiaButton className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] border border-white/40 px-5 text-sm font-semibold text-white sm:flex-none" />
           </div>
@@ -124,7 +126,7 @@ export default async function Home() {
       </section>
 
       <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
-        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Más pedidos</h2>
+        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Nuestros ramos</h2>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
           {masPedidos.map((p) => (
             <ProductCard key={p.id} product={p} />
@@ -134,7 +136,12 @@ export default async function Home() {
 
       {/* 6. Entregas reales: la prueba de que llegamos. */}
       <section className="mx-auto max-w-6xl px-4 pt-8" aria-label="Entregas reales">
-        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Entregas reales en Cusco</h2>
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Entregas reales en Cusco</h2>
+          <Link href="/nuestras-entregas" className="shrink-0 pl-3 text-sm font-semibold text-brand-coral">
+            Ver todo
+          </Link>
+        </div>
         <div className="mt-3 overflow-hidden rounded-[18px]">
           <HeroDeliveriesCollage />
         </div>

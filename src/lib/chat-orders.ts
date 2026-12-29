@@ -18,10 +18,10 @@ import { findExtras } from "@/data/extras";
 export type ChatOrderInput = {
   producto: string;
   cantidad?: number;
-  nombre: string;
+  nombre?: string;
   celular: string;
   zona: string;
-  direccion: string;
+  direccion?: string;
   dia: string;
   hora: string;
   recibe?: string;
@@ -73,8 +73,7 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
   if (!zone) return { error: "Zona fuera de la lista: pide al cliente su distrito o usa la zona más cercana; si no se puede, ofrece coordinar por WhatsApp." };
   const phone = cleanPhone(input.celular ?? "");
   if (phone.length < 9) return { error: "Falta un celular válido del cliente." };
-  if (!input.nombre?.trim()) return { error: "Falta el nombre del cliente." };
-  if (zone.fee > 0 && !input.direccion?.trim()) return { error: "Falta la dirección de entrega." };
+  // darcy, 28 dic noche: antes del pago solo producto, zona y para cuándo; el resto se pide tras la captura.
 
   const quantity = Math.max(1, Math.min(10, Math.round(Number(input.cantidad) || 1)));
   const extras = findExtras(input.extras);
@@ -85,7 +84,7 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
   const asap = !hora || /antes posible|cuanto antes|ya mismo|ahora/i.test(hora);
 
   const order = await createOrder({
-    customerName: input.nombre.trim().slice(0, 80),
+    customerName: (input.nombre?.trim() || "Cliente web").slice(0, 80),
     customerPhone: phone,
     items: [
       { productSlug: product.slug, productName: product.name, price: product.price, quantity },
@@ -95,7 +94,7 @@ export async function createChatOrder(input: ChatOrderInput): Promise<{ order: O
     deliveryFee: zone.fee,
     total: subtotal + zone.fee,
     zone: zone.name,
-    address: zone.fee === 0 ? "Recojo en tienda" : input.direccion.trim().slice(0, 200),
+    address: zone.fee === 0 ? "Recojo en tienda" : (input.direccion?.trim() || "Por confirmar tras el pago").slice(0, 200),
     recipientName: input.recibe?.trim() || undefined,
     recipientPhone: input.celularRecibe ? cleanPhone(input.celularRecibe) : undefined,
     isSurprise: Boolean(input.sorpresa),
@@ -152,4 +151,56 @@ export async function attachChatPaymentProof(orderId: string, file: File): Promi
   );
   scheduleOrderSync(orderId);
   return null;
+}
+
+export type ChatOrderDetails = {
+  recibe: string;
+  celularRecibe: string;
+  direccion?: string;
+  dia: string;
+  hora: string;
+  dedicatoria: string;
+  deParte: string;
+  sorpresa: boolean;
+};
+
+/**
+ * Tras la captura (darcy, 28 dic noche): guarda los datos de entrega en el pedido y
+ * devuelve el resumen en texto que SofIA manda, terminado en "¿Está todo correcto?".
+ */
+export async function completeChatOrder(orderId: string, d: ChatOrderDetails): Promise<{ resumen: string } | { error: string }> {
+  const order = await getOrder(orderId);
+  if (!order || order.source !== "web") return { error: "No encuentro ese pedido." };
+  if (order.status === "entregado" || order.status === "cancelado") return { error: "Ese pedido ya está cerrado." };
+  const recojo = order.deliveryFee === 0;
+  const direccion = (d.direccion ?? "").trim().slice(0, 200);
+  if (!recojo && !direccion) return { error: "Falta la dirección con referencia." };
+  const telRecibe = cleanPhone(d.celularRecibe ?? "");
+  const dia = normalizeDay(d.dia ?? "");
+  const hora = (d.hora ?? "").trim().slice(0, 40);
+  const deParte = (d.deParte ?? "").trim().slice(0, 80) || "Anónimo";
+  const nota = `Pedido cerrado por Sofía en el chat de la web · De parte de: ${deParte}`;
+  await query(
+    `UPDATE orders SET recipient_name = $2, recipient_phone = $3, address = $4, delivery_date = $5,
+       delivery_slot = $6, gift_message = $7, is_surprise = $8, note = $9 WHERE id = $1`,
+    [orderId, (d.recibe ?? "").trim().slice(0, 80), telRecibe || null, recojo ? "Recojo en tienda" : direccion, dia, hora,
+      (d.dedicatoria ?? "").trim().slice(0, 500) || null, Boolean(d.sorpresa), nota]
+  );
+  scheduleOrderSync(orderId);
+  const soles = (n: number) => `S/ ${n.toFixed(2).replace(".", ",")}`;
+  const productos = order.items.map((i) => `${i.quantity > 1 ? `${i.quantity} x ` : ""}${i.productName}`).join(" + ");
+  const resumen = [
+    "¡Recibimos tu captura! Este es tu pedido:",
+    `🎁 ${productos}`,
+    `💌 “${(d.dedicatoria ?? "").trim()}”`,
+    `✍️ De parte de: ${deParte}`,
+    `👤 Recibe: ${(d.recibe ?? "").trim()}${telRecibe ? ` · ${telRecibe.replace(/^51/, "")}` : ""}`,
+    `📅 Sale: ${[dia, hora].filter(Boolean).join(", ")}`,
+    recojo ? "🏪 Recojo en tienda (Av. Micaela Bastidas 404)" : `📍 ${order.zone} — ${direccion}`,
+    `🤫 Sorpresa: ${d.sorpresa ? "sí" : "no"}`,
+    recojo ? "🚚 Envío: gratis (recojo)" : `🚚 Envío: ${soles(order.deliveryFee)}`,
+    `💰 Total: ${soles(order.total)} (si pagaste el 50 %, el saldo de ${soles(order.total / 2)} va al entregar)`,
+    "¿Está todo correcto?",
+  ].join("\n");
+  return { resumen };
 }

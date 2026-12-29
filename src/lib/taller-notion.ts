@@ -33,6 +33,8 @@ const STATUS: Record<string, Order["status"]> = {
   "En camino": "en_camino",
   Entregado: "entregado",
   Cancelado: "cancelado",
+  // Venta que no se concretó: en el taller es lo mismo que cancelada.
+  Perdido: "cancelado",
 };
 const STATUS_RANK: Order["status"][] = ["nuevo", "en_preparacion", "en_camino", "entregado", "cancelado"];
 
@@ -66,7 +68,7 @@ function parsePeople(text: string) {
 export function parsePedido(page: NotionPedido, products: Pick<Product, "slug" | "name">[]) {
   const p = page.properties;
   const title = plain(p["Pedido"]);
-  const id = /^WA-\d+/.exec(title)?.[0];
+  const id = /^(?:WA|DC)-\d+/.exec(title)?.[0];
   const status = STATUS[p["Estado"]?.select?.name ?? ""];
   if (!id || !status) return null;
 
@@ -111,6 +113,15 @@ export function parsePedido(page: NotionPedido, products: Pick<Product, "slug" |
 type Pedido = NonNullable<ReturnType<typeof parsePedido>>;
 
 async function savePedido(o: Pedido) {
+  // Pedidos de la web (DC-): los datos los manda la web; de Notion solo se toma
+  // el estado (p. ej. duplicados o pruebas que el equipo canceló allí).
+  if (o.id.startsWith("DC-")) {
+    const [web] = await query<{ status: Order["status"] }>("SELECT status FROM orders WHERE id = $1", [o.id]);
+    if (web && STATUS_RANK.indexOf(o.status) > STATUS_RANK.indexOf(web.status)) {
+      await updateOrderStatus(o.id, o.status, { stock: false });
+    }
+    return;
+  }
   const [existing] = await query<{ status: Order["status"]; payment_status: string; locked: boolean }>(
     `SELECT o.status, o.payment_status, (d.edited_at IS NOT NULL OR d.departed_at IS NOT NULL) AS locked
        FROM orders o LEFT JOIN order_dispatch d ON d.order_id = o.id WHERE o.id = $1`,
@@ -151,7 +162,8 @@ async function savePedido(o: Pedido) {
   }
   // Notion solo hace avanzar el estado: nunca devuelve un pedido a un paso anterior.
   const current = existing?.status ?? "nuevo";
-  if (STATUS_RANK.indexOf(o.status) > STATUS_RANK.indexOf(current)) await updateOrderStatus(o.id, o.status);
+  // Sin tocar stock: las ventas de WhatsApp se restan a mano en /admin.
+  if (STATUS_RANK.indexOf(o.status) > STATUS_RANK.indexOf(current)) await updateOrderStatus(o.id, o.status, { stock: false });
 }
 
 function orderValues(o: Pedido) {
@@ -201,25 +213,29 @@ export async function importWhatsAppOrders(): Promise<boolean> {
   if (Date.now() - lastRun < REFRESH_MS) return lastOk;
   lastRun = Date.now();
   try {
-    const since = limaDate(new Date(Date.now() - 3 * 24 * 60 * 60 * 1000));
-    const estado = (name: string) => ({ property: "Estado", select: { equals: name } });
-    const res = await notion<{ results: NotionPedido[] }>(`databases/${databaseId()}/query`, "POST", {
-      filter: {
-        and: [
-          { property: "Pedido", title: { starts_with: "WA-" } },
-          {
+    // Todos los WA- y DC- (son pocos): así un pedido que pasó a Entregado o
+    // Cancelado en Notion después de su fecha también se cierra en el taller.
+    const pages: NotionPedido[] = [];
+    let cursor: string | undefined;
+    do {
+      const res: { results: NotionPedido[]; has_more?: boolean; next_cursor?: string | null } = await notion(
+        `databases/${databaseId()}/query`,
+        "POST",
+        {
+          filter: {
             or: [
-              { property: "Fecha", date: { on_or_after: since } },
-              estado("Confirmado"),
-              estado("Armando"),
-              estado("En camino"),
+              { property: "Pedido", title: { starts_with: "WA-" } },
+              { property: "Pedido", title: { starts_with: "DC-" } },
             ],
           },
-        ],
-      },
-      page_size: 100,
-    });
-    await importPages(res.results);
+          page_size: 100,
+          ...(cursor ? { start_cursor: cursor } : {}),
+        }
+      );
+      pages.push(...res.results);
+      cursor = res.has_more ? (res.next_cursor ?? undefined) : undefined;
+    } while (cursor && pages.length < 1000);
+    await importPages(pages);
     lastOk = true;
   } catch (err) {
     console.error("[taller-notion]", err);

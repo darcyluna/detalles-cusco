@@ -1,6 +1,8 @@
 {
+  "id": "/taller",
   "name": "Taller Detalles Cusco",
   "short_name": "Taller",
+  "description": "Pedidos del día, armado y entregas de Detalles Cusco.",
   "lang": "es-PE",
   "start_url": "/taller",
   "scope": "/taller",
@@ -9,6 +11,7 @@
   "theme_color": "#015758",
   "icons": [
     { "src": "/icono-taller-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icono-taller-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icono-taller-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icono-taller-android.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

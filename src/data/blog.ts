@@ -24,7 +24,7 @@ export const blogPosts: BlogPost[] = [
       "Detalles Cusco es la primera florería digital de Cusco: la inteligencia artificial atiende y organiza, y manos cusqueñas arman y entregan tu detalle en 1 hora.",
     excerpt:
       "La inteligencia artificial se encarga de todo lo que no son flores. Las personas, de lo que importa: elegir, armar y entregar tu detalle.",
-    coverImage: "/real/ramo-20-rosas-rojas.jpg",
+    coverImage: "/real/ramo-20-rosas-rojas-logo.jpg",
     category: "Florería digital",
     publishedAt: "2026-12-26",
     readingMinutes: 3,
@@ -66,7 +66,7 @@ export const blogPosts: BlogPost[] = [
       "SofIA es la asesora virtual de Detalles Cusco: te recomienda flores según la ocasión, tu presupuesto y la persona, toma tu dedicatoria y cierra tu pedido en el chat.",
     excerpt:
       "Cuéntale la ocasión y tu presupuesto: SofIA te muestra opciones reales con foto y precio, y deja tu pedido listo en el mismo chat.",
-    coverImage: "/real/ramo-rosas-girasoles-ferrero.jpg",
+    coverImage: "/real/ramo-rosas-girasoles-ferrero-logo.jpg",
     category: "Florería digital",
     publishedAt: "2026-12-26",
     readingMinutes: 3,
@@ -139,7 +139,7 @@ export const blogPosts: BlogPost[] = [
       "Cómo Detalles Cusco pasó a ser una florería digital: fotos reales, videos de entregas, una asesora con IA que cierra pedidos y mejoras cada día.",
     excerpt:
       "Paso a paso fuimos sumando inteligencia artificial donde ayuda al cliente, sin cambiar lo que importa: flores elegidas y armadas a mano.",
-    coverImage: "/real/v12.jpg",
+    coverImage: "/real/pinguino-enamorado-28dic.jpg",
     category: "Florería digital",
     publishedAt: "2026-12-26",
     readingMinutes: 3,

@@ -3,13 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { listOrders } from "@/lib/orders";
+import { getCajaVentas } from "@/lib/caja-ventas";
+import { getDecisiones } from "@/lib/pedidos-notion";
+import { DecisionesRow } from "@/components/admin/DecisionesRow";
 import { listSpecialDates, listCustomers } from "@/lib/customers";
 import LogoutButton from "./LogoutButton";
 import OrdersKanban from "@/components/admin/OrdersKanban";
 import CustomersPanel from "@/components/admin/CustomersPanel";
 import RemindersPanel from "@/components/admin/RemindersPanel";
 import DraggableDashboard from "@/components/admin/DraggableDashboard";
-import { computeDashboardMetrics } from "@/lib/admin-metrics";
+import { computeDashboardMetrics, cuscoDateKey } from "@/lib/admin-metrics";
+import { FechaPanel } from "@/components/admin/FechaPanel";
 import {
   KpiRow,
   SalesChart,
@@ -26,28 +30,38 @@ import {
 import { computeGeoInsights } from "@/lib/admin-geo";
 import DeliveryMap from "@/components/admin/DeliveryMap";
 
-export default function AdminPage() {
+export default function AdminPage({ searchParams }: { searchParams: Promise<{ fecha?: string }> }) {
   return (
     <Suspense fallback={<div className="px-4 py-10 text-center text-foreground/60">Cargando...</div>}>
-      <AdminContent />
+      <AdminContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AdminContent() {
+async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: string }> }) {
   const authed = await isAdminAuthenticated();
   if (!authed) redirect("/admin/login");
 
-  const [orders, specialDates, customers] = await Promise.all([
+  // darcy (29 dic): una fecha para todo el panel. Sin fecha = hoy (hora de Lima).
+  const hoyKey = cuscoDateKey(new Date());
+  const pedida = (await searchParams).fecha ?? "";
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(pedida) && pedida < hoyKey ? pedida : hoyKey;
+  const esHoy = fecha === hoyKey;
+  // Mediodía de Lima de ese día (o ahora mismo si es hoy).
+  const now = esHoy ? new Date() : new Date(`${fecha}T17:00:00Z`);
+
+  const [orders, specialDates, customers, caja, decisiones] = await Promise.all([
     listOrders(),
     listSpecialDates(),
     listCustomers(),
+    getCajaVentas(now),
+    getDecisiones(now),
   ]);
 
   const sortedOrders = [...orders].reverse();
-  const m = computeDashboardMetrics(orders, customers, specialDates);
+  const m = computeDashboardMetrics(orders, customers, specialDates, now);
   const g = computeGeoInsights(orders);
-  const todayLabel = new Date().toLocaleDateString("es-PE", {
+  const todayLabel = now.toLocaleDateString("es-PE", {
     timeZone: "America/Lima",
     weekday: "long",
     day: "numeric",
@@ -80,29 +94,31 @@ async function AdminContent() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5">
-        <KpiRow m={m} />
+      <div className="mx-auto max-w-[1400px] min-w-0 space-y-4 overflow-x-hidden px-4 py-5">
+        <FechaPanel fecha={fecha} hoy={hoyKey} />
+        <DecisionesRow d={decisiones} caja={caja} esHoy={esHoy} />
+        <KpiRow m={m} caja={caja} orders={orders} customers={customers} />
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <DeliveriesCard m={m} />
           <AttentionCard m={m} />
-          <SalesChart m={m} />
-          <StatusPipeline m={m} />
+          <SalesChart m={m} orders={orders} />
+          <StatusPipeline m={m} orders={orders} />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <TopProducts m={m} />
-          <ZonesAndChannels m={m} />
+        <div className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
+          <TopProducts m={m} orders={orders} />
+          <ZonesAndChannels m={m} orders={orders} />
         </div>
 
-        <div id="mapa" className="grid scroll-mt-4 gap-4 lg:grid-cols-3">
+        <div id="mapa" className="grid scroll-mt-4 gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <Card title="Mapa de entregas" className="lg:col-span-2">
             <DeliveryMap points={g.points} zones={g.zones} todayKey={m.todayKey} />
           </Card>
           <StrategyInsights g={g} />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
           <div className="lg:col-span-2">
             <ZonesTable g={g} />
           </div>
