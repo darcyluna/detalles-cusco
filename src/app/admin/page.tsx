@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { listOrders } from "@/lib/orders";
+import { getCajaVentas } from "@/lib/caja-ventas";
 import { listSpecialDates, listCustomers } from "@/lib/customers";
 import LogoutButton from "./LogoutButton";
 import OrdersKanban from "@/components/admin/OrdersKanban";
@@ -38,10 +39,11 @@ async function AdminContent() {
   const authed = await isAdminAuthenticated();
   if (!authed) redirect("/admin/login");
 
-  const [orders, specialDates, customers] = await Promise.all([
+  const [orders, specialDates, customers, caja] = await Promise.all([
     listOrders(),
     listSpecialDates(),
     listCustomers(),
+    getCajaVentas(),
   ]);
 
   const sortedOrders = [...orders].reverse();
@@ -81,7 +83,7 @@ async function AdminContent() {
       </div>
 
       <div className="mx-auto max-w-[1400px] space-y-4 px-4 py-5">
-        <KpiRow m={m} />
+        <KpiRow m={m} caja={caja} />
 
         <div className="grid gap-4 lg:grid-cols-3">
           <DeliveriesCard m={m} />
