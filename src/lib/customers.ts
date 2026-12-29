@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import { PEDIDOS_PRUEBA } from "@/lib/pedidos-prueba";
 
 export type SpecialDate = {
   id: string;
@@ -139,10 +140,15 @@ export async function listCustomers(): Promise<Customer[]> {
       COALESCE(SUM(o.total), 0) AS total_spent,
       MAX(o.created_at) AS last_order_at
     FROM customers c
-    LEFT JOIN orders o ON o.customer_phone = c.phone
+    LEFT JOIN orders o ON o.customer_phone = c.phone AND o.id <> ALL($1::text[])
+    -- Fuera los clientes que solo existen por un pedido de prueba.
+    WHERE NOT (
+      EXISTS (SELECT 1 FROM orders t WHERE t.customer_phone = c.phone AND t.id = ANY($1::text[]))
+      AND NOT EXISTS (SELECT 1 FROM orders r WHERE r.customer_phone = c.phone AND r.id <> ALL($1::text[]))
+    )
     GROUP BY c.phone, c.name, c.source, c.notes, c.created_at, c.updated_at
     ORDER BY c.updated_at DESC
-  `);
+  `, [PEDIDOS_PRUEBA]);
   return rows.map(mapCustomer);
 }
 
