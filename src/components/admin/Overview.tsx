@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { CajaVentas } from "@/lib/caja-ventas";
 import { STATUS_META, type DashboardMetrics } from "@/lib/admin-metrics";
 import type { GeoInsights } from "@/lib/admin-geo";
 
@@ -70,20 +71,32 @@ function Kpi({
   );
 }
 
-export function KpiRow({ m }: { m: DashboardMetrics }) {
+export function KpiRow({ m, caja }: { m: DashboardMetrics; caja?: CajaVentas | null }) {
+  // darcy, 29 dic: venta real = Caja de Notion (pagado, sin delivery). Sin Caja, pedidos de la web.
+  const monthChange = caja ? caja.monthChange : m.monthChange;
   const change =
-    m.monthChange === null ? (
+    monthChange === null ? (
       "Sin datos del mes anterior"
     ) : (
-      <span className={m.monthChange >= 0 ? "font-semibold text-emerald-700" : "font-semibold text-brand-coral-dark"}>
-        {m.monthChange >= 0 ? "▲" : "▼"} {Math.abs(m.monthChange * 100).toFixed(0)}% vs. mismo tramo del mes pasado
+      <span className={monthChange >= 0 ? "font-semibold text-emerald-700" : "font-semibold text-brand-coral-dark"}>
+        {monthChange >= 0 ? "▲" : "▼"} {Math.abs(monthChange * 100).toFixed(0)}% vs. mismo tramo del mes pasado
       </span>
     );
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      <Kpi label="Ventas del mes" value={soles(m.monthRevenue)} sub={change} tone="brand" />
-      <Kpi label="Ventas hoy" value={soles(m.todayRevenue)} sub={`${m.todayCount} pedido${m.todayCount === 1 ? "" : "s"}`} />
-      <Kpi label="Ticket promedio" value={soles(m.avgTicket)} sub={`${m.monthCount} pedidos este mes`} />
+      {caja ? (
+        <>
+          <Kpi label="Ventas del mes" value={soles(caja.month)} sub={<>Pagado, sin delivery (Caja) · {change}</>} tone="brand" />
+          <Kpi label="Ventas hoy" value={soles(caja.today)} sub={`${caja.todayCount} venta${caja.todayCount === 1 ? "" : "s"} · pagado, sin delivery`} />
+          <Kpi label="Ticket promedio" value={soles(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} />
+        </>
+      ) : (
+        <>
+          <Kpi label="Pedidos web del mes" value={soles(m.monthRevenue)} sub={<>Con delivery, sin confirmar pago · {change}</>} tone="brand" />
+          <Kpi label="Pedidos web hoy" value={soles(m.todayRevenue)} sub={`${m.todayCount} pedido${m.todayCount === 1 ? "" : "s"}`} />
+          <Kpi label="Ticket promedio web" value={soles(m.avgTicket)} sub={`${m.monthCount} pedidos este mes`} />
+        </>
+      )}
       <Kpi
         label="Pedidos en curso"
         value={m.activeCount}
