@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { archivoEntrega } from "@/data/entregas";
+import { archivoEntrega, idPublicado } from "@/data/entregas";
 
 // Clips cortos y sin sonido de entregas reales ya publicadas (personas que
 // autorizaron su imagen). Hechos desde public/videos/entregas/ en 540x960.
@@ -10,7 +10,7 @@ import { archivoEntrega } from "@/data/entregas";
 // ubicarla según su calidad, no solo por fecha.
 // "corona-cinturon-v5" es video de marca (darcy lo aprobó el 27 dic), no una entrega.
 const MARCA: Record<string, string> = { "corona-cinturon-v5": "Video del ramo Corona de Princesa" };
-const CLIPS = ["graduacion", "corona-cinturon-v5", "pareja-stitch-andina-29dic", "pinguino-28dic", "san-sebastian-28dic", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
+const CLIPS = ["graduacion", "corona-cinturon-v5", "pareja-stitch-andina-29dic", "graduacion-29dic-titulo-y-stitch", "graduacion-29dic-un-titulo-no-se-logra-solo", "graduacion-29dic-tus-madrugadas", "graduacion-29dic-levanta-ese-birrete", "graduacion-29dic-gracias-por-confiar", "graduacion-29dic-mision-cumplida", "graduacion-29dic-sacrificio-de-tus-padres", "pinguino-28dic", "san-sebastian-28dic", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
@@ -28,7 +28,7 @@ export default function HeroDeliveriesCollage() {
 
   return (
     <div ref={ref} className="grid grid-cols-3 gap-1 bg-white md:grid-cols-5">
-      {CLIPS.map((id, i) => (
+      {CLIPS.filter((id) => idPublicado(id)).map((id, i) => (
         <div key={id} className={`relative aspect-[9/16] overflow-hidden ${i >= 5 ? "hidden" : i >= 3 ? "hidden md:block" : ""}`}>
           <video
             src={`/videos/portada/${archivoEntrega(id)}.mp4`}

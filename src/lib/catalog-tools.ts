@@ -1,6 +1,6 @@
 import { getAllCategories, getAllPublishedProducts, type Product } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
-import { ENTREGAS_RECIENTES, archivoEntrega } from "@/data/entregas";
+import { ENTREGAS_RECIENTES, archivoEntrega, entregaPublicada } from "@/data/entregas";
 import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b } from "@/data/real-products";
 
 /** Ocasiones de cada ramo real (las mismas que usa Sofía en WhatsApp), por slug. */
@@ -117,7 +117,7 @@ export async function searchCatalog(input: CatalogSearch): Promise<string> {
  * de WhatsApp).
  */
 function entregasReales(): string {
-  const items = ENTREGAS_RECIENTES.filter((e) => e.kind === "video").map(
+  const items = ENTREGAS_RECIENTES.filter((e) => e.kind === "video" && entregaPublicada(e)).map(
     (e) => `- ${e.title}: ${SITE_URL}/videos/entregas/${archivoEntrega(e.id)}.mp4${e.aiLabel ? ` (${e.aiLabel})` : e.aiVoice ? " (voz generada con IA)" : ""}`
   );
   return ["", "Videos de entregas reales (para mostrar cómo llegan los pedidos):", ...items].join("\n");
