@@ -1,54 +1,37 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import VideoEntregaModal from "./VideoEntregaModal";
 import { ENTREGAS_RECIENTES, archivoEntrega, fechaCorta, type Entrega } from "@/data/entregas";
 
 function DeliveryVideo({ e }: { e: Entrega }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-
-  const toggle = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) {
-      document.querySelectorAll<HTMLVideoElement>("video[data-entrega]").forEach((o) => {
-        if (o !== v) o.pause();
-      });
-      v.muted = false;
-      void v.play();
-    } else {
-      v.pause();
-    }
-  };
+  const [abierto, setAbierto] = useState(false);
+  const cerrar = useCallback(() => setAbierto(false), []);
+  const archivo = archivoEntrega(e.id);
 
   return (
     <>
-      <video
-        ref={ref}
-        data-entrega
-        src={`/videos/entregas/${archivoEntrega(e.id)}.mp4`}
-        poster={`/entregas/${archivoEntrega(e.id)}.jpg`}
-        preload="none"
-        playsInline
-        loop
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onClick={toggle}
-        aria-label={`Video de una entrega real: ${e.title}`}
-        className="h-full w-full cursor-pointer object-cover"
-      />
-      {!playing && (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={`Reproducir: ${e.title}`}
-          className="absolute inset-0 flex items-center justify-center"
-        >
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        aria-label={`Ver video con sonido: ${e.title}`}
+        className="absolute inset-0 cursor-pointer"
+      >
+        <Image src={`/entregas/${archivo}.jpg`} alt="" fill sizes="176px" className="object-cover" />
+        <span className="absolute inset-0 flex items-center justify-center">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-lg text-brand-coral shadow-lg">
             ▶
           </span>
-        </button>
+        </span>
+      </button>
+      {abierto && (
+        <VideoEntregaModal
+          src={`/videos/entregas/${archivo}.mp4`}
+          poster={`/entregas/${archivo}.jpg`}
+          titulo={e.title}
+          onClose={cerrar}
+        />
       )}
     </>
   );
