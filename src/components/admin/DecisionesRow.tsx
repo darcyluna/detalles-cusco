@@ -1,6 +1,7 @@
 import type { Decisiones, PedidoResumen } from "@/lib/pedidos-notion";
 import { DetalleCard } from "@/components/admin/DetalleCard";
-import { CajaKpi, masVendidos } from "@/components/admin/CajaKpi";
+import { CajaKpi } from "@/components/admin/CajaKpi";
+import { masVendidos } from "@/lib/caja-productos";
 import { VentasPorDia } from "@/components/admin/VentasPorDia";
 import type { CajaVentas } from "@/lib/caja-ventas";
 
