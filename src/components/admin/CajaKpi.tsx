@@ -10,16 +10,32 @@ const dia = (key: string) =>
 
 export type Detalle = "productos" | "ventas" | "hoy";
 
-/** Agrupa cobros por producto: adelanto y saldo de un pedido cuentan como una venta. */
-function porProducto(rows: CajaVenta[]) {
-  const map = new Map<string, { total: number; sales: Set<string> }>();
+/** Clave para juntar un mismo producto escrito de dos formas ("Rojo Gran Gala" = "rojo gran  gala"). */
+const clave = (t: string) =>
+  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Productos de más a menos vendidos (darcy, 29 dic): por número de ventas; adelanto y saldo
+ * de un pedido cuentan como una venta. Con el mismo número, primero el que dejó más.
+ */
+export function porProducto(rows: CajaVenta[]) {
+  const map = new Map<string, { product: string; total: number; sales: Set<string> }>();
   for (const r of rows) {
-    const e = map.get(r.product) ?? { total: 0, sales: new Set<string>() };
+    const k = clave(r.product);
+    const e = map.get(k) ?? { product: r.product, total: 0, sales: new Set<string>() };
     e.total += r.amount;
     e.sales.add(r.sale);
-    map.set(r.product, e);
+    map.set(k, e);
   }
-  return [...map.entries()].map(([product, e]) => ({ product, total: e.total, count: e.sales.size })).sort((a, b) => b.total - a.total);
+  return [...map.values()]
+    .map((e) => ({ product: e.product, total: e.total, count: e.sales.size }))
+    .sort((a, b) => b.count - a.count || b.total - a.total);
+}
+
+/** Los productos empatados en el primer lugar (por número de ventas). */
+export function masVendidos(rows: CajaVenta[]) {
+  const lista = porProducto(rows);
+  return lista.filter((p) => p.count === lista[0]?.count);
 }
 
 function porVenta(rows: CajaVenta[]) {
@@ -55,7 +71,7 @@ export function CajaKpi({
   const total = rows.reduce((s, r) => s + r.amount, 0);
   const productos = porProducto(rows);
   const ventas = porVenta(rows);
-  const top = productos[0];
+  const top = masVendidos(rows);
   const dias = new Map<string, number>();
   for (const r of rows) dias.set(r.day, (dias.get(r.day) ?? 0) + r.amount);
   const mejorDia = [...dias.entries()].sort((a, b) => b[1] - a[1])[0];
@@ -83,11 +99,13 @@ export function CajaKpi({
             ) : (
               <>
                 <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-                  {top && (
+                  {top.length > 0 && (
                     <div className="rounded-xl bg-brand-teal-light p-3">
-                      <p className="text-foreground/55">Producto que más dejó</p>
-                      <p className="mt-0.5 font-semibold">{top.product}</p>
-                      <p className="tabular-nums text-foreground/70">{soles(top.total)}</p>
+                      <p className="text-foreground/55">{top.length > 1 ? `Más vendidos (empate de ${top.length})` : "Producto que más se vendió"}</p>
+                      <p className="mt-0.5 font-semibold">{top.length > 1 ? top.slice(0, 3).map((t) => t.product).join(", ") + (top.length > 3 ? "…" : "") : top[0].product}</p>
+                      <p className="tabular-nums text-foreground/70">
+                        {top[0].count} venta{top[0].count === 1 ? "" : "s"}{top.length > 1 ? " cada uno" : ""}
+                      </p>
                     </div>
                   )}
                   {detalle === "productos" && mejorDia && dias.size > 1 ? (
