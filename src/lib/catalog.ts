@@ -326,6 +326,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // 29 dic: el video nuevo del Pingüino quedó vacío porque el ajuste de la foto (que lo borraba) corrió después.
+    key: "pinguino-enamorado-video-nuevo-2026-12-29",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1`, [
+        "ramo-pinguino-enamorado",
+        "/videos/real/pinguino-enamorado-28dic.mp4",
+      ]),
+  },
+  {
     // darcy, 28 dic: todas las fotos de producto llevan el logo. Estas 5 no lo tenían
     // (las originales se quedan porque el catálogo de Meta las usa).
     key: "fotos-con-logo-2026-12-28",
