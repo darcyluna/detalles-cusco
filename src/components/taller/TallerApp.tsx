@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { TallerOrder } from "@/lib/taller";
 import type { TallerRole } from "@/lib/taller-auth";
+import DarcyLogin from "./DarcyLogin";
+import InstallApp from "./InstallApp";
 import OrderCard from "./OrderCard";
 import OrderForm, { type FormProduct, type FormZone } from "./OrderForm";
 import TeamShell from "./TeamShell";
@@ -31,6 +32,7 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
     else if (res.ok) {
       setData(res.data as unknown as Data);
       setProblem("");
+      setClosed(false);
     } else setProblem("No se pudo actualizar la lista. Revisa tu internet.");
   }, []);
 
@@ -66,8 +68,8 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
   if (closed) {
     return (
       <TeamShell title="Taller">
-        <p className="mb-4">Tu sesión se cerró. Pídele a darcy un enlace nuevo para entrar.</p>
-        <Link className={soft} href="/admin/login">Entrar como darcy</Link>
+        <p className="mb-4">Tu sesión se cerró. Yuliana: pídele a darcy un enlace nuevo para entrar.</p>
+        <DarcyLogin onDone={load} />
       </TeamShell>
     );
   }
@@ -106,6 +108,7 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
       title="Taller"
       action={<button className={link} onClick={() => setForm({})}>Agregar pedido</button>}
     >
+      <InstallApp />
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label="Qué pedidos ver">
         {tabs.map(([key, name]) => (
           <button
@@ -146,13 +149,13 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
         <details className="mt-8 border-t border-[#d9e2e0] pt-2 text-sm">
           <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-brand-teal">Acceso de Yuliana</summary>
           <div className="grid gap-3 pb-4">
-            <p>Mándale un enlace para que entre desde su celular, sin contraseña. Vence en 24 horas y sirve para abrir su sesión por 60 días.</p>
+            <p>Mándale un enlace para que entre desde su celular, sin contraseña. Vence en 24 horas; cuando entra, su celular queda conectado 60 días y le sale la opción de instalar el taller como app.</p>
             {accessUrl ? (
               <a
                 className={primary}
                 target="_blank"
                 rel="noopener noreferrer"
-                href={`https://wa.me/?text=${encodeURIComponent(`Yuliana, este es tu acceso al taller de Detalles Cusco. Ábrelo desde tu celular y no lo reenvíes: ${accessUrl}`)}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`Yuliana, este es tu acceso al taller de Detalles Cusco. Ábrelo en tu celular, toca «Entrar al taller» y luego «Instalar» para tenerlo como app. No lo reenvíes: ${accessUrl}`)}`}
               >
                 Enviar por WhatsApp
               </a>
