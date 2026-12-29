@@ -1,5 +1,6 @@
+import { CANTIDADES } from "@/data/cantidades";
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b, realProductsDic28 } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 
 export type Category = {
@@ -27,6 +28,8 @@ export type Product = {
   priceOnRequest?: boolean;
   /** Unidades disponibles. undefined = sin límite; 0 = agotado. */
   stock?: number;
+  /** Qué lleva, con cantidades (fuente única de Finanzas, darcy 28 dic). */
+  resumen?: string;
 };
 
 type ProductRow = {
@@ -46,12 +49,14 @@ type ProductRow = {
 };
 
 function mapProduct(row: ProductRow): Product {
+  const cantidades = CANTIDADES[row.slug];
   return {
     id: row.id,
     slug: row.slug,
     categorySlug: row.category_slug,
     name: row.name,
-    description: row.description,
+    description: cantidades?.descripcion ?? row.description,
+    resumen: cantidades?.resumen,
     includes: typeof row.includes === "string" ? JSON.parse(row.includes) : row.includes,
     price: Number(row.price),
     compareAtPrice: row.compare_at_price != null ? Number(row.compare_at_price) : undefined,
@@ -76,6 +81,7 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-24", items: realProductsDic24, base: -320 },
   { key: "real-products-2026-12-27", items: realProductsDic27, base: -330 },
   { key: "real-products-2026-12-27b", items: realProductsDic27b, base: -340 },
+  { key: "real-products-2026-12-28", items: realProductsDic28, base: -350 },
 ];
 let seedPromise: Promise<void> | null = null;
 
@@ -319,6 +325,52 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 ];
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
+  {
+    // darcy, 28 dic: todas las fotos de producto llevan el logo. Estas 5 no lo tenían
+    // (las originales se quedan porque el catálogo de Meta las usa).
+    key: "fotos-con-logo-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET image = replace(image, '.jpg', '-logo.jpg'), updated_at = now()
+         WHERE image = ANY($1::text[])`,
+        [[
+          "/real/caja-7-girasoles-osito-graduado.jpg",
+          "/real/ramo-20-rosas-chocolate-peluche.jpg",
+          "/real/ramo-20-rosas-rojas.jpg",
+          "/real/ramo-premium-50-rosas-corona.jpg",
+          "/real/ramo-rosas-girasoles-ferrero.jpg",
+        ]],
+      ),
+  },
+  {
+    // darcy, 28 dic: video nuevo del Pingüino Enamorado (formato "Ramo protagonista").
+    key: "pinguino-enamorado-video-nuevo-2026-12-28",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1`, [
+        "ramo-pinguino-enamorado",
+        "/videos/real/pinguino-enamorado-28dic.mp4",
+      ]),
+  },
+  {
+    // darcy, 28 dic: foto nueva del Pingüino Enamorado (sin margaritas); se retira la foto y el video v12.
+    key: "pinguino-enamorado-foto-nueva-2026-12-28",
+    run: () =>
+      query(
+        `UPDATE products SET image = $2, video = NULL, description = $3, includes = $4::jsonb, updated_at = now() WHERE slug = $1`,
+        [
+          "ramo-pinguino-enamorado",
+          "/real/pinguino-enamorado-28dic.jpg",
+          "Tierno pingüino de peluche entre rosas rojas, flores lilas y moradas y florecitas blancas, en envoltura lila. Un detalle que saca sonrisas.",
+          JSON.stringify([
+            "Peluche de pingüino (puedes cambiarlo por otro peluche)",
+            "Rosas rojas",
+            "Flores lilas y moradas con florecitas blancas",
+            "Envoltura lila con lazo",
+            "Entrega en Cusco el mismo día, con tarjeta de dedicatoria",
+          ]),
+        ],
+      ),
+  },
   {
     // darcy, 28 dic: Pingüino Enamorado pasa a la línea Enamora; el peluche se puede cambiar.
     key: "pinguino-enamorado-linea-enamora-2026-12-28",

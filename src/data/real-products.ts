@@ -32,10 +32,10 @@ export const realProducts: RealProduct[] = [
   }),
   real({
     id: "real-v12", slug: "ramo-pinguino-enamorado", categorySlug: "enamora",
-    name: "Pingüino Enamorado", occasion: "Cumpleaños, amistad, ternura, novios",
-    description: "Tierno pingüino de peluche entre rosas rojas, margaritas y flores lilas, en envoltura lila. Un detalle que saca sonrisas.",
-    includes: ["Peluche de pingüino (puedes cambiarlo por otro peluche)", "Rosas rojas y margaritas", "Flores de relleno lilas", "Envoltura lila con lazo", DELIVERY],
-    image: "/real/v12.jpg", video: "/videos/real/v12.mp4",
+    name: "Pingüino Enamorado", occasion: "San Valentín, aniversario, cumpleaños, matrimonio, novios",
+    description: "Tierno pingüino de peluche entre rosas rojas, flores lilas y moradas y florecitas blancas, en envoltura lila. Un detalle que saca sonrisas.",
+    includes: ["Peluche de pingüino (puedes cambiarlo por otro peluche)", "Rosas rojas", "Flores lilas y moradas con florecitas blancas", "Envoltura lila con lazo", DELIVERY],
+    image: "/real/pinguino-enamorado-28dic.jpg", video: "/videos/real/pinguino-enamorado-28dic.mp4",
   }),
   real({
     id: "real-v03", slug: "ramo-eterno-cumpleanos-rojo", categorySlug: "rosas-eternas",
@@ -311,7 +311,7 @@ export const realProductsDic22: RealProduct[] = [
     name: "20 Rosas Rojas", occasion: "Amor, aniversario, Navidad, pedida, reconciliación",
     description: "20 rosas rojas naturales y totalmente frescas, con gypsophila y envoltura roja con borde dorado. Lleva su dedicatoria impresa. Edición de lanzamiento: solo 20 ramos.",
     includes: ["20 rosas rojas naturales y frescas", "Gypsophila (velo de novia)", "Envoltura roja con borde dorado", "Dedicatoria impresa", "Entrega en Cusco el mismo día"],
-    image: "/real/ramo-20-rosas-rojas.jpg",
+    image: "/real/ramo-20-rosas-rojas-logo.jpg",
     badge: "Edición limitada",
     price: 79.9,
     stock: 20,
@@ -324,7 +324,7 @@ export const realProductsDic23: RealProduct[] = [
     name: "Osito Graduado", occasion: "Graduación, logro, felicitación",
     description: "Caja con 7 girasoles frescos y un osito graduado con birrete, lentes y diploma. Sin el osito cuesta S/ 79,90: pídelo por WhatsApp.",
     includes: ["7 girasoles frescos", "Osito graduado de peluche", "Caja negra", "Entrega en Cusco el mismo día, con tarjeta de dedicatoria"],
-    image: "/real/caja-7-girasoles-osito-graduado.jpg",
+    image: "/real/caja-7-girasoles-osito-graduado-logo.jpg",
     badge: "Nuevo",
     price: 99.9,
   }),
@@ -336,7 +336,7 @@ export const realProductsDic24: RealProduct[] = [
     name: "Rosas y Ferrero", occasion: "Amor, cumpleaños, aniversario, sorpresa",
     description: "Rosas rojas en conos dorados, girasoles y astromelias, con una caja de Ferrero Rocher. Flores y chocolate en un solo regalo.",
     includes: ["Rosas rojas", "3 girasoles", "Astromelias", "Caja de Ferrero Rocher", "Entrega en Cusco, con tarjeta de dedicatoria"],
-    image: "/real/ramo-rosas-girasoles-ferrero.jpg",
+    image: "/real/ramo-rosas-girasoles-ferrero-logo.jpg",
     badge: "Nuevo",
     price: 109, // darcy, 26 dic
   }),
@@ -348,7 +348,7 @@ export const realProductsDic27: RealProduct[] = [
     name: "20 Rosas y Peluche", occasion: "Amor, aniversario, declaración, sorpresa",
     description: "20 rosas rojas naturales con gypsophila, chocolate y un peluche con corazón «Te Amo». Un regalo premium para la persona especial en tu vida.",
     includes: ["20 rosas rojas naturales", "Gypsophila (nube)", "Chocolate", "Peluche con corazón «Te Amo»", "Papel coreano y cinta", "Entrega en Cusco, con tarjeta de dedicatoria"],
-    image: "/real/ramo-20-rosas-chocolate-peluche.jpg",
+    image: "/real/ramo-20-rosas-chocolate-peluche-logo.jpg",
     badge: "Nuevo",
     price: 149.9, // darcy, 27 dic
   }),
@@ -361,11 +361,25 @@ export const realProductsDic27b: RealProduct[] = [
     name: "Corona de Princesa", occasion: "Declaración, aniversario, pedir perdón, matrimonio",
     description: "50 rosas en dos tonos, rosa palo y blanco, con corona de princesa dorada, mariposas doradas, cinta rosada con escarcha y gypsophila alrededor. Decorado con amor: ideal para declarar tu amor, un aniversario, pedir perdón o pedir matrimonio.",
     includes: ["50 rosas naturales en dos tonos (rosa palo y blanco)", "Corona de princesa dorada", "2 mariposas doradas", "Cinta rosada con escarcha", "Gypsophila (nube) alrededor", "Papel coreano y lazo", "Entrega en Cusco, con tarjeta de dedicatoria"],
-    image: "/real/ramo-premium-50-rosas-corona.jpg",
+    image: "/real/ramo-premium-50-rosas-corona-logo.jpg",
     video: "/videos/marca/corona-cinturon-v5.mp4", // video de marca con voz de Zoe (IA), aprobado por darcy 27 dic
     badge: "Nuevo",
     price: 249.9, // darcy, 27 dic
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+/** Producto nuevo del 28 dic (darcy): no reemplaza a ninguno. */
+export const realProductsDic28: RealProduct[] = [
+  real({
+    id: "real-p28", slug: "ramo-jardin-rosado", categorySlug: "flores",
+    name: "Jardín Rosado", occasion: "Mamá, cumpleaños, amiga, aniversario, agradecimiento",
+    description: "Ramo de 6 rosas rosadas y 3 gerberas (rosadas y fucsia) con claveles rosados, astromelias, statice y verónica lila, gypsophila y hojas verdes, en papel rosado con borde dorado y lazo fucsia.",
+    includes: ["6 rosas rosadas", "3 gerberas (rosadas y fucsia)", "Claveles rosados y astromelias", "Statice, verónica lila y gypsophila", "Papel rosado con borde dorado y lazo fucsia", DELIVERY],
+    image: "/real/ramo-jardin-rosado-logo.jpg",
+    video: "/videos/real/ramo-jardin-rosado.mp4",
+    badge: "Nuevo",
+    price: 43.9, // darcy, 28 dic
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);

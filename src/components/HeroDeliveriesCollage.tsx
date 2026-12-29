@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { archivoEntrega } from "@/data/entregas";
 
 // Clips cortos y sin sonido de entregas reales ya publicadas (personas que
 // autorizaron su imagen). Hechos desde public/videos/entregas/ en 540x960.
@@ -9,7 +10,7 @@ import { useEffect, useRef } from "react";
 // ubicarla según su calidad, no solo por fecha.
 // "corona-cinturon-v5" es video de marca (darcy lo aprobó el 27 dic), no una entrega.
 const MARCA: Record<string, string> = { "corona-cinturon-v5": "Video del ramo Corona de Princesa" };
-const CLIPS = ["graduacion", "corona-cinturon-v5", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
+const CLIPS = ["graduacion", "corona-cinturon-v5", "pinguino-28dic", "san-sebastian-28dic", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
@@ -30,8 +31,8 @@ export default function HeroDeliveriesCollage() {
       {CLIPS.map((id, i) => (
         <div key={id} className={`relative aspect-[9/16] overflow-hidden ${i >= 5 ? "hidden" : i >= 3 ? "hidden md:block" : ""}`}>
           <video
-            src={`/videos/portada/${id}.mp4`}
-            poster={`/portada/${id}.jpg`}
+            src={`/videos/portada/${archivoEntrega(id)}.mp4`}
+            poster={`/portada/${archivoEntrega(id)}.jpg`}
             muted
             loop
             playsInline

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ENTREGAS_RECIENTES, fechaCorta, type Entrega } from "@/data/entregas";
+import { ENTREGAS_RECIENTES, archivoEntrega, fechaCorta, type Entrega } from "@/data/entregas";
 
 function DeliveryVideo({ e }: { e: Entrega }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -27,8 +27,8 @@ function DeliveryVideo({ e }: { e: Entrega }) {
       <video
         ref={ref}
         data-entrega
-        src={`/videos/entregas/${e.id}.mp4`}
-        poster={`/entregas/${e.id}.jpg`}
+        src={`/videos/entregas/${archivoEntrega(e.id)}.mp4`}
+        poster={`/entregas/${archivoEntrega(e.id)}.jpg`}
         preload="none"
         playsInline
         loop
@@ -70,7 +70,7 @@ export default function DeliveriesSection() {
                 <DeliveryVideo e={e} />
               ) : (
                 <Image
-                  src={`/entregas/${e.id}.jpg`}
+                  src={`/entregas/${archivoEntrega(e.id)}.jpg`}
                   alt={`Entrega real: ${e.title}`}
                   fill
                   sizes="176px"

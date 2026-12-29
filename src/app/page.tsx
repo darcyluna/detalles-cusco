@@ -42,6 +42,8 @@ const MAS_PEDIDOS = [
   "ramo-sol-y-oro",
   "caja-sol-radiante",
   "ramo-cielo-azul",
+  // darcy, 28 dic: el Pingüino Enamorado siempre a la vista (San Valentín, cumpleaños, aniversarios, matrimonios).
+  "ramo-pinguino-enamorado",
 ];
 
 const ENVIOS = [

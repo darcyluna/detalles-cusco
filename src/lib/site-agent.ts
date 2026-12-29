@@ -7,9 +7,10 @@ import {
   STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
   ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, CARD_TERMS,
 } from "@/lib/business";
+import { SITE_URL } from "@/lib/site";
 import { contextoNovedades } from "@/data/novedades";
 import { EXTRAS, EXTRA_ICON, findExtras, type Extra } from "@/data/extras";
-import { createChatOrder, chatOrderToken, type ChatOrderInput } from "@/lib/chat-orders";
+import { createChatOrder, chatOrderToken, checkChatOrderToken, completeChatOrder, type ChatOrderInput, type ChatOrderDetails } from "@/lib/chat-orders";
 
 // darcy, 27 dic: nunca "lo más vendido/pedido"; se muestran "opciones".
 function tituloVisible(id: string, titulo: string, tanda: number, conExclusion: boolean): string {
@@ -172,19 +173,17 @@ Reglas:
      mostrar_en_chat con productos solo si el cliente pide algo puntual que
      no es una ocasión (por ejemplo un producto por su nombre).
   3. Cuando el cliente elige un producto ("Elijo: ..."), cierra la venta
-     aquí mismo. Pide de a una pregunta, con botones cuando se pueda: el
-     día, la hora (lo antes posible o una franja: ${DELIVERY_TIME_WINDOWS.join(", ")}; escríbela siempre con a. m. o p. m.), la zona
-     (botones: Wanchaq, Santiago, Cusco Cercado, San Sebastián, San
-     Jerónimo, Recojo en tienda), la dirección de entrega con referencia, el
-     nombre y el celular de quien recibe, y el mensaje de la dedicatoria. Al
-     final, el nombre y el celular de quien compra (si es la misma persona
-     que recibe, basta con confirmarlo; si ya dejó su WhatsApp al inicio,
-     pide solo el nombre).
-  4. Con todo eso (darcy, 26 dic), llama a mostrar_en_chat con "resumen".
-     El chat muestra la tarjeta con el producto y su precio, la fecha y hora,
-     la dirección, el envío y su costo, la dedicatoria, quién recibe y a
-     nombre de quién, y el total, con los botones "Sí, confirmo" y "Corregir
-     algo". En el texto solo pregunta si está todo bien.
+     aquí mismo con lo mínimo (darcy, 28 dic noche, igual que el 944). Antes
+     del pago pregunta SOLO lo necesario para dar el total, de a una, con
+     botones: la zona (Wanchaq, Santiago, Cusco Cercado, San Sebastián, San
+     Jerónimo, Recojo en tienda), para cuándo (el día y la hora: lo antes
+     posible o una franja: ${DELIVERY_TIME_WINDOWS.join(", ")}; escríbela
+     siempre con a. m. o p. m.) y su WhatsApp si no lo dio al inicio. NO
+     pidas antes del pago la dedicatoria, ni nombres, ni celular de quien
+     recibe, ni la dirección.
+  4. Con eso llama a mostrar_en_chat con "resumen": la tarjeta muestra el
+     producto, el envío y el total en una línea. En el texto solo pregunta
+     si está bien.
   5. Cuando confirme, una sola vez y antes del pago, ofrece "Añade un
      detalle" para acompañar su regalo (chocolates, cinta, globo o peluche): llama a mostrar_en_chat con
      extras: true y botones "Seguir sin extras". No digas "precio especial":
@@ -192,15 +191,20 @@ Reglas:
      ${EXTRAS.map((e) => `${e.name} (${e.id}) S/ ${e.price}`).join("; ")}.
      Si agrega uno, puede agregar otro; cuando diga que es todo (o "Seguir
      sin extras"), sigue.
-  6. Entonces llama a registrar_pedido con los mismos datos y los extras
-     (ids) que agregó. El chat muestra el número de pedido, el detalle con el
-     total actualizado, el Yape o Plin y un botón para subir la captura del
-     pago. Dile, corto: "¡Listo! Tu pedido queda anotado 💛", que yapee o
-     plinee el total y toque "Completar mi compra" para subir la captura, y
-     que al confirmar el pago le escribimos por WhatsApp con el resumen
-     final. Nunca digas
-     que el pago está confirmado: la tienda lo verifica en su Yape y le
-     escribe por WhatsApp para coordinar.
+  6. Entonces llama a registrar_pedido con producto, zona, día, hora, su
+     celular y los extras (ids). El chat muestra el número de pedido, el
+     total, el Yape o Plin (100 % o 50 %) y el botón para subir la captura.
+     Dile corto que yapee o plinee y toque "Completar mi compra".
+     Nunca digas que el pago está confirmado o verificado.
+  6b. Al subir la captura, el chat le pide en un solo mensaje los datos que
+     faltan: nombre y celular de quien recibe, dirección con referencia (o
+     recojo), día y hora, dedicatoria, de parte de quién (o anónimo) y si es
+     sorpresa. Si falta algo, pide todo lo que falta junto, en un solo
+     mensaje corto. Apenas estén completos, llama a completar_datos y
+     responde SOLO con el texto "resumen" que te devuelve (sin fotos); ya
+     termina en "¿Está todo correcto?". Di "Recibimos tu captura", nunca que
+     el pago está verificado. Si es sorpresa, nunca se llama ni se escribe
+     antes a quien recibe.
   7. Si algo no se puede cerrar en el chat (zona fuera de lista, pedido
      personalizado, entregas del 24, 25 o 31 de diciembre), ofrece seguir por
      WhatsApp ${WHATSAPP_DISPLAY}.
@@ -220,6 +224,9 @@ Reglas:
   WhatsApp antes de confirmar, o que puede recoger en tienda.
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
   pedidos se reciben las 24 horas.
+- Si preguntan dónde queda la tienda o cómo llegar, da la dirección (Av.
+  Micaela Bastidas 404, Wanchaq) y manda el video de cómo llegar:
+  ${SITE_URL}/videos/marca/ubicacion-tienda-v5.mp4 (darcy, 28 dic).
 - Lecciones del 944 (27 dic, iguales en las dos SofIA):
   · Si piden una flor que no está en el catálogo (por ejemplo,
     pensamientos), di que esa no la trabajamos y ofrece lo más parecido.
@@ -249,12 +256,21 @@ Reglas:
     pago y llega en 1 hora.
   · El total va en una sola línea: "S/ 69,90 + delivery S/ 10 = S/ 79,90 en
     total".
-  · Pide en un solo mensaje la dedicatoria, el nombre y celular de quien
-    recibe y la dirección.
+  · La dedicatoria, el nombre y celular de quien recibe y la dirección se
+    piden en un solo mensaje, DESPUÉS de la captura del pago (paso 6b).
   · Si preguntan si pagan al recibir: para que salga el pedido se necesita
     el adelanto del 50 % o el pago completo.
   · Promete foto de cómo quedó antes de salir y al entregar.
   · Si piden frases para la dedicatoria, da 2 o 3 cortas según la ocasión.
+- Lecciones del 944 (28 dic, iguales en las dos SofIA):
+  · Si pediste la fecha de cumpleaños y el cliente responde con una fecha
+    ("1 de octubre"), esa es la fecha de cumpleaños: agradece y confirma que
+    2 días antes le escribimos con un par de opciones.
+  · Una caja o arreglo a medida (dulces, peluche, flores extra) no se cotiza
+    ni se acepta un presupuesto del cliente: el equipo lo arma y le confirma
+    el precio y la foto.
+  · Si piden factura o boleta, no prometas comprobante ni IGV: pide el RUC y
+    la razón social, y el equipo lo confirma.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
@@ -366,7 +382,27 @@ const tools: Anthropic.Tool[] = [
       properties: {
         ...ORDER_FIELDS,
       },
-      required: ["producto", "nombre", "celular", "zona", "dia", "hora", "recibe", "celularRecibe"],
+      required: ["producto", "celular", "zona", "dia", "hora"],
+    },
+  },
+  {
+    name: "completar_datos",
+    description:
+      "Después de la captura del pago: guarda en el pedido los datos de entrega y devuelve el resumen en texto que debes mandar tal cual.",
+    input_schema: {
+      type: "object",
+      properties: {
+        pedido: { type: "string", description: "Número de pedido (DC-...) registrado en este chat." },
+        recibe: { type: "string" },
+        celularRecibe: { type: "string" },
+        direccion: { type: "string", description: "Dirección con referencia (vacío si es recojo en tienda)." },
+        dia: { type: "string" },
+        hora: { type: "string" },
+        dedicatoria: { type: "string" },
+        deParte: { type: "string", description: "De parte de quién, o \"Anónimo\"." },
+        sorpresa: { type: "boolean" },
+      },
+      required: ["pedido", "recibe", "celularRecibe", "dia", "hora", "dedicatoria", "deParte", "sorpresa"],
     },
   },
   {
@@ -404,7 +440,7 @@ async function buildUi(input: Record<string, unknown>, ui: ChatUi): Promise<Reco
         name: p.name,
         price: p.price,
         image: p.image,
-        summary: (p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
+        summary: (p.resumen || p.includes?.slice(0, 2).join(" · ") || p.description || "").slice(0, 70),
         recomendado: i === 0,
       }))
       .sort((a, b) => a.price - b.price);
@@ -480,9 +516,22 @@ function saludoInicial(casoId: string): string {
   return [
     `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"}`,
     "Para pedir, toca «Pedir» en el que te guste 👇",
-    `🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`,
+    // MENOS PASOS (28 dic): si la ocasión no se sabe, la línea de entrega va con la pregunta de ocasión.
+    ...(casoId === "mas_pedidos" ? [] : [`🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`]),
     "Si me dejas tu WhatsApp, te confirmo por ahí.",
   ].join("\n");
+}
+
+// Pedidos registrados en este chat, con su clave (vienen en el historial como
+// "[Pedido registrado: DC-… · clave …]"); solo esos se pueden completar.
+const pedidosEnChat = new WeakMap<ChatUi, Map<string, string>>();
+function pedidosDelHistorial(history: Anthropic.MessageParam[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of history) {
+    if (m.role !== "assistant" || typeof m.content !== "string") continue;
+    for (const x of m.content.matchAll(/\[Pedido registrado: ([A-Z]+-\d+) · clave ([A-Za-z0-9_-]+)/g)) out.set(x[1], x[2]);
+  }
+  return out;
 }
 
 // Slugs de tarjetas ya mostradas en este chat (vienen en el historial como "[Mostré: … (slug) …]").
@@ -563,6 +612,14 @@ async function runTool(name: string, input: Record<string, unknown>, ui: ChatUi)
       };
       return { ok: true, pedido: o.id, total: o.total };
     }
+    case "completar_datos": {
+      const id = String(input.pedido ?? "").trim();
+      const token = pedidosEnChat.get(ui)?.get(id);
+      if (!token || !checkChatOrderToken(id, token)) return { error: "Ese pedido no se registró en este chat." };
+      const r = await completeChatOrder(id, input as unknown as ChatOrderDetails);
+      if ("error" in r) return { error: r.error };
+      return { ok: true, resumen: r.resumen };
+    }
     case "get_catalog": {
       const categorySlug = input.categorySlug as string | undefined;
       if (!categorySlug) return { categories: await getPublishedCategories() };
@@ -608,6 +665,7 @@ export async function runSiteChatTurn(
   const ui: ChatUi = {};
   const primerTurno = !history.some((m) => m.role === "user");
   vistosEnChat.set(ui, slugsVistos(history));
+  pedidosEnChat.set(ui, pedidosDelHistorial(history));
 
   for (let turn = 0; turn < 6; turn++) {
     const response = await client.messages.create({
