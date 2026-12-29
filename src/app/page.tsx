@@ -136,7 +136,12 @@ export default async function Home() {
 
       {/* 6. Entregas reales: la prueba de que llegamos. */}
       <section className="mx-auto max-w-6xl px-4 pt-8" aria-label="Entregas reales">
-        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Entregas reales en Cusco</h2>
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Entregas reales en Cusco</h2>
+          <Link href="/nuestras-entregas" className="shrink-0 pl-3 text-sm font-semibold text-brand-coral">
+            Ver todo
+          </Link>
+        </div>
         <div className="mt-3 overflow-hidden rounded-[18px]">
           <HeroDeliveriesCollage />
         </div>
