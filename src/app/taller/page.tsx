@@ -6,7 +6,11 @@ export const dynamic = "force-dynamic";
 
 /** Los pedidos se piden aparte, con sesión: esta página solo lleva el catálogo público. */
 export default async function TallerPage() {
-  const products = await getAllPublishedProducts();
+  // El catálogo solo sirve para el formulario: si la base tarda, la lista de pedidos igual abre.
+  const products = await getAllPublishedProducts().catch((err) => {
+    console.error("[taller] catálogo", err);
+    return [];
+  });
   return (
     <TallerApp
       products={products.map((p) => ({ slug: p.slug, name: p.name, price: p.price }))}
