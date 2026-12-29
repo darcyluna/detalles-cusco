@@ -19,7 +19,7 @@ const CORTO: Record<string, string> = {
   amiga: "Amiga",
   para_el: "Para él",
   girasoles: "Girasoles",
-  mas_pedidos: "Más pedidos",
+  mas_pedidos: "Opciones",
 };
 
 const CONFIANZA = [
@@ -82,7 +82,7 @@ export default async function Home() {
           </div>
           <div className="mt-4 flex gap-2 sm:mt-0 sm:shrink-0">
             <a href="#ramos" className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] bg-[#faf7f2] px-5 text-sm font-semibold text-brand-teal sm:flex-none">
-              Ver más pedidos
+              Ver opciones
             </a>
             <OpenSofiaButton className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] border border-white/40 px-5 text-sm font-semibold text-white sm:flex-none" />
           </div>
@@ -126,7 +126,7 @@ export default async function Home() {
       </section>
 
       <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
-        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Más pedidos</h2>
+        <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Nuestros ramos</h2>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
           {masPedidos.map((p) => (
             <ProductCard key={p.id} product={p} />
