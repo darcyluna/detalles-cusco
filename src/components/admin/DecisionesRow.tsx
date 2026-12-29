@@ -1,6 +1,6 @@
 import type { Decisiones, PedidoResumen } from "@/lib/pedidos-notion";
 import { DetalleCard } from "@/components/admin/DetalleCard";
-import { CajaKpi } from "@/components/admin/CajaKpi";
+import { CajaKpi, masVendidos } from "@/components/admin/CajaKpi";
 import { VentasPorDia } from "@/components/admin/VentasPorDia";
 import type { CajaVentas } from "@/lib/caja-ventas";
 
@@ -31,18 +31,6 @@ function Lista({ items, vacio, conEntrega }: { items: PedidoResumen[]; vacio: st
 
 const entero = (n: number) => `S/ ${n.toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
 
-/** Productos que más dinero dejaron (Caja), para la tarjeta de arriba. */
-function topProducto(caja: CajaVentas) {
-  const map = new Map<string, { total: number; sales: Set<string> }>();
-  for (const r of caja.rows) {
-    const e = map.get(r.product) ?? { total: 0, sales: new Set<string>() };
-    e.total += r.amount;
-    e.sales.add(r.sale);
-    map.set(r.product, e);
-  }
-  return [...map.entries()].map(([product, e]) => ({ product, total: e.total, count: e.sales.size })).sort((a, b) => b.total - a.total)[0];
-}
-
 /**
  * Lo primero del panel (darcy, 29 dic): los indicadores para decidir, todos con detalle al tocarlos.
  * Ventas = Caja (pagado, sin delivery). Meta, pagos, entregas y canal = Pedidos (lo que anota Sofía).
@@ -53,7 +41,7 @@ export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVen
     caja?.monthChange == null
       ? null
       : `${caja.monthChange >= 0 ? "▲" : "▼"} ${Math.abs(caja.monthChange * 100).toFixed(0)}% vs. mismo tramo del mes pasado`;
-  const top = caja ? topProducto(caja) : undefined;
+  const top = caja ? masVendidos(caja.rows) : [];
   return (
     <section className="space-y-2">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-brand-coral-dark">Para decidir hoy · toca cada tarjeta para ver su detalle</h2>
@@ -64,7 +52,18 @@ export function DecisionesRow({ d, caja }: { d: Decisiones | null; caja: CajaVen
             <CajaKpi label="Ventas del mes" value={entero(caja.month)} sub={change ?? "Pagado, sin delivery (Caja)"} titulo="Productos vendidos este mes" rows={caja.rows} detalle="productos" tone="brand" />
             <VentasPorDia rows={caja.rows} />
             <CajaKpi label="Ticket promedio" value={entero(caja.avgTicket)} sub={`${caja.sales} ventas este mes`} titulo="Ventas del mes, de mayor a menor" rows={caja.rows} detalle="ventas" />
-            <CajaKpi label="Producto que más deja" value={top ? top.product : "Sin ventas"} sub={top ? `${entero(top.total)} · ${top.count} venta${top.count === 1 ? "" : "s"} este mes` : undefined} titulo="Qué productos dejaron más este mes" rows={caja.rows} detalle="productos" />
+            <CajaKpi
+              label="Producto que más se vende"
+              value={top.length === 0 ? "Sin ventas" : top.length === 1 ? top[0].product : `Empate de ${top.length}`}
+              sub={
+                top.length === 0
+                  ? undefined
+                  : `${top[0].count} venta${top[0].count === 1 ? "" : "s"}${top.length > 1 ? " cada uno" : ""} este mes${top.length > 1 ? ` · ${top.slice(0, 2).map((t) => t.product).join(", ")}…` : ""}`
+              }
+              titulo="Productos de más a menos vendidos este mes"
+              rows={caja.rows}
+              detalle="productos"
+            />
           </>
         )}
         {d && <DecisionesCards d={d} />}
