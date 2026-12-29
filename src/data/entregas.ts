@@ -20,6 +20,14 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "pareja-stitch-andina-29dic",
+    kind: "video",
+    date: "2026-12-29",
+    title: "Entregado en menos de una hora",
+    caption: "Pareja de Stitch con rosas amarillas entregada en la Universidad Andina",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "san-sebastian-28dic",
     kind: "video",
     date: "2026-12-28",
