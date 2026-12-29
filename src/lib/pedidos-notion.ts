@@ -34,6 +34,7 @@ type Prop = {
   rich_text?: { plain_text: string }[];
   number?: number | null;
   select?: { name: string } | null;
+  multi_select?: { name: string }[];
   date?: { start?: string } | null;
 };
 type Page = { properties: Record<string, Prop> };
@@ -77,7 +78,11 @@ export async function getDecisiones(now: Date = new Date()): Promise<Decisiones 
         fecha: (pr["Fecha"]?.date?.start ?? "").slice(0, 10),
         hora: texto(pr["Hora entrega"]),
         distrito: texto(pr["Distrito"]),
-        canal: pr["Canal de origen"]?.select?.name ?? "Sin dato",
+        // Sofía puede usar select, multi-select o texto en «Canal de origen»: se lee cualquiera.
+        canal:
+          pr["Canal de origen"]?.select?.name ??
+          pr["Canal de origen"]?.multi_select?.map((x) => x.name).join(" + ") ??
+          (texto(pr["Canal de origen"]) || "Sin dato"),
         estado: pr["Estado"]?.select?.name ?? "",
         pago: pr["Estado de pago"]?.select?.name ?? "",
       };

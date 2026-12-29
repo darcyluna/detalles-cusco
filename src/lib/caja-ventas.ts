@@ -17,7 +17,7 @@ export type CajaVenta = {
   amount: number;
   sale: string;
   medio: string;
-  /** Celular de quien compró (solo ventas de hoy, leído en vivo de Pedidos; darcy, 29 dic). */
+  /** Celular de quien compró (leído en vivo de Pedidos; darcy, 29 dic). */
   celular?: string;
 };
 
@@ -38,7 +38,12 @@ type Row = { id: string; properties: Record<string, { phone_number?: string | nu
 function producto(concepto: string) {
   const sinPrefijo = concepto.replace(/^Venta\s*(\([^)]*\))?\s*:\s*/i, "");
   const i = sinPrefijo.lastIndexOf(" - ");
-  return (i > 0 ? sinPrefijo.slice(0, i) : sinPrefijo).trim() || "Sin nombre";
+  // Nombre breve (darcy, 29 dic): sin notas como "(recojo)" y como mucho ~40 letras.
+  let nombre = (i > 0 ? sinPrefijo.slice(0, i) : sinPrefijo).replace(/\s*\((recojo|en tienda|delivery)[^)]*\)/gi, "").trim();
+  const parentesis = nombre.match(/\(([A-ZÁÉÍÓÚÑ][^)]{2,30})\)\s*$/);
+  if (parentesis) nombre = parentesis[1]; // "Ramo cumpleaños (Jardín Rosado)" → "Jardín Rosado"
+  if (nombre.length > 42) nombre = `${nombre.slice(0, 40).trimEnd()}…`;
+  return nombre || "Sin nombre";
 }
 
 function shiftDay(key: string, days: number) {
@@ -108,20 +113,24 @@ export async function getCajaVentas(now: Date = new Date()): Promise<CajaVentas 
     const dayOfMonth = Number(todayKey.slice(8, 10));
     const prevEnd = shiftDay(prevStart, dayOfMonth - 1);
     const [cur, prev] = await Promise.all([ventasDesde(monthStart, todayKey), ventasDesde(prevStart, prevEnd < monthStart ? prevEnd : shiftDay(monthStart, -1))]);
-    // Ventas de hoy con el celular de quien compró (solo se ve con la sesión de /admin).
+    // Celular de quien compró en cada venta del mes (darcy, 29 dic: ventas por día con detalle).
+    // Solo se ve con la sesión de /admin. De a 3 pedidos a la vez por el límite de Notion.
     const celulares = new Map<string, string | undefined>();
-    await Promise.all(
-      [...new Map(cur.filter((x) => x.day === todayKey).map((x) => [x.sale, x])).values()].map(async (x) => {
-        celulares.set(x.sale, await celularDe(x.pedido, x.concepto));
-      })
-    );
+    const unicas = [...new Map(cur.map((x) => [x.sale, x])).values()];
+    for (let i = 0; i < unicas.length; i += 3) {
+      await Promise.all(
+        unicas.slice(i, i + 3).map(async (x) => {
+          celulares.set(x.sale, await celularDe(x.pedido, x.concepto));
+        })
+      );
+    }
     const limpio = (x: (typeof cur)[number]): CajaVenta => ({
       day: x.day,
       product: x.product,
       amount: x.amount,
       sale: x.sale,
       medio: x.medio,
-      ...(x.day === todayKey ? { celular: celulares.get(x.sale) } : {}),
+      celular: celulares.get(x.sale),
     });
     const sum = (l: { amount: number }[]) => l.reduce((s, x) => s + x.amount, 0);
     const month = sum(cur);
