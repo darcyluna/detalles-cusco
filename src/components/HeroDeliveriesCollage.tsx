@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { archivoEntrega } from "@/data/entregas";
+import { archivoEntrega, idPublicado } from "@/data/entregas";
 import VideoEntregaModal from "./VideoEntregaModal";
 
 // Clips cortos y sin sonido de entregas reales ya publicadas (personas que
@@ -15,7 +15,7 @@ const MARCA: Record<string, string> = { "corona-cinturon-v5": "Video del ramo Co
 function videoCompleto(id: string) {
   return MARCA[id] ? `/videos/marca/${id}.mp4` : `/videos/entregas/${archivoEntrega(id)}.mp4`;
 }
-const CLIPS = ["graduacion", "corona-cinturon-v5", "pinguino-28dic", "san-sebastian-28dic", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
+const CLIPS = ["graduacion", "corona-cinturon-v5", "pareja-stitch-andina-29dic", "graduacion-29dic-titulo-y-stitch", "graduacion-29dic-un-titulo-no-se-logra-solo", "graduacion-29dic-tus-madrugadas", "graduacion-29dic-levanta-ese-birrete", "graduacion-29dic-gracias-por-confiar", "graduacion-29dic-mision-cumplida", "graduacion-29dic-sacrificio-de-tus-padres", "pinguino-28dic", "san-sebastian-28dic", "globo-cumpleanos-18dic", "ramo-ferrero-24dic", "rosas-puesto-18dic", "caja-peluche-26dic", "ramo-rosas-27dic", "dos-ramos-24dic", "sorpresa", "ramo-gerbera-26dic", "dos-ramos"];
 
 /** Collage de entregas reales que se reproducen solas en la portada. */
 export default function HeroDeliveriesCollage() {
@@ -36,7 +36,7 @@ export default function HeroDeliveriesCollage() {
   return (
     <>
       <div ref={ref} className="grid grid-cols-3 gap-1 bg-white md:grid-cols-5">
-        {CLIPS.map((id, i) => (
+        {CLIPS.filter((id) => idPublicado(id)).map((id, i) => (
           <button
             key={id}
             type="button"

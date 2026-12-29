@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import VideoEntregaModal from "./VideoEntregaModal";
-import { ENTREGAS_RECIENTES, archivoEntrega, fechaCorta, type Entrega } from "@/data/entregas";
+import { ENTREGAS_RECIENTES, archivoEntrega, entregaPublicada, fechaCorta, type Entrega } from "@/data/entregas";
 
 function DeliveryVideo({ e }: { e: Entrega }) {
   const [abierto, setAbierto] = useState(false);
@@ -43,7 +43,7 @@ export default function DeliveriesSection() {
     <section id="nuestras-entregas" className="py-6">
       <h2 className="mx-auto max-w-6xl px-4 font-display text-xl text-brand-teal sm:text-2xl">Entregas reales</h2>
       <ul className="mx-auto mt-3 flex max-w-6xl snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {ENTREGAS_RECIENTES.map((e) => (
+        {ENTREGAS_RECIENTES.filter((e) => entregaPublicada(e)).map((e) => (
           <li
             key={e.id}
             className="relative w-36 shrink-0 snap-start overflow-hidden rounded-2xl bg-brand-teal-dark shadow ring-1 ring-black/5 sm:w-44"
