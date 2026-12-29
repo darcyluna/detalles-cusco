@@ -1,0 +1,87 @@
+import type { Decisiones, PedidoResumen } from "@/lib/pedidos-notion";
+import { DetalleCard } from "@/components/admin/DetalleCard";
+
+const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const dia = (key: string) =>
+  key ? new Date(`${key}T12:00:00Z`).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "Sin fecha";
+
+function Lista({ items, vacio, conEntrega }: { items: PedidoResumen[]; vacio: string; conEntrega?: boolean }) {
+  if (!items.length) return <p className="text-foreground/60">{vacio}</p>;
+  return (
+    <ul className="divide-y divide-black/5">
+      {items.map((p) => (
+        <li key={p.codigo} className="flex items-start justify-between gap-3 py-2">
+          <div>
+            <p className="font-medium">
+              {p.codigo} · {p.producto}
+            </p>
+            <p className="text-xs capitalize text-foreground/55">
+              {conEntrega ? [dia(p.fecha), p.hora, p.distrito].filter(Boolean).join(" · ") : [dia(p.fecha), p.canal].join(" · ")}
+            </p>
+          </div>
+          <span className="tabular-nums">{soles(p.monto)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Tarjetas para decidir, leídas en vivo de lo que registra Sofía en Notion (Pedidos). */
+export function DecisionesRow({ d }: { d: Decisiones }) {
+  const avance = Math.min(100, Math.round((d.pagadas / d.meta) * 100));
+  const porVerificarTotal = d.porVerificar.reduce((s, p) => s + p.monto, 0);
+  const canalTop = d.canalesMes[0];
+  return (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <DetalleCard label="Meta de 100 ventas" value={`${d.pagadas} / ${d.meta}`} sub={`${avance} % · ventas pagadas del 944`} titulo="Avance hacia las 100 ventas" tone="brand">
+        <div className="h-3 w-full overflow-hidden rounded-full bg-black/5">
+          <div className="h-full rounded-full bg-brand-teal" style={{ width: `${avance}%` }} />
+        </div>
+        <p className="mt-3 text-foreground/70">
+          Van {d.pagadas} ventas pagadas por el WhatsApp 944. Faltan {Math.max(0, d.meta - d.pagadas)} para encender el piso 2.
+        </p>
+      </DetalleCard>
+      <DetalleCard
+        label="Pagos por confirmar"
+        value={d.porVerificar.length}
+        sub={d.porVerificar.length ? `${soles(porVerificarTotal)} por revisar en Yape` : "Todo confirmado"}
+        titulo="Pagos por confirmar en Yape o Plin"
+        tone={d.porVerificar.length ? "alert" : undefined}
+      >
+        <Lista items={d.porVerificar} vacio="No hay pagos por confirmar." />
+      </DetalleCard>
+      <DetalleCard
+        label="Entregas pendientes"
+        value={d.pendientes.length}
+        sub={d.pendientes[0] ? `Próxima: ${dia(d.pendientes[0].fecha)}` : "Nada pendiente"}
+        titulo="Entregas por hacer"
+        tone={d.pendientes.length ? "alert" : undefined}
+      >
+        <Lista items={d.pendientes} vacio="No hay entregas pendientes." conEntrega />
+      </DetalleCard>
+      <DetalleCard
+        label="Canal que más vende"
+        value={canalTop ? canalTop.canal : "Sin datos"}
+        sub={canalTop ? `${canalTop.ventas} ventas · ${soles(canalTop.monto)} este mes` : "Aún sin ventas pagadas este mes"}
+        titulo="Ventas pagadas del mes por canal"
+      >
+        {d.canalesMes.length ? (
+          <table className="w-full">
+            <tbody>
+              {d.canalesMes.map((c) => (
+                <tr key={c.canal} className="border-t border-black/5 first:border-0">
+                  <td className="py-1.5">{c.canal}</td>
+                  <td className="py-1.5 text-right tabular-nums">{c.ventas}</td>
+                  <td className="py-1.5 text-right tabular-nums">{soles(c.monto)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="text-foreground/60">Aún no hay ventas pagadas este mes.</p>
+        )}
+        <p className="mt-3 text-xs text-foreground/50">Según la columna «Canal de origen» de Pedidos, que anota Sofía.</p>
+      </DetalleCard>
+    </div>
+  );
+}
