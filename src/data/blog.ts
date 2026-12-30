@@ -504,17 +504,17 @@ export const blogPosts: BlogPost[] = [
     blocks: [
       {
         type: "p",
-        text: "El precio de un ramo de rosas en Cusco varía principalmente según tres factores: la cantidad de rosas, si son naturales o eternas (preservadas), y el tipo de envoltura o detalles adicionales (peluches, chocolates, mensaje personalizado).",
+        text: "El precio de un ramo de rosas en Cusco varía principalmente según tres factores: la cantidad de rosas, si son naturales o eternas (de satín), y el tipo de envoltura o detalles adicionales (peluches, chocolates, mensaje personalizado).",
       },
       { type: "h2", text: "Rosas naturales" },
       {
         type: "p",
         text: "Un ramo de rosas naturales frescas, con envoltura premium y lazo decorativo, suele estar en un rango medio accesible y es la opción más elegida para cumpleaños, aniversarios o simplemente para decir gracias. Duran entre 5 y 7 días con los cuidados básicos.",
       },
-      { type: "h2", text: "Rosas eternas (preservadas)" },
+      { type: "h2", text: "Rosas eternas de satín" },
       {
         type: "p",
-        text: "Las rosas eternas pasan por un proceso de preservación que las mantiene con apariencia fresca durante meses o incluso más de un año, sin necesidad de agua ni mantenimiento. Por ese proceso adicional, suelen costar más que un ramo natural equivalente, pero funcionan como un regalo que se conserva como recuerdo.",
+        text: "Nuestras rosas eternas están hechas de satín, no son flores naturales. No necesitan agua y no se marchitan, así que quedan como recuerdo. Suelen llevar corona o tiara, mariposas y una cinta personalizada, y eso también suma al precio.",
       },
       { type: "h2", text: "Qué más puede sumar al precio" },
       {
@@ -578,7 +578,7 @@ export const blogPosts: BlogPost[] = [
     slug: "rosas-eternas-vs-naturales",
     title: "Rosas eternas vs. rosas naturales: ¿cuál elegir?",
     metaDescription:
-      "Diferencias entre rosas eternas y rosas naturales: duración, cuidado, precio y para qué ocasión conviene cada una.",
+      "Rosas eternas de satín o rosas naturales: cuánto duran, cómo se cuidan y para qué ocasión conviene cada una.",
     excerpt:
       "Diferencias reales entre rosas eternas y naturales, y en qué ocasión conviene elegir cada una.",
     coverImage: "/real/v06.jpg",
@@ -589,17 +589,17 @@ export const blogPosts: BlogPost[] = [
     blocks: [
       {
         type: "p",
-        text: "Ambas son rosas reales — la diferencia está en el proceso que atraviesan después del corte, y eso cambia completamente para qué tipo de regalo conviene cada una.",
+        text: "La diferencia es sencilla: las naturales son flores frescas y las eternas están hechas de satín. Las dos sirven para decir lo mismo, pero no duran igual ni se cuidan igual.",
       },
       { type: "h2", text: "Rosas naturales" },
       {
         type: "p",
         text: "Se entregan recién cortadas, con su aroma natural, y duran entre 5 y 7 días en un florero con agua limpia. Son la opción clásica para un gesto del momento: un \"te quiero\", un cumpleaños, una disculpa.",
       },
-      { type: "h2", text: "Rosas eternas" },
+      { type: "h2", text: "Rosas eternas de satín" },
       {
         type: "p",
-        text: "Pasan por un proceso de preservación (deshidratación e hidratación con glicerina) que reemplaza la savia natural y las mantiene suaves y con color durante meses o años, sin necesidad de agua ni sol directo. No se marchitan de un día para otro.",
+        text: "Son rosas de tela de satín, con forma de rosa abierta. No tienen aroma natural, pero tampoco se marchitan ni necesitan agua. Para conservarlas, basta con mantenerlas secas y sin polvo.",
       },
       { type: "h2", text: "¿Cuál elegir?" },
       {
