@@ -26,8 +26,8 @@ const META_FOTO: Record<string, string> = {
   "ramo-jardin-rosado": "/meta/ramo-jardin-rosado.jpg",
   "ramo-pinguino-gorrito-amarillo": "/meta/ramo-pinguino-gorrito-amarillo.jpg",
 };
-/** Fuera del catálogo de WhatsApp por ahora (marca registrada; lo decide darcy). */
-const FUERA_DE_META = new Set(["ramo-snoopy-enamorado"]);
+/** Fuera del catálogo de WhatsApp por ahora (personajes de marca registrada; lo decide darcy). */
+const FUERA_DE_META = new Set(["ramo-snoopy-enamorado", "canasta-gatita-rosada-cumpleanos"]);
 const fotoMeta = (slug: string, img: string) => META_FOTO[slug] ?? img.replace(/-logo(\.(jpe?g|png|webp))$/i, "$1");
 const absoluta = (img: string) => (img.startsWith("http") ? img : `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`);
 
