@@ -26,6 +26,8 @@ const META_FOTO: Record<string, string> = {
   "ramo-jardin-rosado": "/meta/ramo-jardin-rosado.jpg",
   "ramo-pinguino-gorrito-amarillo": "/meta/ramo-pinguino-gorrito-amarillo.jpg",
 };
+/** Fuera del catálogo de WhatsApp por ahora (marca registrada; lo decide darcy). */
+const FUERA_DE_META = new Set(["ramo-snoopy-enamorado"]);
 const fotoMeta = (slug: string, img: string) => META_FOTO[slug] ?? img.replace(/-logo(\.(jpe?g|png|webp))$/i, "$1");
 const absoluta = (img: string) => (img.startsWith("http") ? img : `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`);
 
@@ -36,7 +38,7 @@ export async function GET() {
   ).catch(() => []);
   const lineas = [COLUMNAS.join(",")];
   for (const p of visibles) {
-    if (!p.image || p.priceOnRequest) continue;
+    if (!p.image || p.priceOnRequest || FUERA_DE_META.has(p.slug)) continue;
     const agotado = p.stock !== undefined && p.stock <= 0;
     lineas.push(
       [
@@ -57,7 +59,7 @@ export async function GET() {
   // Los que se ocultaron en la web siguen en el archivo como agotados, para que Meta no los muestre.
   const yaPuestos = new Set(visibles.map((p) => p.slug));
   for (const o of ocultos) {
-    if (yaPuestos.has(o.slug)) continue;
+    if (yaPuestos.has(o.slug) || FUERA_DE_META.has(o.slug)) continue;
     lineas.push(
       [
         o.slug,
