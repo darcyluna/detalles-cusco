@@ -8,7 +8,7 @@ import { SITE_URL } from "@/lib/site";
  * Crea una tarjeta con video para el generador de tarjetas (un HTML que darcy abre desde su PC,
  * por eso el navegador manda Origin: null). Pide la clave del generador que se ve en /admin/qr-video.
  * POST {"video":"https://youtu.be/ID","clave":"150398","pista":"Tu cumpleaños"}
- *   → {"url":"https://detallescusco.com/v/<id>","vence":"..."}
+ *   → {"url":"https://detallescusco.com/v/<id>","vence":null} (no vencen)
  */
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -44,6 +44,6 @@ export async function POST(request: NextRequest) {
   const pista = String(b.pista ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
   if (!pista) return json({ error: "Escribe una pista para quien recibe, por ejemplo «La fecha de tu cumpleaños»." }, 400);
 
-  const { id, vence } = await crearTarjeta(videoId, clave, pista);
-  return json({ url: `${SITE_URL}/v/${id}`, vence: vence.toISOString() });
+  const { id } = await crearTarjeta(videoId, clave, pista);
+  return json({ url: `${SITE_URL}/v/${id}`, vence: null });
 }

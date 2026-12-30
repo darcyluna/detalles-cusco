@@ -4,8 +4,6 @@ import { probarCodigo } from "@/lib/tarjeta-video";
 const MENSAJES: Record<string, string> = {
   incorrecto: "Ese no es. Lee otra vez la pista y escribe los 6 números.",
   bloqueada: "Demasiados intentos. Vuelve a probar en unos minutos.",
-  cerrada: "Esta tarjeta se bloqueó por demasiados intentos. Escríbenos por WhatsApp.",
-  vencida: "Este video ya no está disponible.",
   no_existe: "No encontramos esta tarjeta.",
 };
 
@@ -26,6 +24,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       { headers },
     );
   }
-  const mensaje = r.motivo === "bloqueada" && r.minutos ? `Demasiados intentos. Vuelve a probar en ${r.minutos} min.` : MENSAJES[r.motivo];
+  const mensaje = r.motivo === "bloqueada" && r.minutos ? r.minutos >= 60 ? `Demasiados intentos. Vuelve a probar en ${Math.round(r.minutos / 60)} h.` : `Demasiados intentos. Vuelve a probar en ${r.minutos} min.` : MENSAJES[r.motivo];
   return NextResponse.json({ error: mensaje }, { status: r.motivo === "incorrecto" ? 401 : 403, headers });
 }
