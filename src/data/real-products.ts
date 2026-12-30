@@ -417,7 +417,7 @@ export const realProductsDic30b: RealProduct[] = [
     includes: [`Pingüino de peluche con birrete ${PELUCHE_CAMBIABLE}`, "Globo burbuja «Felicidades en tu graduación» y globos dorados", "Golosinas y snacks surtidos", "3 rosas decorativas amarillas", "Canasta de madera con lazo", DELIVERY],
     image: "/real/canasta-feliz-graduacion-pinguino-logo.jpg",
     badge: "Nuevo",
-    price: undefined,
+    price: 89.9, // darcy, 30 dic
   }),
   real({
     id: "real-y2", slug: "canasta-gatita-rosada-cumpleanos", categorySlug: "ramo-con-peluche",
@@ -426,7 +426,7 @@ export const realProductsDic30b: RealProduct[] = [
     includes: [`Gatita de peluche ${PELUCHE_CAMBIABLE}`, "Globo burbuja «Feliz Cumpleaños» y globos de estrella", "Golosinas surtidas", "2 flores decorativas fucsia y mariposa dorada", "Canasta de madera con lazo", DELIVERY],
     image: "/real/canasta-gatita-rosada-cumpleanos-logo.jpg",
     badge: "Nuevo",
-    price: undefined,
+    price: 89.9, // darcy, 30 dic
   }),
   real({
     id: "real-y3", slug: "canasta-monito-azul-cumpleanos", categorySlug: "ramo-con-peluche",
@@ -435,7 +435,7 @@ export const realProductsDic30b: RealProduct[] = [
     includes: [`Monito de peluche ${PELUCHE_CAMBIABLE}`, "Globo burbuja «Feliz Cumpleaños» y globos azules", "Golosinas y snacks surtidos", "Flores decorativas azules", "Canasta de madera con lazo", DELIVERY],
     image: "/real/canasta-monito-azul-cumpleanos-logo.jpg",
     badge: "Nuevo",
-    price: undefined,
+    price: 89.9, // darcy, 30 dic
   }),
   real({
     id: "real-y4", slug: "caja-conejita-cumpleanera", categorySlug: "ramo-con-peluche",
@@ -444,7 +444,7 @@ export const realProductsDic30b: RealProduct[] = [
     includes: [`Conejita de peluche ${PELUCHE_CAMBIABLE}`, "Globo «Feliz Cumpleaños» y globos de estrella", "Golosinas y snacks surtidos", "2 flores decorativas rosadas y mariposa dorada", "Caja de madera calada «Feliz Día»", DELIVERY],
     image: "/real/caja-conejita-cumpleanera-logo.jpg",
     badge: "Nuevo",
-    price: undefined,
+    price: 74.9, // darcy, 30 dic
   }),
   real({
     id: "real-y5", slug: "caja-ovejita-te-quiero", categorySlug: "ramo-con-peluche",
@@ -453,7 +453,7 @@ export const realProductsDic30b: RealProduct[] = [
     includes: [`Ovejita de peluche con tulipán ${PELUCHE_CAMBIABLE}`, "Globo de corazón lila con lazo y 2 globos morados", "Golosinas y snacks surtidos", "2 flores decorativas rosadas y mariposa dorada", "Caja de madera calada «Te Quiero»", DELIVERY],
     image: "/real/caja-ovejita-te-quiero-logo.jpg",
     badge: "Nuevo",
-    price: undefined,
+    price: 74.9, // darcy, 30 dic
   }),
 ];
 
