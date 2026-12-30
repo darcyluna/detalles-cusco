@@ -2,6 +2,7 @@ import { CANTIDADES } from "@/data/cantidades";
 import { query } from "@/lib/db";
 import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b, realProductsDic28, realProductsDic29 } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
+import { PELUCHES_CATEGORY, realProductsPeluches } from "@/data/peluches";
 
 export type Category = {
   slug: string;
@@ -83,6 +84,7 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-27b", items: realProductsDic27b, base: -340 },
   { key: "real-products-2026-12-28", items: realProductsDic28, base: -350 },
   { key: "real-products-2026-12-29", items: realProductsDic29, base: -360 },
+  { key: "peluches-2026-12-30", items: realProductsPeluches, base: 500 },
 ];
 let seedPromise: Promise<void> | null = null;
 
@@ -93,6 +95,12 @@ async function seedRealProducts(): Promise<void> {
   // Stock limitado (NULL = sin límite). Se ajusta en /admin; en 0 la web dice "Agotado".
   await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS stock INTEGER`);
   await query(`CREATE TABLE IF NOT EXISTS catalog_seeds (key TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  // darcy, 30 dic: categoría Peluches (debe existir antes de sembrar los peluches).
+  await query(
+    `INSERT INTO categories (slug, name, tagline, emoji, sort_order) VALUES ($1, $2, $3, $4, 99)
+     ON CONFLICT (slug) DO NOTHING`,
+    [PELUCHES_CATEGORY.slug, PELUCHES_CATEGORY.name, PELUCHES_CATEGORY.tagline, PELUCHES_CATEGORY.emoji]
+  );
   for (const seed of REAL_SEEDS) {
     const claimed = await query(
       `INSERT INTO catalog_seeds (key) VALUES ($1) ON CONFLICT DO NOTHING RETURNING key`,
