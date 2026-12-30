@@ -88,6 +88,14 @@ export const ENTREGAS: Entrega[] = [
     aiLabel: "Voz de Zoe, generada con IA",
   },
   {
+    id: "perrito-blanquito-30dic",
+    kind: "video",
+    date: "2026-12-30",
+    title: "Misión cumplida",
+    caption: "Perrito blanquito enamorado, entregado en San Sebastián",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "sol-de-cusco-30dic",
     kind: "video",
     date: "2026-12-30",
