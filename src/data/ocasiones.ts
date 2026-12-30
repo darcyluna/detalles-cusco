@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-30a. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-30b. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-30a";
+export const CASOS_VERSION = "2026-12-30b";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -81,8 +81,7 @@ export const OCASIONES: Ocasion[] = [
       ],
       [
         "ramo-premium-50-rosas-corona",
-        "ramo-pinguino-gorrito-amarillo",
-        "ramo-snoopy-enamorado"
+        "ramo-pinguino-gorrito-amarillo"
       ]
     ]
   },
@@ -148,8 +147,7 @@ export const OCASIONES: Ocasion[] = [
       [
         "ramo-20-rosas-chocolate-peluche",
         "ramo-premium-50-rosas-corona",
-        "ramo-pinguino-gorrito-amarillo",
-        "ramo-snoopy-enamorado"
+        "ramo-pinguino-gorrito-amarillo"
       ]
     ]
   },
