@@ -580,6 +580,11 @@ const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
           ('bolso-rosas-rojas', 'Bolso de Rosas Rojas', 'Bolso de Rosas')
         ) AS v(slug, anterior, nuevo)
         WHERE p.slug = v.slug AND p.name = v.anterior`),
+  },  {
+    // darcy, 30 dic: Snoopy (ramo y peluche n.º 11) en el catálogo como agotado. No se borra la ficha.
+    key: "snoopy-agotado-2026-12-30",
+    run: () =>
+      query(`UPDATE products SET stock = 0, updated_at = now() WHERE slug IN ('ramo-snoopy-enamorado', 'peluche-perrito-orejas-negras')`),
   },
 ];
 
