@@ -1,10 +1,10 @@
 /**
  * Cuántas flores lleva cada producto (darcy, 28 dic). Copia de
- * /mnt/project-files/finanzas/descripciones-con-cantidades.json, actualizado 2026-12-29 (agregado Jardín Rosado).
+ * /mnt/project-files/finanzas/descripciones-con-cantidades.json, actualizado 2026-12-28 (agregado Jardín Rosado, hora de Lima).
  * Solo productos con todo confirmado (igual que el 944); los demás conservan su texto. Se regenera con
  * /mnt/project-files/web/cantidades/generar.py. No editar a mano.
  */
-export const CANTIDADES_VERSION = "2026-12-29 (agregado Jard\u00edn Rosado)";
+export const CANTIDADES_VERSION = "2026-12-28 (agregado Jard\u00edn Rosado, hora de Lima)";
 export const CANTIDADES: Record<string, { resumen: string; descripcion: string }> = {
   "ramo-girasol-rosas-rojas": {
     "resumen": "1 girasol, 5 rosas rojas y 3 astromelias",
@@ -101,6 +101,10 @@ export const CANTIDADES: Record<string, { resumen: string; descripcion: string }
   "ramo-pinguino-enamorado": {
     "resumen": "Pingüino y 10 rosas rojas",
     "descripcion": "Pingüino de peluche (puedes cambiarlo por otro peluche) con 10 rosas rojas, gypsophila y statice, en papel lila con lazo."
+  },
+  "ramo-pinguino-gorrito-amarillo": {
+    "resumen": "Pingüino y 11 rosas rojas",
+    "descripcion": "Pingüino de peluche con gorrito amarillo (puedes cambiarlo por otro peluche) con 11 rosas rojas, gypsophila y statice, en papel lila con lazo."
   },
   "canasta-aniversario-globo-dulces": {
     "resumen": "Globo, peluche, dulces y 2 rosas blancas",
