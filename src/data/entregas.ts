@@ -88,6 +88,15 @@ export const ENTREGAS: Entrega[] = [
     aiLabel: "Voz de Zoe, generada con IA",
   },
   {
+    id: "sol-de-cusco-30dic",
+    kind: "video",
+    date: "2026-12-30",
+    title: "El sol también se regala",
+    caption: "Ramo Sol de Cusco entregado en San Sebastián",
+    aiLabel: "Voz de Zoe, generada con IA",
+    desde: "2026-12-30T19:00:00-05:00",
+  },
+  {
     id: "pinguino-noche-29dic",
     kind: "video",
     date: "2026-12-29",
