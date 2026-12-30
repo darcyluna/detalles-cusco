@@ -5,12 +5,12 @@
 export type ExtraCategory = "chocolates" | "cintas" | "globos" | "peluches";
 export type Extra = { id: string; name: string; price: number; category: ExtraCategory; image?: string };
 
-/** Precios de venta dictados por darcy (chocolates 22 dic; cinta, globo y peluche 26 dic). Sin precio no se muestran. */
+/** Precios de venta dictados por darcy (chocolates 22 dic, Ferrero y Dulce Ilusión S/ 45 el 30 dic; cinta, globo y peluche 26 dic). Sin precio no se muestran. */
 
 const ALL_EXTRAS: Extra[] = [
-  { id: "ferrero", name: "Ferrero Rocher", price: 35, category: "chocolates" },
-  { id: "dulce-ilusion", name: "Dulce Ilusión", price: 35, category: "chocolates" },
-  { id: "la-iberica", name: "Chocolates La Ibérica 80 g", price: 20, category: "chocolates" },
+  { id: "ferrero", name: "Ferrero Rocher", price: 45, category: "chocolates" },
+  { id: "dulce-ilusion", name: "Dulce Ilusión", price: 45, category: "chocolates" },
+  // La Ibérica 80 g: retirada (darcy, 30 dic).
   { id: "corazon", name: "Corazón de chocolate 35 g", price: 15, category: "chocolates" },
   { id: "vizzio-122", name: "Vizzio 122 g", price: 18, category: "chocolates" },
   { id: "cinta", name: "Cinta", price: 12, category: "cintas" },
