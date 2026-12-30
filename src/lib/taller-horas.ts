@@ -2,7 +2,7 @@
  * Horas de reparto, siempre en hora de Lima (UTC-5, sin horario de verano).
  *
  * Regla de darcy (22 dic 2026): manda la hora que pide el cliente. "A tiempo"
- * es llegar a esa hora o antes. Si lo quiere cuanto antes, el límite es una
+ * es llegar a esa hora, con 15 minutos de tolerancia al medir. Si lo quiere cuanto antes, el límite es una
  * hora desde que entró el pedido.
  */
 const LIMA_OFFSET = "-05:00";
