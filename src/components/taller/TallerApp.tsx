@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import type { TallerOrder } from "@/lib/taller";
 import type { TallerRole } from "@/lib/taller-auth";
+import type { TallerDelivery } from "@/lib/taller-notion";
 import DarcyLogin from "./DarcyLogin";
+import DeliveryRow from "./DeliveryRow";
 import InstallApp from "./InstallApp";
 import OrderCard from "./OrderCard";
 import OrderForm, { type FormProduct, type FormZone } from "./OrderForm";
 import TeamShell from "./TeamShell";
 import { dayKey, link, primary, send, sendJson, soft } from "./ui";
 
-type Data = { role: TallerRole; whatsappOk: boolean; orders: TallerOrder[] };
+type Data = { role: TallerRole; whatsappOk: boolean; orders: TallerOrder[]; deliveries: TallerDelivery[] };
 type Tab = "hoy" | "despues" | "entregados";
 
 const REFRESH_MS = 30_000;
@@ -96,11 +98,19 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
 
   const today = dayKey(now);
   const groups: Record<Tab, TallerOrder[]> = { hoy: [], despues: [], entregados: [] };
+  // Pasó su día y nadie marcó la entrega: van aparte para no confundirlos con lo de hoy.
+  const old: TallerOrder[] = [];
   for (const o of data?.orders ?? []) {
     if (o.deliveredAt) groups.entregados.unshift(o);
-    else if (o.agreedAt && dayKey(o.agreedAt) > today) groups.despues.push(o);
+    else if (o.day > today) groups.despues.push(o);
+    else if (o.day < today) old.push(o);
     else groups.hoy.push(o);
   }
+  const deliveries = data?.deliveries ?? [];
+  const count = (key: Tab) => groups[key].length + (key === "entregados" ? deliveries.length : 0);
+  const card = (o: TallerOrder) => (
+    <OrderCard key={o.id} order={o} role={data!.role} now={now} onEdit={() => { setForm({ order: o }); window.scrollTo(0, 0); }} onChanged={changed} />
+  );
   const tabs: [Tab, string][] = [["hoy", "Para hoy"], ["despues", "Próximos días"], ["entregados", "Entregados"]];
 
   return (
@@ -119,7 +129,7 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
               tab === key ? "border-brand-teal bg-brand-teal text-white" : "border-[#d9e2e0] bg-white"
             }`}
           >
-            {name} {data && groups[key].length}
+            {name} {data && count(key)}
           </button>
         ))}
       </div>
@@ -132,17 +142,25 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
       )}
 
       {!data && !problem && <p>Cargando pedidos...</p>}
-      {data && groups[tab].length === 0 && (
+      {data && count(tab) === 0 && (
         <p className="py-6 text-center">
-          {tab === "hoy" ? "No hay pedidos para hoy." : tab === "despues" ? "No hay pedidos para otros días." : "Aún no hay entregas recientes."}
+          {tab === "hoy" ? "No hay pedidos para hoy." : tab === "despues" ? "No hay pedidos para otros días." : "Aún no hay entregas."}
         </p>
       )}
       {data && (
         <div className="grid gap-3.5">
-          {groups[tab].map((o) => (
-            <OrderCard key={o.id} order={o} role={data.role} now={now} onEdit={() => { setForm({ order: o }); window.scrollTo(0, 0); }} onChanged={changed} />
-          ))}
+          {groups[tab].map(card)}
+          {tab === "entregados" && deliveries.map((d) => <DeliveryRow key={d.id} delivery={d} now={now} />)}
         </div>
+      )}
+      {data && tab === "hoy" && old.length > 0 && (
+        <section className="mt-8 grid gap-3.5" aria-label="De días anteriores">
+          <div>
+            <h2 className="text-lg font-semibold">De días anteriores, sin cerrar {old.length}</h2>
+            <p className="text-sm">Ya pasó su día y nadie marcó la entrega.</p>
+          </div>
+          {old.map(card)}
+        </section>
       )}
 
       {data?.role === "darcy" && (

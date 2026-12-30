@@ -112,6 +112,70 @@ export function parsePedido(page: NotionPedido, products: Pick<Product, "slug" |
 
 type Pedido = NonNullable<ReturnType<typeof parsePedido>>;
 
+/** Una entrega que consta en Pedidos. Solo se muestra: no se guarda en la web. */
+export type TallerDelivery = {
+  id: string;
+  customerPhone: string;
+  customerName: string;
+  recipientName: string;
+  product: string;
+  zone: string;
+  total: number;
+  day: string;
+  /** "16:50", o vacío si nadie anotó la hora real. */
+  time: string;
+  aboutTime: boolean;
+};
+
+/** Hora real de entrega: la primera escrita, sin contar lo que va entre paréntesis ("acordada 3 p. m."). */
+function deliveredHour(text: string) {
+  const clean = text.replace(/\([^)]*\)|\[[^\]]*\]/g, " ");
+  if (/recojo/i.test(clean) || /programada/i.test(text)) return { time: "", aboutTime: false };
+  return { time: parseHour(clean, "first") ?? "", aboutTime: clean.includes("~") };
+}
+
+/** Entregas ya cerradas en Pedidos, de la más nueva a la más antigua. Las marcadas "NO CUENTA" no son nuestras. */
+export function listDeliveries(pages: NotionPedido[], products: Pick<Product, "slug" | "name">[]): TallerDelivery[] {
+  return pages
+    .flatMap((page) => {
+      const o = parsePedido(page, products);
+      if (!o || o.status !== "entregado" || /no cuenta/i.test(plain(page.properties["Pedido"]))) return [];
+      return [
+        {
+          id: o.id,
+          customerPhone: o.customerPhone,
+          customerName: o.customerName,
+          recipientName: o.recipientName ?? "",
+          product: o.item.name,
+          zone: /\bpin\b/i.test(o.zone) ? "" : o.zone,
+          total: o.total,
+          day: o.date,
+          ...deliveredHour(plain(page.properties["Hora entrega"])),
+        },
+      ];
+    })
+    .sort((a, b) => b.day.localeCompare(a.day) || b.time.localeCompare(a.time) || b.id.localeCompare(a.id));
+}
+
+/**
+ * El bot de WhatsApp crea un DC- cuando llega el voucher y el equipo a veces
+ * renombra esa misma fila de Notion como WA-. El pedido queda con el código
+ * nuevo y la copia de la web se cierra, para que no se arme dos veces.
+ */
+async function closeRenamedCopies(pages: NotionPedido[]) {
+  const titleByPage = new Map(
+    pages.map((p) => [p.id.replace(/-/g, ""), /^(?:WA|DC)-\d+/.exec(plain(p.properties["Pedido"]))?.[0]])
+  );
+  const open = await query<{ id: string; notion_page_id: string }>(
+    `SELECT id, notion_page_id FROM orders
+      WHERE id LIKE 'DC-%' AND notion_page_id IS NOT NULL AND status NOT IN ('entregado', 'cancelado')`
+  );
+  for (const order of open) {
+    const current = titleByPage.get(order.notion_page_id.replace(/-/g, ""));
+    if (current && current !== order.id) await updateOrderStatus(order.id, "cancelado", { stock: false });
+  }
+}
+
 async function savePedido(o: Pedido) {
   // Pedidos de la web (DC-): los datos los manda la web; de Notion solo se toma
   // el estado (p. ej. duplicados o pruebas que el equipo canceló allí).
@@ -198,20 +262,29 @@ export async function importPages(pages: NotionPedido[]) {
       console.error("[taller-notion]", pedido.id, err);
     }
   }
+  await closeRenamedCopies(pages);
+  return listDeliveries(pages, products);
 }
 
 const REFRESH_MS = 60_000;
+type ImportResult = { ok: boolean; deliveries: TallerDelivery[] };
 let lastRun = 0;
-let lastOk = true;
+let last: Promise<ImportResult> = Promise.resolve({ ok: true, deliveries: [] });
 
 /**
- * Lee Notion como máximo una vez por minuto. Devuelve false si no está
+ * Lee Notion como máximo una vez por minuto. Devuelve ok = false si no está
  * configurado o falló, para avisar en pantalla en vez de esconderlo.
  */
-export async function importWhatsAppOrders(): Promise<boolean> {
-  if (!isNotionSyncConfigured()) return false;
-  if (Date.now() - lastRun < REFRESH_MS) return lastOk;
-  lastRun = Date.now();
+export async function importWhatsAppOrders(): Promise<ImportResult> {
+  if (!isNotionSyncConfigured()) return { ok: false, deliveries: [] };
+  if (Date.now() - lastRun >= REFRESH_MS) {
+    lastRun = Date.now();
+    last = readNotion(last);
+  }
+  return last;
+}
+
+async function readNotion(previous: Promise<ImportResult>): Promise<ImportResult> {
   try {
     // Todos los WA- y DC- (son pocos): así un pedido que pasó a Entregado o
     // Cancelado en Notion después de su fecha también se cierra en el taller.
@@ -235,11 +308,9 @@ export async function importWhatsAppOrders(): Promise<boolean> {
       pages.push(...res.results);
       cursor = res.has_more ? (res.next_cursor ?? undefined) : undefined;
     } while (cursor && pages.length < 1000);
-    await importPages(pages);
-    lastOk = true;
+    return { ok: true, deliveries: await importPages(pages) };
   } catch (err) {
     console.error("[taller-notion]", err);
-    lastOk = false;
+    return { ok: false, deliveries: (await previous).deliveries };
   }
-  return lastOk;
 }

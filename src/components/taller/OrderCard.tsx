@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { TallerOrder } from "@/lib/taller";
 import type { TallerRole } from "@/lib/taller-auth";
 import PhotoButton from "./PhotoButton";
-import { dayLabel, hour, input, label, link, mapsUrl, primary, send, sendJson, soft, soles, teal } from "./ui";
+import { dayKey, dayLabel, hour, input, label, link, mapsUrl, primary, send, sendJson, soft, soles, teal } from "./ui";
 
 export function orderStage(o: TallerOrder) {
   if (o.deliveredAt) return "Entregado";
@@ -192,6 +192,9 @@ export default function OrderCard({
           )}
           <button className={teal} disabled={busy} onClick={() => run("pago", "Pago confirmado.", { amount: Number(amount) })}>El pago entró</button>
         </div>
+      )}
+      {role === "darcy" && !o.deliveredAt && o.day < dayKey(now) && (
+        <button className={soft} disabled={busy} onClick={() => run("cerrar", "Pedido cerrado como entregado.")}>Ya se entregó</button>
       )}
       {role === "taller" && !o.paid && o.approvedAt && <p className="text-sm">Espera a que darcy confirme el pago.</p>}
 

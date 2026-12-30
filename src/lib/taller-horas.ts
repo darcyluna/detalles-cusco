@@ -28,11 +28,11 @@ export function limaInstant(date: string, time: string): Date | null {
 
 /**
  * Última hora escrita en un texto, como "15:00". En un rango manda el final:
- * "11:00–13:00" es 13:00 y "8:45-9:00 p. m." es 21:00.
+ * "11:00–13:00" es 13:00 y "8:45-9:00 p. m." es 21:00. Con "first" manda la primera.
  */
-export function parseHour(text: string): string | null {
+export function parseHour(text: string, which: "last" | "first" = "last"): string | null {
   const matches = [...text.matchAll(/(?<!\d)(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s*m\b|(?<!\d)(\d{1,2}):(\d{2})(?!\d)/gi)];
-  const last = matches.at(-1);
+  const last = matches.at(which === "first" ? 0 : -1);
   if (!last) return null;
   let hour = Number(last[1] ?? last[4]);
   const minute = Number(last[2] ?? last[5] ?? 0);
