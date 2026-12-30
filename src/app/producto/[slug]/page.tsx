@@ -5,6 +5,7 @@ import Image from "next/image";
 import { getProductBySlug, getCategoryBySlug, getProductsByCategory, getAllPublishedProducts } from "@/lib/catalog";
 import { buildWhatsAppLink, productInquiryMessage } from "@/lib/whatsapp";
 import AddToCartButton from "@/components/AddToCartButton";
+import ConfianzaStrip from "@/components/ConfianzaStrip";
 import ProductCard from "@/components/ProductCard";
 import ShippingEstimator from "@/components/ShippingEstimator";
 import { SITE_URL } from "@/lib/site";
@@ -164,7 +165,9 @@ export default async function ProductPage({
             </a>
           </div>
 
-          <ul className="mt-6 space-y-1.5 text-sm text-foreground/80">
+          <ConfianzaStrip className="mt-4" />
+
+          <ul className="mt-5 space-y-1.5 text-sm text-foreground/80">
             {product.includes.map((item) => (
               <li key={item} className="flex gap-2">
                 <span className="text-brand-coral">✓</span>

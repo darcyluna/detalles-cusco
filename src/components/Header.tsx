@@ -49,6 +49,9 @@ export default async function Header() {
       {/* Full-width category strip, own row so it never fights the logo/actions for space. */}
       <div className="linea-dorada hidden border-t border-brand-teal-dark/20 bg-brand-teal md:block">
         <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-6 py-2.5 text-[13px] font-medium uppercase tracking-wider text-white/85">
+          <Link href="/flores-para-hoy" className="font-semibold text-white border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white">
+            Entrega hoy
+          </Link>
           {categories.map((c) => (
             <Link
               key={c.slug}
@@ -58,6 +61,9 @@ export default async function Header() {
               {c.name}
             </Link>
           ))}
+          <Link href="/presupuesto/hasta-50" className="border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white">
+            Hasta S/ 50
+          </Link>
           <Link
             href="/nosotros"
             className="border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white"
@@ -74,6 +80,9 @@ export default async function Header() {
       </div>
 
       <nav className="flex gap-2 overflow-x-auto px-4 pb-2.5 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
+        <Link href="/flores-para-hoy" className="flex h-11 items-center whitespace-nowrap rounded-full bg-brand-coral px-4 text-sm font-semibold text-white">
+          🛵 Entrega hoy
+        </Link>
         {categories.map((c) => (
           <Link
             key={c.slug}
@@ -83,6 +92,9 @@ export default async function Header() {
             {c.name}
           </Link>
         ))}
+        <Link href="/presupuesto/hasta-50" className="flex h-11 items-center whitespace-nowrap rounded-full border border-[#d9e2e0] bg-white px-4 text-sm">
+          Hasta S/ 50
+        </Link>
       </nav>
     </header>
   );

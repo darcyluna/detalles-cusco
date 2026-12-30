@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedCategories, getProductsByCategory, getAllPublishedProducts } from "@/lib/catalog";
+import ConfianzaStrip from "@/components/ConfianzaStrip";
 import ProductCard from "@/components/ProductCard";
 import HeroDeliveriesCollage from "@/components/HeroDeliveriesCollage";
 import { ENAMORA_CATEGORY } from "@/data/lines";
@@ -22,12 +23,6 @@ const CORTO: Record<string, string> = {
   mas_pedidos: "Opciones",
 };
 
-const CONFIANZA = [
-  { icono: "🛵", texto: "Entrega en 1 hora en Cusco" },
-  { icono: "📲", texto: "Paga con Yape o Plin" },
-  { icono: "🎥", texto: "Entregas reales en video" },
-  { icono: "🕗", texto: "Tienda 8:30 a. m. a 8:30 p. m. · pedidos 24 h" },
-];
 
 // Catalog can change anytime from /admin.
 export const dynamic = "force-dynamic";
@@ -88,14 +83,7 @@ export default async function Home() {
           </div>
         </div>
         {/* 2. Confianza, pegada al botón de comprar. */}
-        <ul className="mt-3 grid grid-cols-2 gap-2 text-[12px] leading-tight sm:grid-cols-4 sm:text-[13px]">
-          {CONFIANZA.map((c) => (
-            <li key={c.texto} className="flex items-center gap-2 rounded-xl bg-brand-neutral px-3 py-2.5">
-              <span aria-hidden>{c.icono}</span>
-              <span>{c.texto}</span>
-            </li>
-          ))}
-        </ul>
+        <ConfianzaStrip className="mt-3" />
       </section>
 
       {/* 3. Comprar por ocasión: los mismos casos que SofIA. */}
