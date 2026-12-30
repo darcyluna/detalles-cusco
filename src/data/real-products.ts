@@ -389,7 +389,7 @@ export const realProductsDic29: RealProduct[] = [
     name: "Pingüino Enamorado Gorrito Amarillo", occasion: "San Valentín, aniversario, cumpleaños, matrimonio, novios",
     description: "Tierno pingüino de peluche con gorrito amarillo entre rosas rojas, gypsophila y statice lila y morado, en papel lila con lazo morado. Un detalle que saca sonrisas.",
     includes: ["Peluche de pingüino con gorrito amarillo (puedes cambiarlo por otro peluche)", "Rosas rojas", "Gypsophila y statice lila y morado", "Papel lila con lazo morado", DELIVERY],
-    image: "/real/ramo-pinguino-gorrito-amarillo-logo.jpg",
+    image: "/real/ramo-pinguino-gorrito-amarillo-logo.jpg", video: "/videos/real/ramo-pinguino-gorrito-amarillo.mp4",
     badge: "Nuevo",
     price: 84.9, // darcy, 29 dic
   }),

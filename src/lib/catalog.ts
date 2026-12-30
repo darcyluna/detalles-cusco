@@ -327,6 +327,15 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 30 dic: video del Pingüino Enamorado Gorrito Amarillo, publicado tras la entrega del ramo.
+    key: "pinguino-gorrito-amarillo-video-2026-12-30",
+    run: () =>
+      query(`UPDATE products SET video = $2, updated_at = now() WHERE slug = $1`, [
+        "ramo-pinguino-gorrito-amarillo",
+        "/videos/real/ramo-pinguino-gorrito-amarillo.mp4",
+      ]),
+  },
+  {
     // 29 dic: el video nuevo del Pingüino quedó vacío porque el ajuste de la foto (que lo borraba) corrió después.
     key: "pinguino-enamorado-video-nuevo-2026-12-29",
     run: () =>
