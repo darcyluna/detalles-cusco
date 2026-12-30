@@ -176,6 +176,11 @@ const INSUMOS_ACTUALES_SLUGS = [
  */
 const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
   {
+    // darcy, 30 dic (catálogo único web = Rappi): Bolso Primavera S/ 55.
+    key: "precio-bolso-primavera-2026-12-30",
+    precios: { "bolso-floral-primavera": 55 },
+  },
+  {
     key: "precios-tanda-2-2026-12-22",
     precios: { "ramo-sol-y-oro": 49.9, "ramo-cielo-azul": 49.9, "ramo-lila-girasol": 49.9 },
   },
