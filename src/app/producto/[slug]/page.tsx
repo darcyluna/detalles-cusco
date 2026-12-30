@@ -8,6 +8,7 @@ import AddToCartButton from "@/components/AddToCartButton";
 import ProductCard from "@/components/ProductCard";
 import ShippingEstimator from "@/components/ShippingEstimator";
 import { SITE_URL } from "@/lib/site";
+import { pelucheCostado } from "@/data/peluches";
 
 // Products can change anytime from /admin, so this page is rendered
 // fresh on every request instead of pre-built at deploy time.
@@ -54,6 +55,7 @@ export default async function ProductPage({
     .filter((p) => p.slug !== product.slug && p.categorySlug !== product.categorySlug && p.price > 0)
     .sort((a, b) => Math.abs(a.price - product.price) - Math.abs(b.price - product.price));
   const related = [...sameCategory, ...others].slice(0, 4);
+  const costado = pelucheCostado(product.slug);
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -97,6 +99,7 @@ export default async function ProductPage({
       </nav>
 
       <div className="grid items-start gap-6 sm:grid-cols-2 sm:gap-10">
+        <div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-brand-neutral">
           {product.image && (
             <div className="absolute inset-x-[4%] top-1/2 aspect-[15/17] -translate-y-1/2 overflow-hidden rounded-[14px]">
@@ -115,6 +118,12 @@ export default async function ProductPage({
               {product.badge}
             </span>
           )}
+        </div>
+        {costado && (
+          <div className="relative mt-3 aspect-[15/17] w-1/2 overflow-hidden rounded-[14px] bg-brand-neutral">
+            <Image src={costado} alt={`${product.name} de costado`} fill sizes="(min-width: 640px) 25vw, 50vw" className="object-contain" />
+          </div>
+        )}
         </div>
 
         <div>
