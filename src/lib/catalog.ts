@@ -1,6 +1,6 @@
 import { CANTIDADES } from "@/data/cantidades";
 import { query } from "@/lib/db";
-import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b, realProductsDic28, realProductsDic29 } from "@/data/real-products";
+import { realProducts, realProductsDic16, realProductsDic22, realProductsDic23, realProductsDic24, realProductsDic27, realProductsDic27b, realProductsDic28, realProductsDic29, realProductsDic30 } from "@/data/real-products";
 import { ENAMORA_CATEGORY, ENAMORA_SLUGS } from "@/data/lines";
 import { PELUCHES_CATEGORY, realProductsPeluches } from "@/data/peluches";
 
@@ -84,6 +84,7 @@ const REAL_SEEDS = [
   { key: "real-products-2026-12-27b", items: realProductsDic27b, base: -340 },
   { key: "real-products-2026-12-28", items: realProductsDic28, base: -350 },
   { key: "real-products-2026-12-29", items: realProductsDic29, base: -360 },
+  { key: "real-products-2026-12-30", items: realProductsDic30, base: -370 },
   { key: "peluches-2026-12-30", items: realProductsPeluches, base: 500 },
 ];
 let seedPromise: Promise<void> | null = null;

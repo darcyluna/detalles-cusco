@@ -395,4 +395,16 @@ export const realProductsDic29: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic29, ...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+export const realProductsDic30: RealProduct[] = [
+  real({
+    id: "real-p30", slug: "ramo-snoopy-enamorado", categorySlug: "enamora",
+    name: "Snoopy Enamorado", occasion: "San Valentín, aniversario, cumpleaños, novios",
+    description: "Snoopy de peluche con lazo rojo entre rosas rojas, gypsophila y statice lila, con una mariposa dorada, en papel lila con lazo morado.",
+    includes: ["Peluche de Snoopy con lazo rojo (puedes cambiarlo por otro peluche)", "Rosas rojas", "Gypsophila y statice lila", "Mariposa dorada", "Papel lila con lazo morado", DELIVERY],
+    image: "/real/ramo-snoopy-enamorado-logo.jpg",
+    badge: "Nuevo",
+    price: 84.9, // darcy, 30 dic
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic30, ...realProductsDic29, ...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
