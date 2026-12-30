@@ -178,6 +178,11 @@ const INSUMOS_ACTUALES_SLUGS = [
  */
 const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
   {
+    // darcy, 30 dic: las dos cajas con peluche pasan de 74,90 a 69,90.
+    key: "precio-cajas-peluche-2026-12-30",
+    precios: { "caja-conejita-cumpleanera": 69.9, "caja-ovejita-te-quiero": 69.9 },
+  },
+  {
     // darcy, 30 dic (catálogo único web = Rappi): Bolso Primavera S/ 55.
     key: "precio-bolso-primavera-2026-12-30",
     precios: { "bolso-floral-primavera": 55 },

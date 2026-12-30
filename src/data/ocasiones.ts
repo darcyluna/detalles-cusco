@@ -1,7 +1,7 @@
 /**
  * Casos de SofIA: la MISMA tabla para la SofIA de la web y la del WhatsApp 944
  * (darcy, 26 dic: "las dos sofías deben contestar igual").
- * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-30b. Si allá sube la versión, se copia aquí.
+ * Copia de /mnt/project-files/sofia/casos/casos.json, versión 2026-12-30c. Si allá sube la versión, se copia aquí.
  */
 export type Ocasion = {
   id: string;
@@ -12,7 +12,7 @@ export type Ocasion = {
   tandas: string[][];
 };
 
-export const CASOS_VERSION = "2026-12-30b";
+export const CASOS_VERSION = "2026-12-30c";
 export const LINEA_ENVIO = "Entrega en 1 hora en Cusco · Yape o Plin";
 export const LINEA_ENVIO_31DIC = "Entrega coordinada en Cusco · Yape o Plin";
 export const REGLAS_CASOS: string[] = [
@@ -30,6 +30,7 @@ export const REGLAS_CASOS: string[] = [
   "MENOS PASOS (darcy, 28 dic noche; reemplaza la versión anterior): el primer envío es saludo + tarjetas, sin collage ni imagen de catálogo. Los carruseles por ocasión llevan solo las tarjetas. El mensaje siguiente es corto: «¿Para qué ocasión es el detalle? 😊 / 🛵 Entrega en 1 hora en Cusco · Yape o Plin», sin enlace ni texto del catálogo; sale una vez por cliente.",
   "CANTIDADES EN TARJETAS (darcy, 28 dic): la descripción de cada tarjeta dice cuántas flores lleva, con el precio al final (ej. «1 girasol, 5 rosas amarillas y 3 astromelias · S/ 41,90»). Fuente: /mnt/project-files/finanzas/descripciones-con-cantidades.json (campo tarjeta). Solo los 37 productos confirmados (mapa 'cantidades'; darcy aprobó las descripciones el 28 dic noche); los demás mantienen su descripción hasta que darcy confirme. Nunca inventar cantidades.",
   "BREVEDAD (darcy, 28 dic noche): respuestas de 1-2 frases cortas, con el menor número de pasos; no repetir lo que ya dicen las tarjetas. Para saber qué tanda vio el cliente, mirar los números de las tarjetas (1-9 = tanda 1, 10 o más = tanda 2).",
+  "CUMPLEAÑOS VARÓN Y MUJER (darcy, 30 dic): si el cliente dice que el cumpleaños es de un varón, ofrecer primero Canasta Monito Azul (S/ 89,90); si es de una mujer, primero Caja Conejita Cumpleañera (S/ 69,90) y Canasta Gatita Rosada (S/ 89,90). Graduación: Canasta Feliz Graduación (S/ 89,90) sirve para varón o mujer. Caja Ovejita Te Quiero (S/ 69,90) es para decir te quiero: pareja o amiga. Todas llevan peluche, globo, golosinas y flores decorativas (no naturales). Precios sin delivery.",
 ];
 
 export const OCASIONES: Ocasion[] = [
@@ -147,7 +148,8 @@ export const OCASIONES: Ocasion[] = [
       [
         "ramo-20-rosas-chocolate-peluche",
         "ramo-premium-50-rosas-corona",
-        "ramo-pinguino-gorrito-amarillo"
+        "ramo-pinguino-gorrito-amarillo",
+        "caja-ovejita-te-quiero"
       ]
     ]
   },
@@ -191,6 +193,11 @@ export const OCASIONES: Ocasion[] = [
         "ramo-lavanda",
         "ramo-eterno-pinguino-rojo",
         "caja-sol-radiante"
+      ],
+      [
+        "caja-conejita-cumpleanera",
+        "canasta-gatita-rosada-cumpleanos",
+        "canasta-monito-azul-cumpleanos"
       ]
     ]
   },
@@ -286,7 +293,8 @@ export const OCASIONES: Ocasion[] = [
         "ramo-lila-girasol",
         "ramo-girasoles-fucsia",
         "caja-sol-radiante",
-        "ramo-sol-de-cusco"
+        "ramo-sol-de-cusco",
+        "canasta-feliz-graduacion-pinguino"
       ]
     ]
   },
@@ -371,7 +379,10 @@ export const OCASIONES: Ocasion[] = [
         "ramo-cielo-azul",
         "ramo-fucsia-girasoles-grande",
         "caja-sol-radiante",
-        "ramo-sol-de-cusco"
+        "ramo-sol-de-cusco",
+        "caja-ovejita-te-quiero",
+        "caja-conejita-cumpleanera",
+        "canasta-gatita-rosada-cumpleanos"
       ]
     ]
   },
@@ -410,7 +421,8 @@ export const OCASIONES: Ocasion[] = [
         "ramo-girasol-rosas-rojas",
         "ramo-sol-y-oro",
         "ramo-girasoles-rosas-rojas-premium",
-        "ramo-rojo-gran-gala"
+        "ramo-rojo-gran-gala",
+        "canasta-monito-azul-cumpleanos"
       ]
     ]
   },
