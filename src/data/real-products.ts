@@ -407,4 +407,54 @@ export const realProductsDic30: RealProduct[] = [
   }),
 ];
 
+/** 5 regalos nuevos con peluche, globo y golosinas (fotos de Yuliana, 30 dic). */
+const PELUCHE_CAMBIABLE = "(puedes cambiarlo por otro peluche)";
+export const realProductsDic30b: RealProduct[] = [
+  real({
+    id: "real-y1", slug: "canasta-feliz-graduacion-pinguino", categorySlug: "graduaciones",
+    name: "Canasta Feliz Graduación", occasion: "Graduación, promoción",
+    description: "Pingüino de peluche con birrete en canasta de madera, con globo burbuja «Felicidades en tu graduación», globos dorados, golosinas y 3 rosas decorativas amarillas.",
+    includes: [`Pingüino de peluche con birrete ${PELUCHE_CAMBIABLE}`, "Globo burbuja «Felicidades en tu graduación» y globos dorados", "Golosinas y snacks surtidos", "3 rosas decorativas amarillas", "Canasta de madera con lazo", DELIVERY],
+    image: "/real/canasta-feliz-graduacion-pinguino-logo.jpg",
+    badge: "Nuevo",
+    price: undefined,
+  }),
+  real({
+    id: "real-y2", slug: "canasta-gatita-rosada-cumpleanos", categorySlug: "ramo-con-peluche",
+    name: "Canasta Gatita Rosada", occasion: "Cumpleaños, hija, amiga, enamorada",
+    description: "Gatita de peluche con lazo rosado en canasta de madera, con globo burbuja «Feliz Cumpleaños», globos de estrella, golosinas, 2 flores decorativas fucsia y una mariposa dorada.",
+    includes: [`Gatita de peluche ${PELUCHE_CAMBIABLE}`, "Globo burbuja «Feliz Cumpleaños» y globos de estrella", "Golosinas surtidas", "2 flores decorativas fucsia y mariposa dorada", "Canasta de madera con lazo", DELIVERY],
+    image: "/real/canasta-gatita-rosada-cumpleanos-logo.jpg",
+    badge: "Nuevo",
+    price: undefined,
+  }),
+  real({
+    id: "real-y3", slug: "canasta-monito-azul-cumpleanos", categorySlug: "ramo-con-peluche",
+    name: "Canasta Monito Azul", occasion: "Cumpleaños, para él, hijo, amigo",
+    description: "Monito de peluche en canasta de madera, con globo burbuja «Feliz Cumpleaños», globos azules de corazón y estrella, golosinas y flores decorativas azules.",
+    includes: [`Monito de peluche ${PELUCHE_CAMBIABLE}`, "Globo burbuja «Feliz Cumpleaños» y globos azules", "Golosinas y snacks surtidos", "Flores decorativas azules", "Canasta de madera con lazo", DELIVERY],
+    image: "/real/canasta-monito-azul-cumpleanos-logo.jpg",
+    badge: "Nuevo",
+    price: undefined,
+  }),
+  real({
+    id: "real-y4", slug: "caja-conejita-cumpleanera", categorySlug: "ramo-con-peluche",
+    name: "Caja Conejita Cumpleañera", occasion: "Cumpleaños, hija, amiga, enamorada",
+    description: "Conejita de peluche en caja de madera calada «Feliz Día», con globo rosado «Feliz Cumpleaños», golosinas, 2 flores decorativas rosadas y una mariposa dorada.",
+    includes: [`Conejita de peluche ${PELUCHE_CAMBIABLE}`, "Globo «Feliz Cumpleaños» y globos de estrella", "Golosinas y snacks surtidos", "2 flores decorativas rosadas y mariposa dorada", "Caja de madera calada «Feliz Día»", DELIVERY],
+    image: "/real/caja-conejita-cumpleanera-logo.jpg",
+    badge: "Nuevo",
+    price: undefined,
+  }),
+  real({
+    id: "real-y5", slug: "caja-ovejita-te-quiero", categorySlug: "ramo-con-peluche",
+    name: "Caja Ovejita Te Quiero", occasion: "Amor, aniversario, amistad, sorpresa",
+    description: "Ovejita de peluche con un tulipán en caja de madera calada «Te Quiero», con globo de corazón lila y lazo rosado, golosinas, 2 flores decorativas rosadas y una mariposa dorada.",
+    includes: [`Ovejita de peluche con tulipán ${PELUCHE_CAMBIABLE}`, "Globo de corazón lila con lazo y 2 globos morados", "Golosinas y snacks surtidos", "2 flores decorativas rosadas y mariposa dorada", "Caja de madera calada «Te Quiero»", DELIVERY],
+    image: "/real/caja-ovejita-te-quiero-logo.jpg",
+    badge: "Nuevo",
+    price: undefined,
+  }),
+];
+
 export const realProductsWithVideo = [...realProductsDic30, ...realProductsDic29, ...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
