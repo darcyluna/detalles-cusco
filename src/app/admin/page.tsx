@@ -89,6 +89,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: 
             <Link href="/admin/conversations" className={navLink}>Conversaciones</Link>
             <Link href="/admin/products" className={navLink}>Catálogo</Link>
             <Link href="/admin/reclamos" className={navLink}>Reclamos</Link>
+            <Link href="/admin/qr-video" className={navLink}>Tarjetas con video</Link>
             <LogoutButton />
           </nav>
         </div>

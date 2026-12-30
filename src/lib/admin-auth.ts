@@ -29,6 +29,20 @@ function safeEqual(a: string, b: string) {
   return timingSafeEqual(ha, hb) && a.length === b.length;
 }
 
+/**
+ * Clave derivada del secreto del panel para un uso concreto (p. ej. el generador de tarjetas).
+ * No se guarda en ningún lado: se ve en /admin y cambia si cambia ADMIN_PASSWORD.
+ */
+export function derivedAdminKey(purpose: string): string | null {
+  const key = sessionKey();
+  return key ? sign(`purpose:${purpose}`, key) : null;
+}
+
+export function checkDerivedAdminKey(purpose: string, value: string | null | undefined): boolean {
+  const expected = derivedAdminKey(purpose);
+  return Boolean(expected && value && safeEqual(value, expected));
+}
+
 export function isAdminPasswordConfigured() {
   return Boolean(process.env.ADMIN_PASSWORD);
 }
