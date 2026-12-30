@@ -88,6 +88,14 @@ export const ENTREGAS: Entrega[] = [
     aiLabel: "Voz de Zoe, generada con IA",
   },
   {
+    id: "pinguino-graduado-29dic",
+    kind: "video",
+    date: "2026-12-29",
+    title: "Detrás de tu logro",
+    caption: "Pingüino graduado con girasoles entregado bajo la lluvia en Cusco",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "pareja-stitch-andina-29dic",
     kind: "video",
     date: "2026-12-29",
