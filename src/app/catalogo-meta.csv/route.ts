@@ -28,6 +28,8 @@ const META_FOTO: Record<string, string> = {
 };
 /** Fuera del catálogo de WhatsApp por ahora (personajes de marca registrada; lo decide darcy). */
 const FUERA_DE_META = new Set(["ramo-snoopy-enamorado", "canasta-gatita-rosada-cumpleanos"]);
+/** Siguen a la venta en la web, pero van como "out of stock" para que Meta los esconda (si se quitan del archivo, Meta los deja visibles). */
+const OCULTOS_EN_META = new Set(["peluche-gatita-lazo-rojo", "peluche-gatita-lazo-rosado"]);
 const fotoMeta = (slug: string, img: string) => META_FOTO[slug] ?? img.replace(/-logo(\.(jpe?g|png|webp))$/i, "$1");
 const absoluta = (img: string) => (img.startsWith("http") ? img : `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`);
 
@@ -39,7 +41,7 @@ export async function GET() {
   const lineas = [COLUMNAS.join(",")];
   for (const p of visibles) {
     if (!p.image || p.priceOnRequest || FUERA_DE_META.has(p.slug)) continue;
-    const agotado = p.stock !== undefined && p.stock <= 0;
+    const agotado = OCULTOS_EN_META.has(p.slug) || (p.stock !== undefined && p.stock <= 0);
     lineas.push(
       [
         p.slug,
