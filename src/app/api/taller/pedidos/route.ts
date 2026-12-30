@@ -12,8 +12,11 @@ const unauthorized = () => NextResponse.json({ error: "Tu sesión se cerró." },
 export async function GET() {
   const role = await getTallerRole();
   if (!role) return unauthorized();
-  const whatsappOk = await importWhatsAppOrders();
-  return NextResponse.json({ role, whatsappOk, orders: await listTallerOrders() });
+  const { ok: whatsappOk, deliveries } = await importWhatsAppOrders();
+  const orders = await listTallerOrders();
+  // Lo entregado desde el taller ya sale con su foto: de Notion solo se suma el resto.
+  const shown = new Set(orders.map((o) => o.id));
+  return NextResponse.json({ role, whatsappOk, orders, deliveries: deliveries.filter((d) => !shown.has(d.id)) });
 }
 
 /** Agrega a mano un pedido que llegó por WhatsApp o en la tienda. */

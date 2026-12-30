@@ -238,6 +238,13 @@ async function findPageByOrderId(orderId: string): Promise<string | undefined> {
   return res.results[0]?.id;
 }
 
+async function isAnotherOrder(pageId: string, orderId: string): Promise<boolean> {
+  const page = await notion<{ properties?: Record<string, { title?: { plain_text: string }[] }> }>(`pages/${pageId}`, "GET");
+  const title = (page.properties?.["Pedido"]?.title ?? []).map((t) => t.plain_text).join("");
+  const id = /^(?:WA|DC)-\d+/.exec(title.trim())?.[0];
+  return Boolean(id && id !== orderId);
+}
+
 /** Envía un pedido a Notion. Devuelve "created", "updated" o "unchanged". */
 export async function syncOrderToNotion(order: Order): Promise<"created" | "updated" | "unchanged"> {
   await ensureSyncColumns();
@@ -266,6 +273,8 @@ export async function syncOrderToNotion(order: Order): Promise<"created" | "upda
   let result: "created" | "updated";
   if (pageId) {
     try {
+      // El equipo a veces convierte la fila en otro pedido (DC- pasa a ser WA-): esa ya no se toca.
+      if (!bornInNotion && (await isAnotherOrder(pageId, order.id))) return "unchanged";
       await notion(`pages/${pageId}`, "PATCH", { properties });
       result = "updated";
     } catch (err) {

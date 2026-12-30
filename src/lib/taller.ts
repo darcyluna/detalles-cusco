@@ -56,6 +56,8 @@ export type TallerOrder = {
   voucher?: Order["paymentProof"];
   createdAt: string;
   agreedAt: string | null;
+  /** Día de entrega (Lima), aunque todavía falte la hora. */
+  day: string;
   armedAt: string | null;
   photoId: string | null;
   photoAt: string | null;
@@ -165,6 +167,11 @@ function toTallerOrder(
     voucher: order.paymentProof,
     createdAt: order.createdAt,
     agreedAt: iso(agreed),
+    day: agreed
+      ? limaDate(new Date(agreed))
+      : /^\d{4}-\d{2}-\d{2}$/.test(order.deliveryDate)
+        ? order.deliveryDate
+        : limaDate(new Date(order.createdAt)),
     armedAt: iso(d?.armed_at),
     photoId: arreglo?.id ?? null,
     photoAt: iso(arreglo?.created_at),
@@ -181,7 +188,7 @@ function toTallerOrder(
   };
 }
 
-/** Pedidos abiertos y los entregados en los últimos dos días. */
+/** Pedidos abiertos y los entregados desde el taller en los últimos 60 días. */
 export async function listTallerOrders(): Promise<TallerOrder[]> {
   await ensureTallerTables();
   const [orders, dispatch, photos, products] = await Promise.all([
@@ -192,7 +199,7 @@ export async function listTallerOrders(): Promise<TallerOrder[]> {
   ]);
   const byOrder = new Map(dispatch.map((d) => [d.order_id, d]));
   const images = new Map(products.flatMap((p) => (p.image ? [[p.slug, p.image] as const] : [])));
-  const since = Date.now() - 2 * 24 * 60 * 60 * 1000;
+  const since = Date.now() - 60 * 24 * 60 * 60 * 1000;
 
   return orders
     .filter((o) => {
@@ -328,7 +335,7 @@ async function undo(o: TallerOrder, role: TallerRole) {
 }
 
 export type TallerAction =
-  | { action: "armar" | "voucher" | "visto_bueno" | "enlace" | "entregado_tienda" | "deshacer" | "pago_no" | "cancelar" }
+  | { action: "armar" | "voucher" | "visto_bueno" | "enlace" | "entregado_tienda" | "deshacer" | "pago_no" | "cancelar" | "cerrar" }
   | { action: "pago"; amount: number };
 
 export async function runAction(o: TallerOrder, body: TallerAction, role: TallerRole): Promise<{ courierToken?: string }> {
@@ -385,6 +392,12 @@ export async function runAction(o: TallerOrder, body: TallerAction, role: Taller
       if (role !== "darcy") throw new TallerError("Solo darcy cancela pedidos.");
       if (o.departedAt) throw new TallerError("El pedido ya salió.");
       await updateOrderStatus(o.id, "cancelado");
+      return {};
+    case "cerrar":
+      // Se entregó sin pasar por el taller: se cierra sin inventar una hora de entrega.
+      if (role !== "darcy") throw new TallerError("Solo darcy cierra pedidos de días anteriores.");
+      if (o.deliveredAt || o.day >= limaDate()) throw new TallerError("Este pedido todavía está en marcha.");
+      await updateOrderStatus(o.id, "entregado");
       return {};
     case "deshacer":
       await undo(o, role);
