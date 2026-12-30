@@ -484,9 +484,12 @@ export async function deliveryNotionProperties(orderId: string) {
   const arrived = o.absentAt ? new Date(o.absentAt) : delivered;
   return {
     "Hora entrega": { rich_text: [{ type: "text", text: { content: parts.join(" ") } }] },
-    ...(agreed && !o.isPickup ? { "Entregado en 1 hora": { checkbox: minuteKey(arrived) <= minuteKey(agreed) } } : {}),
+    ...(agreed && !o.isPickup ? { "Entregado en 1 hora": { checkbox: minuteKey(arrived) <= minuteKey(agreed) + TOLERANCE_MINUTES } } : {}),
   };
 }
+
+/** darcy, 30 dic: hasta 15 minutos después de la hora acordada cuenta como a tiempo. Solo mide, no se promete. */
+const TOLERANCE_MINUTES = 15;
 
 /** Compara por minuto: llegar a las 3:00 y 20 segundos sigue siendo a tiempo. */
 function minuteKey(at: Date) {
