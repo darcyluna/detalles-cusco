@@ -24,6 +24,7 @@ function celda(v: string) {
 const META_FOTO: Record<string, string> = {
   "ramo-pinguino-enamorado": "/meta/ramo-pinguino-enamorado.jpg",
   "ramo-jardin-rosado": "/meta/ramo-jardin-rosado.jpg",
+  "ramo-pinguino-gorrito-amarillo": "/meta/ramo-pinguino-gorrito-amarillo.jpg",
 };
 const fotoMeta = (slug: string, img: string) => META_FOTO[slug] ?? img.replace(/-logo(\.(jpe?g|png|webp))$/i, "$1");
 const absoluta = (img: string) => (img.startsWith("http") ? img : `${SITE_URL}${img.startsWith("/") ? "" : "/"}${img}`);

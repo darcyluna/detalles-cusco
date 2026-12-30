@@ -382,4 +382,17 @@ export const realProductsDic28: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+/** Producto nuevo del 29 dic (darcy): otra variedad del Pingüino Enamorado, no lo reemplaza. */
+export const realProductsDic29: RealProduct[] = [
+  real({
+    id: "real-p29", slug: "ramo-pinguino-gorrito-amarillo", categorySlug: "enamora",
+    name: "Pingüino Enamorado Gorrito Amarillo", occasion: "San Valentín, aniversario, cumpleaños, matrimonio, novios",
+    description: "Tierno pingüino de peluche con gorrito amarillo entre rosas rojas, gypsophila y statice lila y morado, en papel lila con lazo morado. Un detalle que saca sonrisas.",
+    includes: ["Peluche de pingüino con gorrito amarillo (puedes cambiarlo por otro peluche)", "Rosas rojas", "Gypsophila y statice lila y morado", "Papel lila con lazo morado", DELIVERY],
+    image: "/real/ramo-pinguino-gorrito-amarillo-logo.jpg",
+    badge: "Nuevo",
+    price: 84.9, // darcy, 29 dic
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsDic29, ...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
