@@ -9,7 +9,7 @@ export const SITE_URL =
     : (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100");
 
 export const INSTAGRAM_URL = "https://www.instagram.com/info.detallescusco/";
-export const TIKTOK_URL = "https://www.tiktok.com/@detalles.cusco75";
+export const TIKTOK_URL = "https://www.tiktok.com/@detallescusco.oficial";
 
 /**
  * Enlace para dejar reseña en Google (Perfil de Empresa). Vacío mientras el
