@@ -24,7 +24,7 @@ export async function generateMetadata({
 
   const title = product.priceOnRequest
     ? `${product.name} — Detalles Cusco`
-    : `${product.name} — S/ ${product.price.toFixed(0)}`;
+    : `${product.name} — S/ ${Number.isInteger(product.price) ? product.price : product.price.toFixed(2).replace(".", ",")}`;
   return {
     title,
     description: product.description,
