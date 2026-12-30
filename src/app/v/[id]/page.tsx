@@ -38,9 +38,9 @@ async function Contenido({ params }: { params: Promise<{ id: string }> }) {
     return (
       <div className="mt-6">
         <h1 className="font-display text-2xl text-brand-teal">
-          {estado === "vencida" ? "Este video ya no está disponible" : "No encontramos esta tarjeta"}
+          No encontramos esta tarjeta
         </h1>
-        <p className="mt-2 text-foreground/60">Los videos de nuestras tarjetas se guardan por 30 días. Gracias por elegirnos 🌸</p>
+        <p className="mt-2 text-foreground/60">Revisa que hayas escaneado bien el código de tu tarjeta. Gracias por elegirnos 🌸</p>
       </div>
     );
   }
