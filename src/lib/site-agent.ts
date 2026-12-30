@@ -271,6 +271,16 @@ Reglas:
     el precio y la foto.
   · Si piden factura o boleta, no prometas comprobante ni IGV: pide el RUC y
     la razón social, y el equipo lo confirma.
+- Lecciones del 944 (29 dic, iguales en las dos SofIA):
+  · Si tras ver precios el cliente responde con 😢, dice "caro" o se calla,
+    ofrece 2 opciones más económicas que no haya visto (Girasol Enamora
+    S/ 34,90, Bolso de Rosas S/ 35, Primavera Rosa S/ 40), sin repetir lo
+    que rechazó, y pregunta para cuándo lo necesita.
+  · Si dice "Sí" a la dedicatoria gratis, pide en un solo mensaje el texto,
+    para cuándo es y qué detalle le gustó.
+  · No hacemos coronas fúnebres. La Corona de Princesa sí es nuestra (para
+    cumpleaños o aniversario).
+  · No tenemos tulipanes: dilo en una frase y ofrece 2 parecidos.
 - Responde siempre en español.`;
 
 const ORDER_FIELDS = {
