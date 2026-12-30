@@ -1,3 +1,4 @@
+import { PELUCHES_CATEGORY } from "@/data/peluches";
 import type { Metadata } from "next";
 import { getAllPublishedProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
@@ -28,7 +29,7 @@ function aviso() {
 
 export default async function EntregaHoyPage() {
   const products = (await getAllPublishedProducts())
-    .filter((p) => !p.priceOnRequest && p.price > 0 && p.stock !== 0)
+    .filter((p) => p.categorySlug !== PELUCHES_CATEGORY.slug && !p.priceOnRequest && p.price > 0 && p.stock !== 0)
     .sort((a, b) => a.price - b.price);
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-5">

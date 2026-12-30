@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getAllPublishedProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 import { PRESUPUESTOS } from "@/lib/presupuestos";
+import { PELUCHES_CATEGORY } from "@/data/peluches";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function PresupuestoPage({ params }: { params: Promise<{ ra
   const r = PRESUPUESTOS.find((x) => x.id === rango);
   if (!r) notFound();
   const products = (await getAllPublishedProducts())
-    .filter((p) => !p.priceOnRequest && p.price >= r.min && p.price <= r.max)
+    .filter((p) => p.categorySlug !== PELUCHES_CATEGORY.slug && !p.priceOnRequest && p.price >= r.min && p.price <= r.max)
     .sort((a, b) => a.price - b.price);
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-5">
