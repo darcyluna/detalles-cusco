@@ -347,6 +347,12 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 31 dic: peluche solo S/ 39,90; junto a otro regalo, S/ 25.
+    key: "peluche-adicional-25-2026-12-31",
+    run: () =>
+      query(`UPDATE categories SET tagline = $1 WHERE slug = $2`, [PELUCHES_CATEGORY.tagline, PELUCHES_CATEGORY.slug]),
+  },
+  {
     // darcy, 30 dic: video del Pingüino Enamorado Gorrito Amarillo, publicado tras la entrega del ramo.
     key: "pinguino-gorrito-amarillo-video-2026-12-30",
     run: () =>

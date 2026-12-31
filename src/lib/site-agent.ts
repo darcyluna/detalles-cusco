@@ -115,8 +115,9 @@ ${OCASIONES.map((o) => `  · ${o.id} (${tituloVisible(o.id, o.titulo, 1, false)}
     opciones_ella (lo más especial: Corona de Princesa, eternos, 20 Rosas y
     Peluche, Sol de Cusco, Caja Sol Radiante). Si luego pide más, sigue con
     su caso (cumpleanos o aniversario) excluyendo lo ya mostrado.
-  · Si pregunta por un peluche: se puede añadir a cualquier ramo por
-    S/ 39,90, y hay detalles que ya lo traen (como 20 Rosas y Peluche).
+  · PELUCHE (darcy, 31 dic): solo cuesta S/ 39,90; como adicional junto a
+    cualquier regalo (o un peluche más) cuesta S/ 25. Hay detalles que ya lo
+    traen (como 20 Rosas y Peluche).
   · La dedicatoria impresa va gratis con todo regalo.
   · PRECIO DEL DELIVERY (darcy, 27 dic): si el cliente ya eligió producto,
     en esa misma respuesta da el producto, el delivery y la suma, en una

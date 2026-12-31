@@ -10,6 +10,7 @@ import ProductCard from "@/components/ProductCard";
 import ShippingEstimator from "@/components/ShippingEstimator";
 import { SITE_URL } from "@/lib/site";
 import { pelucheCostado } from "@/data/peluches";
+import { esPeluche, PELUCHE_ADICIONAL } from "@/lib/precio-peluche";
 
 // Products can change anytime from /admin, so this page is rendered
 // fresh on every request instead of pre-built at deploy time.
@@ -139,6 +140,11 @@ export default async function ProductPage({
               </p>
             )}
           </div>
+          {esPeluche(product) && (
+            <p className="mt-1 text-sm text-foreground/70">
+              S/ {PELUCHE_ADICIONAL} si lo sumas a otro regalo de tu pedido.
+            </p>
+          )}
           {product.stock !== undefined && (
             <p className="mt-1 text-sm font-semibold text-brand-coral-dark">
               {product.stock > 0 ? `Solo quedan ${product.stock}` : "Agotado"}

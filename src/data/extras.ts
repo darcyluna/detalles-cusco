@@ -15,7 +15,7 @@ const ALL_EXTRAS: Extra[] = [
   { id: "vizzio-122", name: "Vizzio 122 g", price: 18, category: "chocolates" },
   { id: "cinta", name: "Cinta", price: 12, category: "cintas" },
   { id: "globo", name: "Globo", price: 12, category: "globos" },
-  { id: "peluche", name: "Peluche", price: 39.9, category: "peluches" },
+  { id: "peluche", name: "Peluche adicional", price: 25, category: "peluches" }, // darcy, 31 dic: S/ 25 junto a cualquier regalo (solo, S/ 39,90),
   { id: "vizzio-63", name: "Vizzio 63 g", price: 12, category: "chocolates" },
 ];
 

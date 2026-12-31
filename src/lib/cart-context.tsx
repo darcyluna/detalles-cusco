@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Product } from "@/lib/catalog";
+import { llevaOtroRegalo, precioEnPedido } from "@/lib/precio-peluche";
 
 type CartLine = {
   slug: string;
@@ -27,6 +28,8 @@ type CartContextValue = {
   clearCart: () => void;
   itemCount: number;
   subtotal: number;
+  /** Precio unitario en este carrito (el peluche baja a S/ 25 junto a otro regalo). */
+  unitPrice: (product: Product) => number;
   getProduct: (slug: string) => Product | undefined;
 };
 
@@ -97,6 +100,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = useCallback(() => setLines([]), []);
 
+  const otroRegalo = useMemo(
+    () => llevaOtroRegalo(lines.map((l) => getProduct(l.slug)).filter((p): p is Product => Boolean(p))),
+    [lines, getProduct]
+  );
+  const unitPrice = useCallback((product: Product) => precioEnPedido(product, otroRegalo), [otroRegalo]);
+
   const { itemCount, subtotal } = useMemo(() => {
     let count = 0;
     let total = 0;
@@ -104,10 +113,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const product = getProduct(line.slug);
       if (!product) continue;
       count += line.quantity;
-      total += product.price * line.quantity;
+      total += unitPrice(product) * line.quantity;
     }
     return { itemCount: count, subtotal: total };
-  }, [lines, getProduct]);
+  }, [lines, getProduct, unitPrice]);
 
   const value: CartContextValue = {
     lines,
@@ -120,6 +129,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     clearCart,
     itemCount,
     subtotal,
+    unitPrice,
     getProduct,
   };
 

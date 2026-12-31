@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
 
 export default function CartDrawer() {
-  const { lines, isOpen, closeCart, setQuantity, removeItem, subtotal, getProduct } = useCart();
+  const { lines, isOpen, closeCart, setQuantity, removeItem, subtotal, getProduct, unitPrice } = useCart();
 
   return (
     <>
@@ -61,7 +61,7 @@ export default function CartDrawer() {
                     <div className="flex-1">
                       <p className="font-display text-sm text-brand-teal">{product.name}</p>
                       <p className="text-sm font-semibold text-brand-coral">
-                        S/ {(product.price * line.quantity).toFixed(2)}
+                        S/ {(unitPrice(product) * line.quantity).toFixed(2)}
                       </p>
                       <div className="mt-2 flex items-center gap-2">
                         <button
