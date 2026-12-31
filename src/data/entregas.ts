@@ -25,6 +25,15 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "a-el-tambien-31dic",
+    kind: "video",
+    date: "2026-12-31",
+    desde: "2027-01-13T19:30:00-05:00",
+    title: "A él también se le sorprende",
+    caption: "Rosas amarillas, un girasol, astromelias blancas y un gatito gris",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "rosa-te-quiero-31dic",
     kind: "video",
     date: "2026-12-31",
