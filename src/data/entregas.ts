@@ -25,6 +25,24 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "globo-elefantito-31dic",
+    kind: "video",
+    date: "2026-12-31",
+    desde: "2027-01-10T19:30:00-05:00",
+    title: "Un globo que lo dice todo",
+    caption: "Canasta con elefantito azul, peluche y piqueos, entregada en Santiago",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
+    id: "acercate-31dic",
+    kind: "video",
+    date: "2026-12-31",
+    desde: "2027-01-09T19:30:00-05:00",
+    title: "Cusco, acércate",
+    caption: "Rosas rojas, girasoles y astromelias, entregados el 31 de diciembre",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "graduacion-29dic-titulo-y-stitch",
     kind: "video",
     date: "2026-12-29",
