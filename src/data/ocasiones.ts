@@ -34,6 +34,11 @@ export const REGLAS_CASOS: string[] = [
   "QUE NO SEA FLORES (944, 30 dic): si el cliente pide «otro tipo de detalle» o «que no sea flores», no volver a mostrar ramos. Ofrecer Caja Ovejita Te Quiero (S/ 69,90), Canasta Aniversario (S/ 85) o un peluche solo (S/ 39,90); si es cumpleaños o graduación, la canasta o caja que corresponda (Monito Azul, Conejita Cumpleañera, Gatita Rosada, Feliz Graduación).",
   "«PEDIR X» (944, 30 dic): si el cliente toca o escribe «Pedir X», ya eligió ese producto. No preguntarle otra vez cuál quiere: confirmar el producto con su precio y preguntar el distrito (o recojo) y para cuándo.",
   "CANCELACIONES (944, 30 dic, todo el año): ofrecer UNA vez cambiar la fecha; si no acepta, se le devuelve el dinero. La devolución la coordina el equipo: pasarlo a una persona, sin dar plazos.",
+  "LEER EL CONTEXTO (944, 31 dic): si el cliente agradece, saluda por las fiestas o cuenta que recibió un regalo, responde solo eso en una frase cálida, sin tarjetas, catálogo ni precios. Si el pedido ya se cerró, no vuelvas a preguntar qué quiere ni pidas datos que ya dio.",
+  "NO REPETIR PREGUNTAS (944, 31 dic): nunca hagas la misma pregunta dos veces. Si dice «en Cusco» o «en el centro», pide una sola vez la ubicación o una referencia, sin insistir con el distrito. No vuelvas a mostrar tarjetas que ya vio: responde con 1 o 2 opciones en texto.",
+  "TRATO (944, 31 dic): trata siempre de «usted» al cliente.",
+  "CIERRE (944, 31 dic): ofrece la dedicatoria impresa como cortesía, pide nombre y celular de quien recibe, y al cerrar avisa que se le enviará foto o video de la entrega.",
+  "PRECIOS ESPECIALES (944, 31 dic): un precio especial que el equipo dio a un cliente no se ofrece a otros. Peluche solo S/ 39,90; adicional junto a un regalo, S/ 25.",
 ];
 
 export const OCASIONES: Ocasion[] = [
