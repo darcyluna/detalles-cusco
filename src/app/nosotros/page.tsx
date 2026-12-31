@@ -44,13 +44,16 @@ export default function AboutPage() {
   return (
     <>
       <section className="bg-gradient-to-br from-brand-coral-light via-brand-cream to-brand-teal-light">
-        <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+        <div className="mx-auto max-w-4xl px-4 py-8 text-center sm:py-12">
+          {/* Portada (darcy, 31 dic): aquí y no en el inicio. */}
           <Image
-            src="/logo-detalles-cusco.png"
-            alt={BUSINESS_NAME}
-            width={120}
-            height={120}
-            className="mx-auto"
+            src="/portada/portada-31dic.jpg"
+            alt={`${BUSINESS_NAME}: flores a domicilio en Cusco, en 1 hora. La primera florería digital de Cusco.`}
+            width={1344}
+            height={756}
+            priority
+            sizes="(min-width: 928px) 864px, calc(100vw - 32px)"
+            className="mx-auto h-auto w-full rounded-[18px] shadow-sm"
           />
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-brand-coral">Nosotros</p>
           <h1 className="mt-2 font-display text-4xl sm:text-5xl text-brand-teal">
