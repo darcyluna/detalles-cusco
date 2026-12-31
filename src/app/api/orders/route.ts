@@ -5,6 +5,7 @@ import { getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { addSpecialDate } from "@/lib/customers";
 import { notifyDispatchTeam } from "@/lib/notify";
 import { scheduleOrderSync } from "@/lib/notion-sync";
+import { llevaOtroRegalo, precioEnPedido } from "@/lib/precio-peluche";
 
 type OrderRequestBody = {
   customerName: string;
@@ -53,17 +54,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Falta la fecha u horario agendado." }, { status: 400 });
   }
 
-  const items: OrderItem[] = await Promise.all(
-    body.items.map(async (item) => {
-      const product = await getProductBySlug(item.slug);
-      return {
-        productSlug: item.slug,
-        productName: product?.name ?? item.slug,
-        price: product?.price ?? 0,
-        quantity: item.quantity,
-      };
-    })
-  );
+  const products = await Promise.all(body.items.map((item) => getProductBySlug(item.slug)));
+  // Peluche junto a otro regalo: S/ 25 (darcy, 31 dic).
+  const otroRegalo = llevaOtroRegalo(products.filter((p): p is NonNullable<typeof p> => Boolean(p)));
+  const items: OrderItem[] = body.items.map((item, i) => {
+    const product = products[i];
+    return {
+      productSlug: item.slug,
+      productName: product?.name ?? item.slug,
+      price: product ? precioEnPedido(product, otroRegalo) : 0,
+      quantity: item.quantity,
+    };
+  });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const deliveryFee = zoneInfo.fee;

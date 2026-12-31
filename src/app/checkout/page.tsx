@@ -38,7 +38,7 @@ function todayISO() {
 }
 
 export default function CheckoutPage() {
-  const { lines, subtotal, clearCart, getProduct } = useCart();
+  const { lines, subtotal, clearCart, getProduct, unitPrice } = useCart();
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -149,7 +149,7 @@ export default function CheckoutPage() {
         items: items.map((i) => ({
           name: i.product.name,
           quantity: i.quantity,
-          price: i.product.price,
+          price: unitPrice(i.product),
         })),
         subtotal,
         deliveryFee,
@@ -170,7 +170,7 @@ export default function CheckoutPage() {
         transaction_id: order.id,
         value: total,
         currency: "PEN",
-        items: items.map((i) => ({ item_name: i.product.name, quantity: i.quantity, price: i.product.price })),
+        items: items.map((i) => ({ item_name: i.product.name, quantity: i.quantity, price: unitPrice(i.product) })),
       });
 
       clearCart();
@@ -451,7 +451,7 @@ export default function CheckoutPage() {
                   <p className="text-foreground/60">Cantidad: {quantity}</p>
                 </div>
                 <p className="text-sm font-semibold text-brand-coral">
-                  S/ {(product.price * quantity).toFixed(2)}
+                  S/ {(unitPrice(product) * quantity).toFixed(2)}
                 </p>
               </div>
             ))}

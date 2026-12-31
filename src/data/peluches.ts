@@ -1,10 +1,10 @@
 import type { RealProduct } from "@/data/real-products";
 
 // Peluches en stock (darcy, 30 dic): categoría «Peluches», se ofrecen como complemento.
-// Cada uno cuesta S/ 39,90 solo, y va en cualquier arreglo en lugar del peluche que trae.
+// Cada uno cuesta S/ 39,90 solo; junto a cualquier otro regalo, S/ 25 (darcy, 31 dic). Va en cualquier arreglo en lugar del peluche que trae.
 // El número (n.º) es el mismo del catálogo numerado de peluches que manda SofIA por WhatsApp.
 // Fuente: /mnt/project-files/web/peluches/peluches.json (fotos y videos salen de los videos de darcy).
-export const PELUCHES_CATEGORY = { slug: "peluches", name: "Peluches", tagline: "Para regalar solos o sumar a tu arreglo · S/ 39,90", emoji: "🧸" };
+export const PELUCHES_CATEGORY = { slug: "peluches", name: "Peluches", tagline: "Solo S/ 39,90 · S/ 25 si lo sumas a otro regalo", emoji: "🧸" };
 
 export const PELUCHES: { n: number; slug: string; name: string; desc: string }[] = [
   { n: 1, slug: "peluche-osito-overol", name: "Osito con Overol", desc: "Osito color miel con overol de pana y polo a rayas." },
