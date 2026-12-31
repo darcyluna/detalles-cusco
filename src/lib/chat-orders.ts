@@ -69,6 +69,7 @@ function normalizeDay(dia: string) {
 export async function createChatOrder(input: ChatOrderInput): Promise<{ order: Order } | { error: string }> {
   const product = await getProductBySlug(input.producto);
   if (!product || product.price <= 0) return { error: "Ese producto no existe o no tiene precio." };
+  if (product.stock === 0) return { error: "Ese producto está agotado: ofrece otro." };
   const zone = getZoneByName(input.zona);
   if (!zone) return { error: "Zona fuera de la lista: pide al cliente su distrito o usa la zona más cercana; si no se puede, ofrece coordinar por WhatsApp." };
   const phone = cleanPhone(input.celular ?? "");

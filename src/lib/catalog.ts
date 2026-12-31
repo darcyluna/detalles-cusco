@@ -347,6 +347,11 @@ const PRECIOS_DICTADOS: { key: string; precios: Record<string, number> }[] = [
 
 const CATALOG_FIXES: { key: string; run: () => Promise<unknown> }[] = [
   {
+    // darcy, 31 dic: el peluche n.º 14 (Conejita Rosada) ya se entregó. Agotado, sin quitarlo.
+    key: "peluche-14-agotado-2026-12-31",
+    run: () => query(`UPDATE products SET stock = 0, updated_at = now() WHERE slug = $1`, ["peluche-conejita-rosada"]),
+  },
+  {
     // darcy, 31 dic: peluche solo S/ 39,90; junto a otro regalo, S/ 25.
     key: "peluche-adicional-25-2026-12-31",
     run: () =>
