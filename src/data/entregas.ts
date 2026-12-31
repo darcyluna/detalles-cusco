@@ -25,6 +25,15 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "fragil-31dic",
+    kind: "video",
+    date: "2026-12-31",
+    desde: "2027-01-11T19:30:00-05:00",
+    title: "Lleva algo muy frágil",
+    caption: "Rosas rojas, girasoles, astromelias y un conejito rosado",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "globo-elefantito-31dic",
     kind: "video",
     date: "2026-12-31",
