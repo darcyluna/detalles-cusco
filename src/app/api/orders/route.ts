@@ -55,6 +55,10 @@ export async function POST(request: NextRequest) {
   }
 
   const products = await Promise.all(body.items.map((item) => getProductBySlug(item.slug)));
+  const agotado = products.find((p) => p?.stock === 0);
+  if (agotado) {
+    return NextResponse.json({ error: `${agotado.name} está agotado. Quítalo del carrito para continuar.` }, { status: 400 });
+  }
   // Peluche junto a otro regalo: S/ 25 (darcy, 31 dic).
   const otroRegalo = llevaOtroRegalo(products.filter((p): p is NonNullable<typeof p> => Boolean(p)));
   const items: OrderItem[] = body.items.map((item, i) => {
