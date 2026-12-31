@@ -70,22 +70,17 @@ export default async function Home() {
     <>
       {/* 1. Primera pantalla: qué vendemos, 1 hora en Cusco y botón para comprar. */}
       <section className="mx-auto max-w-6xl px-4 pt-4">
-        {/* Portada (darcy, 31 dic). El texto va dentro de la imagen; el h1 queda para Google y lectores de pantalla. */}
-        <h1 className="sr-only">Flores a domicilio en Cusco, en 1 hora · La primera florería digital de Cusco</h1>
-        <Image
-          src="/portada/portada-31dic.jpg"
-          alt="Detalles Cusco: flores a domicilio en Cusco, en 1 hora. La primera florería digital de Cusco. WhatsApp 944 370 232, Yape o Plin, envío desde S/ 10."
-          width={1344}
-          height={756}
-          priority
-          sizes="(min-width: 932px) 900px, calc(100vw - 32px)"
-          className="mx-auto h-auto w-full max-w-[900px] rounded-[18px]"
-        />
-        <div className="mx-auto mt-3 flex max-w-[900px] gap-2 sm:justify-center">
-          <a href="#ramos" className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] bg-brand-teal px-5 text-sm font-semibold text-white sm:flex-none">
-            Ver opciones
-          </a>
-          <OpenSofiaButton className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] border border-brand-teal/40 px-5 text-sm font-semibold text-brand-teal sm:flex-none" />
+        <div className="rounded-[18px] bg-brand-teal px-4 py-5 text-white sm:flex sm:items-center sm:justify-between sm:px-8 sm:py-7">
+          <div>
+            <h1 className="font-display text-[26px] font-bold leading-tight sm:text-4xl">Flores a domicilio en Cusco, en 1 hora</h1>
+            <p className="mt-1.5 text-sm text-[#dcebea]">La primera florería digital de Cusco · Yape o Plin · Envío desde S/ 10</p>
+          </div>
+          <div className="mt-4 flex gap-2 sm:mt-0 sm:shrink-0">
+            <a href="#ramos" className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] bg-[#faf7f2] px-5 text-sm font-semibold text-brand-teal sm:flex-none">
+              Ver opciones
+            </a>
+            <OpenSofiaButton className="inline-flex h-12 flex-1 items-center justify-center rounded-[14px] border border-white/40 px-5 text-sm font-semibold text-white sm:flex-none" />
+          </div>
         </div>
         {/* 2. Confianza, pegada al botón de comprar. */}
         <ConfianzaStrip className="mt-3" />
