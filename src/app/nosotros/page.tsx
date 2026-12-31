@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BUSINESS_NAME, BUSINESS_ADDRESS } from "@/lib/business";
 import { buildWhatsAppLink, GENERIC_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
-import { TIKTOK_URL, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/site";
+import { TIKTOK_URL, INSTAGRAM_URL, FACEBOOK_URL, YOUTUBE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Nosotros: la primera florería digital de Cusco",
@@ -131,6 +131,7 @@ export default function AboutPage() {
           <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="underline">TikTok</a>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline">Instagram</a>
           <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="underline">Facebook</a>
+          <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="underline">YouTube</a>
         </div>
         <p className="mt-4 text-center text-xs text-foreground/50">
           SofIA y Zoe son personajes creados con inteligencia artificial.

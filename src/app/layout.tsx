@@ -10,7 +10,7 @@ import MobileOrderBar from "@/components/MobileOrderBar";
 import { CartProvider } from "@/lib/cart-context";
 import { BUSINESS_NAME } from "@/lib/business";
 import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
-import { SITE_URL, INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL } from "@/lib/site";
+import { SITE_URL, INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL, YOUTUBE_URL } from "@/lib/site";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -92,7 +92,7 @@ const localBusinessJsonLd = {
     opens: "08:30",
     closes: "20:30",
   },
-  sameAs: [INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL],
+  sameAs: [INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL, YOUTUBE_URL],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

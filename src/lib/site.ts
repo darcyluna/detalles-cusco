@@ -17,4 +17,6 @@ export const TIKTOK_URL = "https://www.tiktok.com/@detallescusco.oficial";
  */
 export const GOOGLE_REVIEW_URL = "";
 
+// Canal de YouTube (darcy, 31 dic: antes @DetallesCusco1).
+export const YOUTUBE_URL = "https://www.youtube.com/@DetallesCusco.oficial";
 export const FACEBOOK_URL = "https://www.facebook.com/1375646265641407";

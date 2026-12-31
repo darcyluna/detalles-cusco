@@ -1,4 +1,4 @@
-import { INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL } from "@/lib/site";
+import { INSTAGRAM_URL, FACEBOOK_URL, TIKTOK_URL, YOUTUBE_URL } from "@/lib/site";
 
 type Props = { className?: string; iconClassName?: string; showLabels?: boolean };
 
@@ -28,16 +28,25 @@ function FacebookIcon({ className }: { className?: string }) {
   );
 }
 
+function YouTubeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.27 5 12 5 12 5s-6.27 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.73 19 12 19 12 19s6.27 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3L10 15z" />
+    </svg>
+  );
+}
+
 const LINKS = [
   { href: TIKTOK_URL, label: "TikTok", Icon: TikTokIcon },
   { href: FACEBOOK_URL, label: "Facebook", Icon: FacebookIcon },
   { href: INSTAGRAM_URL, label: "Instagram", Icon: InstagramIcon },
+  { href: YOUTUBE_URL, label: "YouTube", Icon: YouTubeIcon },
 ];
 
 /** Enlaces directos a las redes oficiales (darcy, 22 dic). */
 export default function SocialLinks({ className = "", iconClassName = "h-5 w-5", showLabels = false }: Props) {
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
       {LINKS.map(({ href, label, Icon }) => (
         <a
           key={label}
