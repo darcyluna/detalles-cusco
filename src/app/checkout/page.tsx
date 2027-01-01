@@ -7,6 +7,7 @@ import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
+import { limaDate } from "@/lib/taller-horas";
 import { trackEvent } from "@/components/Analytics";
 import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, CARD_TERMS, DELIVERY_FEE_TERMS, HOLIDAY_TERMS } from "@/lib/business";
 
@@ -31,11 +32,7 @@ const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; hint: string }[] =
   },
 ];
 
-const RELATIONSHIPS = ["Mamá", "Papá", "Esposo/a", "Pareja", "Hijo/a", "Amigo/a", "Otro"];
-
-function todayISO() {
-  return new Date().toISOString().slice(0, 10);
-}
+const ULTIMO_PEDIDO = "detalles-cusco-ultimo-pedido";
 
 export default function CheckoutPage() {
   const { lines, subtotal, clearCart, getProduct, unitPrice } = useCart();
@@ -53,8 +50,14 @@ export default function CheckoutPage() {
   const [minDate, setMinDate] = useState("");
   const [deliverySlot, setDeliverySlot] = useState("");
 
+  const [hecho, setHecho] = useState<{ whatsapp: string; tarjeta: string | null } | null>(null);
   useEffect(() => {
-    const today = todayISO();
+    const today = limaDate();
+    // Si volvió de WhatsApp y la página se cargó de nuevo, se muestra su pedido y no un carrito vacío.
+    try {
+      const guardado = sessionStorage.getItem(ULTIMO_PEDIDO);
+      if (guardado) setHecho(JSON.parse(guardado));
+    } catch {}
     setMinDate(today);
     setDeliveryDate((current) => current || today);
   }, []);
@@ -63,11 +66,6 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("yape_plin");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
-  const [wantsReminder, setWantsReminder] = useState(false);
-  const [specialPersonName, setSpecialPersonName] = useState("");
-  const [specialRelationship, setSpecialRelationship] = useState("Mamá");
-  const [specialMonthDay, setSpecialMonthDay] = useState("");
 
   const zoneInfo = zone ? getZoneByName(zone) : undefined;
   const deliveryFee = zoneInfo?.fee ?? 0;
@@ -99,11 +97,6 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (wantsReminder && (!specialPersonName || !specialMonthDay)) {
-      setError("Completa el nombre y la fecha de la persona especial, o desmarca el recordatorio.");
-      return;
-    }
-
     setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
@@ -125,13 +118,6 @@ export default function CheckoutPage() {
           note,
           giftMessage,
           paymentMethod,
-          specialDate: wantsReminder
-            ? {
-                personName: specialPersonName,
-                relationship: specialRelationship,
-                monthDay: specialMonthDay,
-              }
-            : undefined,
         }),
       });
 
@@ -142,7 +128,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      const { order } = await res.json();
+      const { order, tarjeta } = await res.json();
 
       const message = orderWhatsAppMessage({
         orderId: order.id,
@@ -173,12 +159,41 @@ export default function CheckoutPage() {
         items: items.map((i) => ({ item_name: i.product.name, quantity: i.quantity, price: unitPrice(i.product) })),
       });
 
+      // Al volver de WhatsApp queda esta pantalla: ahí puede anotar el cumpleaños, si quiere.
+      const whatsapp = buildWhatsAppLink(message);
+      const listo = { whatsapp, tarjeta: tarjeta ?? null };
+      setHecho(listo);
+      try {
+        sessionStorage.setItem(ULTIMO_PEDIDO, JSON.stringify(listo));
+      } catch {}
       clearCart();
-      window.location.href = buildWhatsAppLink(message);
+      window.scrollTo(0, 0);
+      window.location.href = whatsapp;
     } catch {
       setError("No pudimos registrar el pedido. Intenta de nuevo.");
       setSubmitting(false);
     }
+  }
+
+  if (hecho && lines.length === 0) {
+    return (
+      <div className="mx-auto grid max-w-md gap-3 px-4 py-14 text-center">
+        <h1 className="font-display text-2xl text-brand-teal">¡Recibimos tu pedido!</h1>
+        <p className="text-foreground/70">Envíanos el resumen por WhatsApp para confirmar el pago.</p>
+        <a href={hecho.whatsapp} className="grid min-h-[50px] place-content-center rounded-[14px] bg-brand-coral px-6 font-semibold text-white">
+          Abrir WhatsApp
+        </a>
+        {hecho.tarjeta && (
+          <div className="mt-4 grid gap-3 rounded-2xl bg-brand-teal-light p-4">
+            <p>🎂 ¿Quieres que te avisemos antes de su cumpleaños? También puedes ver cómo queda tu tarjeta.</p>
+            <Link href={`/mi-tarjeta/${hecho.tarjeta}`} className="grid min-h-[50px] place-content-center rounded-[14px] bg-brand-teal px-6 font-semibold text-white">
+              Ver mi tarjeta
+            </Link>
+            <p className="text-sm text-foreground/70">Es opcional.</p>
+          </div>
+        )}
+      </div>
+    );
   }
 
   if (lines.length === 0) {
@@ -203,18 +218,22 @@ export default function CheckoutPage() {
       <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
         <form onSubmit={handleSubmit} className="space-y-8">
           <section>
-            <h2 className="font-display text-lg text-brand-teal mb-3">Tus datos</h2>
+            <h2 className="font-display text-lg text-brand-teal mb-1">Tus datos</h2>
+            <p className="mb-3 text-sm text-foreground/70">No necesitas crear una cuenta.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
                 placeholder="Tu nombre *"
+                autoComplete="name"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 required
               />
               <input
                 className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
-                placeholder="Tu teléfono (WhatsApp) *"
+                placeholder="Tu celular (WhatsApp) *"
+                type="tel"
+                autoComplete="tel"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
                 required
@@ -345,49 +364,6 @@ export default function CheckoutPage() {
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
-          </section>
-
-          <section className="rounded-xl border border-dashed border-brand-coral/50 bg-brand-coral-light/40 p-4">
-            <label className="flex items-start gap-2 text-sm font-semibold text-brand-teal">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={wantsReminder}
-                onChange={(e) => setWantsReminder(e.target.checked)}
-              />
-              Nunca más olvides una fecha especial (opcional)
-            </label>
-            <p className="mt-1 text-xs text-foreground/60">
-              Te escribimos por WhatsApp 3 días antes del cumpleaños de esa persona y te
-              ayudamos a coordinar el detalle.
-            </p>
-            {wantsReminder && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                <input
-                  className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
-                  placeholder="Nombre de la persona"
-                  value={specialPersonName}
-                  onChange={(e) => setSpecialPersonName(e.target.value)}
-                />
-                <select
-                  className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
-                  value={specialRelationship}
-                  onChange={(e) => setSpecialRelationship(e.target.value)}
-                >
-                  {RELATIONSHIPS.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="date"
-                  className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
-                  value={specialMonthDay}
-                  onChange={(e) => setSpecialMonthDay(e.target.value)}
-                />
-              </div>
-            )}
           </section>
 
           <section>

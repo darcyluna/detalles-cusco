@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createOrder, findRecentDuplicateOrder, type OrderItem, type Order } from "@/lib/orders";
 import { getProductBySlug } from "@/lib/catalog";
 import { getZoneByName, getDeliveryEta } from "@/lib/delivery";
-import { addSpecialDate } from "@/lib/customers";
+import { abrirTarjeta } from "@/lib/tarjeta-pedido";
 import { notifyDispatchTeam } from "@/lib/notify";
 import { scheduleOrderSync } from "@/lib/notion-sync";
+import { limaDate } from "@/lib/taller-horas";
 import { llevaOtroRegalo, precioEnPedido } from "@/lib/precio-peluche";
 
 type OrderRequestBody = {
@@ -23,11 +24,6 @@ type OrderRequestBody = {
   note?: string;
   giftMessage?: string;
   paymentMethod: Order["paymentMethod"];
-  specialDate?: {
-    personName: string;
-    relationship: string;
-    monthDay: string;
-  };
 };
 
 export async function POST(request: NextRequest) {
@@ -94,7 +90,7 @@ export async function POST(request: NextRequest) {
     isSurprise: body.isSurprise,
     deliveryTiming,
     deliveryDate:
-      deliveryTiming === "scheduled" ? body.deliveryDate! : new Date().toISOString().slice(0, 10),
+      deliveryTiming === "scheduled" ? body.deliveryDate! : limaDate(),
     deliverySlot:
       deliveryTiming === "scheduled"
         ? body.deliverySlot!
@@ -107,19 +103,11 @@ export async function POST(request: NextRequest) {
     paymentStatus: "por_verificar",
   });
 
-  if (body.specialDate?.personName && body.specialDate?.monthDay) {
-    await addSpecialDate({
-      customerName: body.customerName,
-      customerPhone: body.customerPhone,
-      personName: body.specialDate.personName,
-      relationship: body.specialDate.relationship,
-      monthDay: body.specialDate.monthDay.slice(5), // keep MM-DD only
-    });
-  }
-
   // El pedido ya está guardado: un fallo al avisar al equipo no debe hacer que el cliente reintente.
   await notifyDispatchTeam(order).catch((err) => console.error("notifyDispatchTeam", err));
   scheduleOrderSync(order.id);
 
-  return NextResponse.json({ order });
+  // Solo para el pedido recién hecho: con este código el cliente ve su tarjeta y anota el cumpleaños.
+  const tarjeta = await abrirTarjeta(order.id).then((t) => t?.code ?? null, () => null);
+  return NextResponse.json({ order, tarjeta });
 }

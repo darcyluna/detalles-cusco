@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import PanelBar from "@/components/PanelBar";
 
 export const metadata: Metadata = {
   title: "Panel interno",
@@ -21,9 +22,10 @@ const hideStorefrontChrome = `
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div data-admin-shell className="min-h-screen bg-brand-neutral/60">
+    <div data-admin-shell className="min-h-screen bg-brand-neutral/60 pb-24">
       <style>{hideStorefrontChrome}</style>
       {children}
+      <PanelBar role="darcy" />
     </div>
   );
 }

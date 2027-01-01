@@ -464,16 +464,11 @@ export function AttentionCard({ m }: { m: DashboardMetrics }) {
       tone: "sun" as const,
       label: (
         <>
-          {d.days === 0 ? "Hoy" : d.days === 1 ? "Mañana" : `En ${d.days} días`}: {d.relationship} de <b>{d.personName}</b>{" "}
+          {d.days === 0 ? "Hoy" : d.days === 1 ? "Mañana" : `En ${d.days} días`}: cumpleaños o fecha de <b>{d.personName}</b>{" "}
           ({formatMonthDay(d.monthDay)}) · cliente {d.customerName}
         </>
       ),
-      href: waLink(
-        d.customerPhone,
-        `Hola ${d.customerName} 🌸 Te escribimos de Detalles Cusco para recordarte que ${
-          d.days === 0 ? "¡hoy es" : "se acerca"
-        } el ${d.relationship === "cumpleaños" ? "cumpleaños" : "día especial"} de ${d.personName}. ¿Quieres que te ayudemos a sorprender con flores o un detalle? 🎁`
-      ),
+      href: "#recordatorios",
     })),
   ];
   const dot = { coral: "bg-brand-coral", sun: "bg-brand-sun", sky: "bg-brand-sky" };

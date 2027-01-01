@@ -12,7 +12,12 @@ import OrdersKanban from "@/components/admin/OrdersKanban";
 import CustomersPanel from "@/components/admin/CustomersPanel";
 import RemindersPanel from "@/components/admin/RemindersPanel";
 import DraggableDashboard from "@/components/admin/DraggableDashboard";
-import { computeDashboardMetrics, cuscoDateKey } from "@/lib/admin-metrics";
+import { computeDashboardMetrics, cuscoDateKey, daysUntilMonthDay } from "@/lib/admin-metrics";
+import { DIAS_AVISO, prepararAvisos } from "@/lib/aviso-cumple";
+import { getAllPublishedProducts } from "@/lib/catalog";
+import { listarIdeas } from "@/lib/ideas";
+import { ultimasGracias } from "@/lib/tarjeta-pedido";
+import IdeasDeHoy from "@/components/admin/IdeasDeHoy";
 import { FechaPanel } from "@/components/admin/FechaPanel";
 import {
   KpiRow,
@@ -50,13 +55,24 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: 
   // Mediodía de Lima de ese día (o ahora mismo si es hoy).
   const now = esHoy ? new Date() : new Date(`${fecha}T17:00:00Z`);
 
-  const [orders, specialDates, customers, caja, decisiones] = await Promise.all([
+  const [orders, specialDates, customers, caja, decisiones, productos, gracias, ideas] = await Promise.all([
     listOrders(),
     listSpecialDates(),
     listCustomers(),
     getCajaVentas(now),
     getDecisiones(now),
+    getAllPublishedProducts(),
+    ultimasGracias(),
+    listarIdeas(),
   ]);
+  // Los avisos siempre cuentan desde hoy, aunque el panel muestre otra fecha.
+  const avisos = prepararAvisos(
+    specialDates
+      .map((d) => ({ ...d, days: daysUntilMonthDay(d.monthDay, hoyKey) }))
+      .filter((d) => d.days <= 30)
+      .sort((a, b) => a.days - b.days),
+    productos
+  );
 
   const sortedOrders = [...orders].reverse();
   const m = computeDashboardMetrics(orders, customers, specialDates, now);
@@ -82,14 +98,11 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: 
             </h1>
           </div>
           <nav className="flex flex-wrap items-center gap-1">
-            <Link href="/taller" className={navLink}>Taller y reparto</Link>
             <a href="#mapa" className={navLink}>Mapa</a>
             <a href="#pedidos" className={navLink}>Pedidos</a>
-            <a href="#clientes" className={navLink}>Clientes</a>
             <Link href="/admin/conversations" className={navLink}>Conversaciones</Link>
             <Link href="/admin/products" className={navLink}>Catálogo</Link>
             <Link href="/admin/reclamos" className={navLink}>Reclamos</Link>
-            <Link href="/admin/qr-video" className={navLink}>Tarjetas con video</Link>
             <LogoutButton />
           </nav>
         </div>
@@ -97,6 +110,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: 
 
       <div className="mx-auto max-w-[1400px] min-w-0 space-y-4 overflow-x-hidden px-4 py-5">
         <FechaPanel fecha={fecha} hoy={hoyKey} />
+        {esHoy && <IdeasDeHoy ideas={ideas} hoy={hoyKey} avisos={avisos.filter((d) => d.days <= DIAS_AVISO).length} />}
         <DecisionesRow d={decisiones} caja={caja} esHoy={esHoy} />
         <KpiRow m={m} caja={caja} orders={orders} customers={customers} />
 
@@ -149,10 +163,10 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ fecha?: 
             },
             {
               id: "recordatorios",
-              title: "Recordatorios de fechas especiales",
+              title: "Cumpleaños y gracias",
               emoji: "🎂",
               accent: "coral",
-              node: <RemindersPanel specialDates={specialDates} />,
+              node: <RemindersPanel avisos={avisos} gracias={gracias} />,
             },
           ]}
         />

@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkDerivedAdminKey } from "@/lib/admin-auth";
 import { PROPOSITO_CLAVE, crearTarjeta, normalizarClave } from "@/lib/tarjeta-video";
+import { getTallerRole } from "@/lib/taller-auth";
 import { idVideoYoutube } from "@/lib/youtube-qr";
 import { SITE_URL } from "@/lib/site";
 
 /**
  * Crea una tarjeta con video para el generador de tarjetas (un HTML que darcy abre desde su PC,
  * por eso el navegador manda Origin: null). Pide la clave del generador que se ve en /admin/qr-video.
+ * El generador de la web (/taller/tarjetas) entra con la sesión del equipo, sin clave.
  * POST {"video":"https://youtu.be/ID","clave":"150398","pista":"Tu cumpleaños"}
  *   → {"url":"https://detallescusco.com/v/<id>","vence":null} (no vencen)
  */
@@ -26,7 +28,7 @@ export function OPTIONS() {
 export async function POST(request: NextRequest) {
   const auth = request.headers.get("authorization") ?? "";
   const llave = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!checkDerivedAdminKey(PROPOSITO_CLAVE, llave)) {
+  if (!checkDerivedAdminKey(PROPOSITO_CLAVE, llave) && !(await getTallerRole())) {
     return json({ error: "Clave del generador incorrecta. Cópiala de nuevo desde el panel (/admin/qr-video)." }, 401);
   }
 

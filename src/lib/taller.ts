@@ -3,6 +3,7 @@ import { query } from "@/lib/db";
 import { getAllPublishedProducts } from "@/lib/catalog";
 import { ensureOrderExtraColumns, getOrder, listOrders, updateOrderStatus, type Order } from "@/lib/orders";
 import { agreedFromOrder, limaDate, limaInstant, limaTime } from "@/lib/taller-horas";
+import { recorridos, tarjetasPorPedido, type Recorrido, type TarjetaResumen } from "@/lib/tarjeta-pedido";
 import type { TallerRole } from "@/lib/taller-auth";
 
 /**
@@ -71,6 +72,12 @@ export type TallerOrder = {
   deliveredAt: string | null;
   deliveryPhotoId: string | null;
   cancelled: boolean;
+  /** Tarjeta del cliente, si ya se le dio su código de compra. */
+  card: TarjetaResumen | null;
+  /** Mensajes del recorrido que ya se mandaron al cliente. */
+  sent: string[];
+  /** El cliente ya dejó una fecha para recordar. */
+  hasDate: boolean;
   /** Datos que faltan para poder mandarlo con el motorizado. */
   missing: string[];
 };
@@ -123,7 +130,9 @@ function toTallerOrder(
   order: Order,
   d: DispatchRow | undefined,
   photos: PhotoRow[],
-  images: Map<string, string>
+  images: Map<string, string>,
+  card: TarjetaResumen | undefined,
+  path: Recorrido | undefined
 ): TallerOrder {
   const agreed = d?.agreed_at ?? agreedFromOrder(order);
   const isPickup = order.zone === PICKUP_ZONE;
@@ -184,6 +193,9 @@ function toTallerOrder(
     deliveredAt: iso(d?.delivered_at),
     deliveryPhotoId: latest("entrega")?.id ?? null,
     cancelled: order.status === "cancelado",
+    card: card ?? null,
+    sent: path?.sent ?? [],
+    hasDate: path?.hasDate ?? false,
     missing,
   };
 }
@@ -191,11 +203,13 @@ function toTallerOrder(
 /** Pedidos abiertos y los entregados desde el taller en los últimos 60 días. */
 export async function listTallerOrders(): Promise<TallerOrder[]> {
   await ensureTallerTables();
-  const [orders, dispatch, photos, products] = await Promise.all([
+  const [orders, dispatch, photos, products, cards, paths] = await Promise.all([
     listOrders(),
     query<DispatchRow>("SELECT * FROM order_dispatch"),
     query<PhotoRow>("SELECT id, order_id, kind, created_at FROM order_photos ORDER BY created_at"),
     getAllPublishedProducts(),
+    tarjetasPorPedido(),
+    recorridos(),
   ]);
   const byOrder = new Map(dispatch.map((d) => [d.order_id, d]));
   const images = new Map(products.flatMap((p) => (p.image ? [[p.slug, p.image] as const] : [])));
@@ -208,7 +222,7 @@ export async function listTallerOrders(): Promise<TallerOrder[]> {
       const delivered = byOrder.get(o.id)?.delivered_at;
       return Boolean(delivered && new Date(delivered).getTime() > since);
     })
-    .map((o) => toTallerOrder(o, byOrder.get(o.id), photos.filter((p) => p.order_id === o.id), images))
+    .map((o) => toTallerOrder(o, byOrder.get(o.id), photos.filter((p) => p.order_id === o.id), images, cards.get(o.id), paths.get(o.id)))
     .sort((a, b) => (a.agreedAt ?? "9999").localeCompare(b.agreedAt ?? "9999"));
 }
 
@@ -216,13 +230,15 @@ export async function getTallerOrder(id: string): Promise<TallerOrder | undefine
   await ensureTallerTables();
   const order = await getOrder(id);
   if (!order) return undefined;
-  const [[dispatch], photos, products] = await Promise.all([
+  const [[dispatch], photos, products, cards, paths] = await Promise.all([
     query<DispatchRow>("SELECT * FROM order_dispatch WHERE order_id = $1", [id]),
     query<PhotoRow>("SELECT id, order_id, kind, created_at FROM order_photos WHERE order_id = $1 ORDER BY created_at", [id]),
     getAllPublishedProducts(),
+    tarjetasPorPedido([id]),
+    recorridos([id]),
   ]);
   const images = new Map(products.flatMap((p) => (p.image ? [[p.slug, p.image] as const] : [])));
-  return toTallerOrder(order, dispatch, photos, images);
+  return toTallerOrder(order, dispatch, photos, images, cards.get(id), paths.get(id));
 }
 
 export async function getOrderIdByCourierToken(token: string): Promise<string | undefined> {

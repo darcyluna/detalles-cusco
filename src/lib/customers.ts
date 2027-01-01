@@ -10,6 +10,8 @@ export type SpecialDate = {
   /** MM-DD, year-independent so it repeats every year. */
   monthDay: string;
   createdAt: string;
+  /** Flor favorita de esa persona (id de src/lib/flores.ts), si la eligió al escanear su tarjeta. */
+  flower?: string;
 };
 
 export type CustomerSource = "pedido" | "fecha_especial" | "whatsapp_agent" | "promocion" | "manual";
@@ -34,6 +36,7 @@ type SpecialDateRow = {
   relationship: string;
   month_day: string;
   created_at: string;
+  flower?: string | null;
 };
 
 type CustomerRow = {
@@ -57,6 +60,7 @@ function mapSpecialDate(row: SpecialDateRow): SpecialDate {
     relationship: row.relationship,
     monthDay: row.month_day,
     createdAt: new Date(row.created_at).toISOString(),
+    flower: row.flower ?? undefined,
   };
 }
 
@@ -74,6 +78,22 @@ function mapCustomer(row: CustomerRow): Customer {
   };
 }
 
+let columnasListas: Promise<unknown> | null = null;
+
+/** Columnas de las fechas que llegan desde la tarjeta de un pedido: de qué pedido son, la flor y cuándo dio su sí. */
+export function ensureSpecialDateColumns() {
+  columnasListas ??= query(
+    `ALTER TABLE special_dates
+       ADD COLUMN IF NOT EXISTS order_id TEXT,
+       ADD COLUMN IF NOT EXISTS flower TEXT,
+       ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ`
+  ).catch((err) => {
+    columnasListas = null;
+    throw err;
+  });
+  return columnasListas;
+}
+
 export async function addSpecialDate(
   input: Omit<SpecialDate, "id" | "createdAt">
 ): Promise<SpecialDate> {
@@ -88,6 +108,7 @@ export async function addSpecialDate(
 }
 
 export async function listSpecialDates(): Promise<SpecialDate[]> {
+  await ensureSpecialDateColumns();
   const rows = await query<SpecialDateRow>("SELECT * FROM special_dates ORDER BY created_at");
   return rows.map(mapSpecialDate);
 }
@@ -96,7 +117,7 @@ export async function listSpecialDates(): Promise<SpecialDate[]> {
  * Special dates occurring within `daysAhead` days from today, ignoring
  * year. Used by the reminder job to know who to notify.
  */
-export async function getUpcomingSpecialDates(daysAhead = 3): Promise<SpecialDate[]> {
+export async function getUpcomingSpecialDates(daysAhead = 2): Promise<SpecialDate[]> {
   const all = await listSpecialDates();
   const today = new Date();
   return all.filter((entry) => {

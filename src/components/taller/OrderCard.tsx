@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { TallerOrder } from "@/lib/taller";
 import type { TallerRole } from "@/lib/taller-auth";
+import CardSection from "./CardSection";
+import NextMessage from "./NextMessage";
 import PhotoButton from "./PhotoButton";
 import { dayKey, dayLabel, hour, input, label, link, mapsUrl, primary, send, sendJson, soft, soles, teal } from "./ui";
 
@@ -116,6 +118,7 @@ export default function OrderCard({
         <p className="whitespace-pre-line break-words">
           Dedicatoria: {o.giftMessage ? `“${o.giftMessage}”` : <span className="font-medium text-[#7a4f00]">sin anotar</span>}
         </p>
+        <CardSection order={o} onChanged={onChanged} />
         {o.note && <p className="whitespace-pre-line break-words">Nota: {o.note}</p>}
         <details>
           <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-brand-teal">Ver más datos</summary>
@@ -234,6 +237,7 @@ export default function OrderCard({
           <p className="text-sm">Se entregó sin foto.</p>
         )
       )}
+      <NextMessage order={o} onChanged={onChanged} />
       {error && <p role="alert" className="text-sm font-medium text-brand-coral-dark">{error}</p>}
     </article>
   );
