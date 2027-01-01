@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Zoe en el celular</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#17473c">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#17473c;color:#fff;font:17px/1.4 system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#zoe{position:fixed;top:calc(env(safe-area-inset-top) + 64px);right:12px;width:38vw;max-width:220px;border-radius:16px;overflow:hidden;background:#17473c;box-shadow:0 4px 18px #0006;transition:width .25s}
+#zoe.g{width:56vw;max-width:330px}
+#zoe div{position:relative;aspect-ratio:540/588}#zoe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hab{opacity:0;transition:opacity .18s}#hab.on{opacity:1}
+#zoe p{margin:0;padding:5px 4px 7px;text-align:center;font-weight:800;line-height:1.1;font-size:clamp(13px,3.9vw,20px)}
+#pan{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;overscroll-behavior:contain;background:#17473cf5;border-radius:20px 20px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);transform:translateY(105%);visibility:hidden;transition:transform .2s,visibility .2s}
+#pan.on{transform:none;visibility:visible}
+h2{font-size:16px;margin:12px 0 6px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;background:#fbf6ec;color:#17473c;min-height:50px;padding:10px 12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fila{display:flex;gap:8px;position:sticky;top:-12px;background:#17473c;padding:8px 0;z-index:1}.fila button{flex:1}
+#callar{background:#ffd9d4;color:#7d1420}
+#asa{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 84px);background:none;border-radius:0}
+#asa::after{content:"";position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);width:54px;height:5px;margin-left:-27px;border-radius:9px;background:#fff9}
+#ini{position:fixed;inset:0;background:#17473c;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:28px;text-align:center}
+#ini h1{font-size:30px;line-height:1.1;margin:0}#ini button{min-height:64px;font-size:21px}#ini p{margin:0}
+#av{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 10px);background:#7d1420;border-radius:12px;padding:10px 14px}
+[hidden]{display:none!important}
+</style></head><body>
+<video id="cam" playsinline muted autoplay></video>
+<div id="zoe"><div><video id="esp" playsinline muted loop preload="auto" src="v/espera.mp4"></video><video id="hab" playsinline preload="auto"></video></div><p>Zoe · Personaje<br>hecho con IA</p></div>
+<button id="asa" aria-label="Abrir las frases de Zoe"></button>
+<section id="pan" aria-label="Frases de Zoe"><div class="fila"><button id="callar">Callar</button><button id="tam">Zoe más grande</button><button id="cer">Cerrar</button></div><h2>Saludar</h2><div class="g2"><button data-i="s1">Bienvenida</button><button data-i="s2">Recién llegan</button><button data-i="s3">Buenas noches</button><button data-i="s4">¿De dónde nos ven?</button></div><h2>Ramos</h2><div class="g2"><button data-i="p1">Girasol Enamora</button><button data-i="p2">Rosas y Girasol</button><button data-i="p3">Girasol Mariposa</button><button data-i="p4">Jardín Rosado</button><button data-i="p5">20 Rosas Rojas</button><button data-i="p6">Pingüino Enamorado</button></div><h2>Responder</h2><div class="g2"><button data-i="q2">Delivery por zonas</button><button data-i="q3">¿En cuánto llega?</button><button data-i="q4">¿Cómo pago?</button><button data-i="q5">¿Dónde están?</button><button data-i="q7">Dedicatoria</button></div><h2>Cerrar</h2><div class="g2"><button data-i="c1">¿Cuál te gustó?</button><button data-i="c2">Cómo pedir</button><button data-i="c5">Gracias por comentar</button><button data-i="c6">Síguenos</button><button data-i="c7">Despedida</button></div></section>
+<div id="av" role="status" hidden></div>
+<main id="ini"><h1>Zoe en tu celular</h1><p>Se verá tu cámara trasera con Zoe en la esquina.</p><button id="go">Empezar</button><p>Para que Zoe hable, toca la parte de abajo de la pantalla y elige una frase. El panel se esconde solo.</p></main>
+<script>
+const $=i=>document.getElementById(i),cam=$('cam'),esp=$('esp'),hab=$('hab');let cs=null,wl=null,act=false,av;
+function aviso(t,fijo){$('av').textContent=t;$('av').hidden=!t;clearTimeout(av);if(t&&!fijo)av=setTimeout(()=>$('av').hidden=true,5000)}
+async function camara(){
+ if(cs&&cs.getVideoTracks().some(t=>t.readyState=='live'&&!t.muted)){cam.play().catch(()=>{});return}
+ if(cs)cs.getTracks().forEach(t=>t.stop());
+ try{cs=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});cam.srcObject=cs;await cam.play().catch(()=>{});aviso('')}
+ catch(e){cs=null;aviso(e.name=='NotAllowedError'?'Falta el permiso de la cámara. Permítelo en los ajustes de esta página y vuelve a abrirla.':'No se pudo abrir la cámara. Cierra otras aplicaciones que la usen y vuelve aquí.',true)}}
+async function despierta(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+$('go').onclick=()=>{act=true;$('ini').hidden=true;esp.play().catch(()=>{});
+ // este toque deja permitido el sonido del video que habla
+ hab.src='v/s2.mp4';hab.muted=true;hab.play().then(()=>{hab.pause();hab.muted=false}).catch(()=>{hab.muted=false});camara();despierta()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&act){camara();despierta();esp.play().catch(()=>{})}});
+function di(id){hab.pause();hab.classList.remove('on');hab.muted=false;hab.src='v/'+id+'.mp4';$('pan').classList.remove('on');
+ hab.play().catch(e=>{if(e.name!='AbortError')aviso('Esa frase no se pudo abrir. Revisa el internet y tócala otra vez.')})}
+hab.onplaying=()=>{if(act&&!hab.muted)hab.classList.add('on')};hab.onended=()=>hab.classList.remove('on');
+$('callar').onclick=()=>{hab.pause();hab.classList.remove('on');$('pan').classList.remove('on')};
+$('cer').onclick=()=>$('pan').classList.remove('on');$('asa').onclick=()=>$('pan').classList.add('on');
+$('tam').onclick=()=>{$('tam').textContent=$('zoe').classList.toggle('g')?'Zoe más pequeña':'Zoe más grande'};
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>di(b.dataset.i));
+cam.onclick=()=>$('pan').classList.remove('on');
+// trae las frases por adelantado para que salgan rápido aunque el internet sea lento
+addEventListener('load',async()=>{for(const b of document.querySelectorAll('[data-i]'))try{await(await fetch('v/'+b.dataset.i+'.mp4')).blob()}catch(e){}});
+</script></body></html>
