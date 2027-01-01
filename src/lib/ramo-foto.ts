@@ -12,3 +12,9 @@ export function guardarFoto(slug: string, url: string) {
 export function leerFoto(slug: string): string | undefined {
   try { return localStorage.getItem(CLAVE + slug) ?? undefined; } catch { return undefined; }
 }
+
+/** Dedicatoria escrita en el simulador: pasa sola a la página de pago. No viaja en el enlace del ramo. */
+const DEDICATORIA = "detalles-cusco-dedicatoria";
+export const MAX_DEDICATORIA = 160;
+export function guardarDedicatoria(t: string) { try { if (t.trim()) localStorage.setItem(DEDICATORIA, t); else localStorage.removeItem(DEDICATORIA); } catch {} }
+export function leerDedicatoria(): string { try { return (localStorage.getItem(DEDICATORIA) ?? "").slice(0, MAX_DEDICATORIA); } catch { return ""; } }

@@ -74,16 +74,16 @@ function rosa(m: Malla, N: number, R: number, alto: number, abre: number, nu = 9
     const t = k / (N - 1), a0 = k * 2.39996 + (r() - 0.5) * 0.35;
     const ancho = mix(2.5, 0.86, Math.pow(t, 0.55)), Rm = R * mix(0.07, 0.8, Math.pow(t, 0.8));
     const H = alto * mix(1, 0.7, t * t) * mix(0.94, 1.06, r()), riza = abre * suave(0.3, 1, t) * mix(0.75, 1.25, r());
-    const f1 = r() * 6, f2 = mix(0.5, 1.4, r()), y0 = -alto * 0.02 * t;
+    const f1 = r() * 6, f2 = mix(0.5, 1.4, r()), pico = mix(-0.05, 0.08, r()), vence = t > 0.7 && r() > 0.62 ? 0.5 : 0, y0 = -alto * 0.02 * t;
     m.superficie(nu, nv, (uu, v) => {
       const u = uu * 2 - 1, au = Math.abs(u);
-      const punta = 1 - 0.24 * Math.pow(au, 2.6) + 0.05 * suave(0.35, 0, au) * t;
+      const punta = 1 - 0.22 * Math.pow(au, 3) + pico * suave(0.3, 0, au) * t + 0.018 * t * Math.sin(u * 7 * f2 + f1 * 2);
       const w = v * punta;
       const bulto = 0.22 + 0.78 * Math.sin(clamp(w / 0.62) * Math.PI * 0.5);
       let rad = Rm * bulto * (1 - 0.3 * (1 - t) * w * w);
       const c = suave(0.58, 1, w + 0.07 * au * t);
       rad += riza * R * 0.25 * c * c * (1 + 0.6 * au);
-      const y = y0 + H * w - riza * alto * 0.2 * c * c * c * (1 + 0.7 * au * au);
+      const y = y0 + H * w - (riza * 0.2 + vence * 0.22) * alto * c * c * c * (1 + 0.7 * au * au);
       // los pétalos se montan uno sobre otro, no atraviesan
       rad += R * 0.045 * u * (0.3 + 0.7 * t) + R * 0.022 * t * Math.sin(u * 4 * f2 + f1) * w;
       const a = a0 + u * ancho * (0.42 + 0.58 * suave(0, 0.5, w));
@@ -121,8 +121,8 @@ function petalo(m: Malla, o: { a: number; r0: number; L: number; W: number; elev
   }, o.color);
 }
 
-function girasol(): { fijo: Malla } {
-  const m = new Malla(), r = azar(11);
+function girasol(va = 0): { fijo: Malla } {
+  const m = new Malla(), r = azar(11 + va * 13);
   const base = lin("#e58200"), med = lin("#ffba00"), punta = lin("#ffd012");
   for (const [n, L, el, y] of [[17, 0.36, 0.1, -0.02], [18, 0.35, 0.3, 0.0], [14, 0.29, 0.52, 0.02]] as const)
     for (let k = 0; k < n; k++) {
@@ -182,8 +182,8 @@ function astromelia() {
   return { tinte: t, fijo: m };
 }
 
-function clavel() {
-  const t = new Malla(), m = new Malla(), r = azar(21);
+function clavel(va = 0) {
+  const t = new Malla(), m = new Malla(), r = azar(21 + va * 8);
   const N = 30;
   for (let k = 0; k < N; k++) {
     const q = k / (N - 1), a0 = k * 2.39996, f = r() * 6, L = mix(0.24, 0.27, q), lean = mix(0.12, 1.25, q), W = mix(0.35, 0.55, q);
@@ -279,10 +279,14 @@ export type Piezas = { tinte?: THREE.BufferGeometry; fijo?: THREE.BufferGeometry
 /** Radio que ocupa cada flor dentro del ramo. */
 export const RADIO: Record<Forma, number> = { rosa: 0.35, eterna: 0.33, girasol: 0.55, lirio: 0.56, astromelia: 0.33, clavel: 0.27, margarita: 0.4, minirosa: 0.33, nube: 0.33, statice: 0.32 };
 
-export function crearFlor(f: Forma): Piezas {
-  if (f === "rosa") { const t = new Malla(), m = new Malla(); rosa(t, 26, 0.36, 0.5, 1, 11, 11); caliz(m, 0.3); tallo(m); return { tinte: t.geometria(), fijo: m.geometria() }; }
+/** Cuántas figuras distintas hay de cada flor, para que no salgan todas iguales. */
+export const VARIANTES: Partial<Record<Forma, number>> = { rosa: 4, eterna: 2, girasol: 3, clavel: 2 };
+
+export function crearFlor(f: Forma, va = 0): Piezas {
+  if (f === "rosa") { const t = new Malla(), m = new Malla(); const [N, R, H, abre] = [[26, 0.36, 0.5, 1], [23, 0.335, 0.53, 0.66], [29, 0.375, 0.47, 1.22], [25, 0.35, 0.51, 0.86]][va % 4];
+    rosa(t, N, R, H, abre, 14, 12, 3 + va * 17); caliz(m, 0.3); tallo(m); return { tinte: t.geometria(), fijo: m.geometria() }; }
   // la eterna es de cinta satinada: menos pétalos, más gruesos y parejos
-  if (f === "eterna") { const t = new Malla(), m = new Malla(); rosa(t, 17, 0.33, 0.42, 0.75, 8, 7, 14); caliz(m, 0.24); tallo(m); return { tinte: t.geometria(), fijo: m.geometria() }; }
-  const o: { tinte?: Malla; fijo?: Malla } = { girasol, lirio, astromelia, clavel, margarita, minirosa, nube, statice }[f]();
+  if (f === "eterna") { const t = new Malla(), m = new Malla(); rosa(t, 17, 0.33, 0.42, 0.75 + va * 0.2, 10, 8, 14 + va * 9); caliz(m, 0.24); tallo(m); return { tinte: t.geometria(), fijo: m.geometria() }; }
+  const o: { tinte?: Malla; fijo?: Malla } = { girasol, lirio, astromelia, clavel, margarita, minirosa, nube, statice }[f](va);
   return { tinte: o.tinte?.geometria(), fijo: o.fijo?.geometria() };
 }
