@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
+import { SV_DIAS, SV_FRANJAS, SV_MARCA, esDiaSanValentin } from "@/lib/san-valentin";
 import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
 import { limaDate } from "@/lib/taller-horas";
@@ -50,6 +51,8 @@ export default function CheckoutPage() {
   const [deliveryDate, setDeliveryDate] = useState("");
   const [minDate, setMinDate] = useState("");
   const [deliverySlot, setDeliverySlot] = useState("");
+  // Reserva de San Valentín: llega desde /san-valentin (marca en sessionStorage).
+  const [reservaSV, setReservaSV] = useState(false);
   const [giftMessage, setGiftMessage] = useState("");
 
   const [hecho, setHecho] = useState<{ whatsapp: string; tarjeta: string | null } | null>(null);
@@ -64,6 +67,13 @@ export default function CheckoutPage() {
     // dedicatoria que ya escribió al armar su ramo en 3D
     setGiftMessage((actual) => actual || leerDedicatoria());
     setDeliveryDate((current) => current || today);
+    try {
+      if (sessionStorage.getItem(SV_MARCA)) {
+        setReservaSV(true);
+        setDeliveryTiming("scheduled");
+        setDeliveryDate(SV_DIAS[2].fecha);
+      }
+    } catch {}
   }, []);
   const [note, setNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("yape_plin");
@@ -278,6 +288,53 @@ export default function CheckoutPage() {
           <section>
             <h2 className="font-display text-lg text-brand-teal mb-3">Entrega</h2>
 
+            {reservaSV ? (
+              <div className="mb-3 rounded-md bg-brand-coral/10 p-3">
+                <p className="text-sm font-semibold text-brand-coral-dark">❤️ Reserva de San Valentín</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <select
+                    id="co-fecha"
+                    className="rounded-md border border-brand-teal-light bg-white px-3 py-2.5 text-sm"
+                    value={deliveryDate}
+                    onChange={(e) => setDeliveryDate(e.target.value)}
+                  >
+                    {SV_DIAS.map((d) => (
+                      <option key={d.fecha} value={d.fecha}>
+                        {d.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    id="co-horario"
+                    className="rounded-md border border-brand-teal-light bg-white px-3 py-2.5 text-sm"
+                    value={deliverySlot}
+                    onChange={(e) => setDeliverySlot(e.target.value)}
+                  >
+                    <option value="">Horario de entrega *</option>
+                    {SV_FRANJAS.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  className="mt-2 text-xs text-foreground/60 underline"
+                  onClick={() => {
+                    try {
+                      sessionStorage.removeItem(SV_MARCA);
+                    } catch {}
+                    setReservaSV(false);
+                    setDeliverySlot("");
+                    setDeliveryDate(minDate);
+                  }}
+                >
+                  No es para San Valentín
+                </button>
+              </div>
+            ) : (
+            <>
             <div className="mb-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -327,13 +384,15 @@ export default function CheckoutPage() {
                   required
                 >
                   <option value="">Horario de entrega *</option>
-                  {DELIVERY_TIME_WINDOWS.map((w) => (
+                  {(esDiaSanValentin(deliveryDate) ? SV_FRANJAS : DELIVERY_TIME_WINDOWS).map((w) => (
                     <option key={w} value={w}>
                       {w}
                     </option>
                   ))}
                 </select>
               </div>
+            )}
+            </>
             )}
 
             <label className="mb-3 flex items-center gap-2 text-sm text-foreground/70">
