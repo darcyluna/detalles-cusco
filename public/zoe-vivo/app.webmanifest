@@ -1,0 +1,1 @@
+{"name": "Zoe en vivo", "short_name": "Zoe en vivo", "lang": "es", "start_url": "index.html", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "any", "background_color": "#000000", "theme_color": "#000000", "icons": [{"src": "icono.png", "sizes": "512x512", "type": "image/png"}]}
