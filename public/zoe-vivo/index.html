@@ -10,13 +10,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font:1
 #zoe{position:fixed;top:calc(env(safe-area-inset-top) + 64px);right:12px;width:42vw;max-width:240px;border-radius:16px;overflow:hidden;background:#17473c;box-shadow:0 4px 18px #0006;transition:width .25s}
 #zoe.g{width:56vw;max-width:330px}
 #zoe div{position:relative;aspect-ratio:4/5}#zoe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#hab,#mue{opacity:0;transition:opacity .15s}#hab.on,#mue.on{opacity:1}
+#hab,#mue,#asi{opacity:0;transition:opacity .15s}#asi{transition-duration:.3s}#hab.on,#mue.on,#asi.on{opacity:1}
 #zoe p{margin:0;padding:5px 4px 7px;text-align:center;font-weight:800;line-height:1.1;font-size:clamp(13px,3.9vw,20px)}
 #pan{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;overscroll-behavior:contain;background:#000000e6;border-radius:20px 20px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);transform:translateY(105%);visibility:hidden;transition:transform .2s,visibility .2s}
 #pan.on{transform:none;visibility:visible}
 h2{font-size:16px;margin:12px 0 6px}
 button{font:inherit;font-weight:700;border:0;border-radius:14px;background:#fbf6ec;color:#17473c;min-height:50px;padding:10px 12px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}[aria-pressed=true]{background:#ffce4a}
 .fila{display:flex;gap:8px;position:sticky;top:-12px;background:#000;padding:8px 0;z-index:1}.fila button{flex:1}
 #callar{background:#ffd9d4;color:#7d1420}
 #asa{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 84px);background:none;border-radius:0}
@@ -30,11 +31,11 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;background:#fbf6
 [hidden]{display:none!important}
 </style></head><body>
 <video id="cam" playsinline muted autoplay></video>
-<div id="zoe"><div><video id="esp" playsinline muted loop preload="auto" src="m/espera.mp4"></video><video id="mue" playsinline muted loop preload="auto" src="m/habla.mp4"></video><video id="hab" playsinline preload="auto"></video></div><p>Zoe · Personaje<br>hecho con IA</p></div>
+<div id="zoe"><div><video id="esp" playsinline muted loop preload="auto" src="m/espera2.mp4"></video><video id="asi" playsinline muted loop preload="auto" src="m/oye.mp4"></video><video id="mue" playsinline muted loop preload="auto" src="m/habla.mp4"></video><video id="hab" playsinline preload="auto"></video></div><p>Zoe · Personaje<br>hecho con IA</p></div>
 <button id="asa" aria-label="Abrir las frases de Zoe"></button>
-<section id="pan" aria-label="Frases de Zoe"><div class="fila"><button id="callar">Callar</button><button id="tam">Zoe más grande</button><button id="cer">Cerrar</button></div><h2>Mover la boca con tu voz</h2><button id="boca" style="width:100%">Apagado: toca para activar</button><h2>Saludar</h2><div class="g2"><button data-i="s1">Bienvenida</button><button data-i="s2">Recién llegan</button><button data-i="s3">Buenas noches</button><button data-i="s4">¿De dónde nos ven?</button><button data-i="s5">¿Para quién es?</button></div><h2>Ramos</h2><div class="g2"><button data-i="p1">Girasol Enamora</button><button data-i="p2">Rosas y Girasol</button><button data-i="p3">Girasol Mariposa</button><button data-i="p4">Jardín Rosado</button><button data-i="p5">20 Rosas Rojas</button><button data-i="p6">Pingüino Enamorado</button><button data-i="p7">Míralo de cerca</button><button data-i="p8">Vamos con otro</button></div><h2>Responder</h2><div class="g2"><button data-i="q1">Precio sin delivery</button><button data-i="q2">Delivery por zonas</button><button data-i="q3">¿En cuánto llega?</button><button data-i="q4">¿Cómo pago?</button><button data-i="q5">¿Dónde están?</button><button data-i="q6">Horario</button><button data-i="q7">Dedicatoria</button><button data-i="q8">Pedir desde lejos</button><button data-i="q9">Peluche adicional</button><button data-i="q10">¿Son naturales?</button><button data-i="q11">Un momento</button><button data-i="q12">Sí</button><button data-i="q13">Ese no lo tenemos</button></div><h2>Cerrar</h2><div class="g2"><button data-i="c1">¿Cuál te gustó?</button><button data-i="c2">Cómo pedir</button><button data-i="c3">¿Para qué día?</button><button data-i="c4">Gracias por tu pedido</button><button data-i="c5">Gracias por comentar</button><button data-i="c6">Síguenos</button><button data-i="c7">Despedida</button></div><h2>Cámara</h2><div class="g2"><button id="gira">Girar la cámara</button></div></section>
+<section id="pan" aria-label="Frases de Zoe"><div class="fila"><button id="callar">Callar</button><button id="tam">Zoe más grande</button><button id="cer">Cerrar</button></div><h2>Emociones</h2><div class="g2"><button data-i="e1 e1b">😄 Alegría</button><button data-i="e2 e2b">😂 Risa</button><button data-i="e3 e3b">😮 Sorpresa</button><button data-i="e4 e4b">🥰 Ternura</button><button data-i="e5 e5b">🙏 Gracias</button></div><h2>Cuando tú hablas, Zoe…</h2><div class="g3" id="modo"><button data-m="boca">Mueve la boca</button><button data-m="oye">Escucha y asiente</button><button data-m="" aria-pressed="true">Nada</button></div><h2>Saludar</h2><div class="g2"><button data-i="s1">Bienvenida</button><button data-i="s2">Recién llegan</button><button data-i="s3">Buenas noches</button><button data-i="s4">¿De dónde nos ven?</button><button data-i="s5">¿Para quién es?</button></div><h2>Ramos</h2><div class="g2"><button data-i="p1">Girasol Enamora</button><button data-i="p2">Rosas y Girasol</button><button data-i="p3">Girasol Mariposa</button><button data-i="p4">Jardín Rosado</button><button data-i="p5">20 Rosas Rojas</button><button data-i="p6">Pingüino Enamorado</button><button data-i="p7">Míralo de cerca</button><button data-i="p8">Vamos con otro</button></div><h2>Responder</h2><div class="g2"><button data-i="q1">Precio sin delivery</button><button data-i="q2">Delivery por zonas</button><button data-i="q3">¿En cuánto llega?</button><button data-i="q4">¿Cómo pago?</button><button data-i="q5">¿Dónde están?</button><button data-i="q6">Horario</button><button data-i="q7">Dedicatoria</button><button data-i="q8">Pedir desde lejos</button><button data-i="q9">Peluche adicional</button><button data-i="q10">¿Son naturales?</button><button data-i="q11">Un momento</button><button data-i="q12">Sí</button><button data-i="q13">Ese no lo tenemos</button></div><h2>Cerrar</h2><div class="g2"><button data-i="c1">¿Cuál te gustó?</button><button data-i="c2">Cómo pedir</button><button data-i="c3">¿Para qué día?</button><button data-i="c4">Gracias por tu pedido</button><button data-i="c5">Gracias por comentar</button><button data-i="c6">Síguenos</button><button data-i="c7">Despedida</button></div><h2>Cámara</h2><div class="g2"><button id="gira">Girar la cámara</button></div></section>
 <div id="av" role="status" hidden></div>
-<main id="ini"><h1>Zoe en tu celular</h1><p>Se verá tu cámara trasera con Zoe en la esquina.</p><button id="go">Empezar</button><p>Toca la parte de abajo para elegir una frase o para que Zoe mueva la boca con tu voz. El panel se esconde solo.</p></main>
+<main id="ini"><h1>Zoe en tu celular</h1><p>Se verá tu cámara trasera con Zoe en la esquina.</p><button id="go">Empezar</button><p>Toca la parte de abajo para elegir una frase una emoción, o lo que hace Zoe cuando hablas. El panel se esconde solo.</p></main>
 <script>
 const $=i=>document.getElementById(i),cam=$('cam'),esp=$('esp'),hab=$('hab');let cs=null,wl=null,act=false,av;
 function aviso(t,fijo){$('av').textContent=t;$('av').hidden=!t;clearTimeout(av);if(t&&!fijo)av=setTimeout(()=>$('av').hidden=true,5000)}
@@ -44,7 +45,7 @@ async function camara(){
  try{cs=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});cam.srcObject=cs;await cam.play().catch(()=>{});aviso('')}
  catch(e){cs=null;aviso(e.name=='NotAllowedError'?'Falta el permiso de la cámara. Permítelo en los ajustes de esta página y vuelve a abrirla.':'No se pudo abrir la cámara. Cierra otras aplicaciones que la usen y vuelve aquí.',true)}}
 async function despierta(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
-$('go').onclick=()=>{act=true;$('ini').hidden=true;esp.play().catch(()=>{});mue.play().then(()=>mue.pause()).catch(()=>{});
+$('go').onclick=()=>{act=true;$('ini').hidden=true;esp.play().catch(()=>{});for(const v of[mue,asi])v.play().then(()=>{if(!v.classList.contains('on'))v.pause()}).catch(()=>{});
  // este toque deja permitido el sonido del video que habla
  hab.src='m/s2.mp4';hab.muted=true;hab.play().then(()=>{hab.pause();hab.muted=false}).catch(()=>{hab.muted=false});camara();despierta()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&act){camara();despierta();esp.play().catch(()=>{});if(mic&&mic.getAudioTracks()[0].readyState!='live')abreMic();else if(ax)ax.resume()}});
@@ -55,29 +56,33 @@ let gi=0;$('gira').onclick=()=>{gi=(gi+1)%4;cam.className=gi?'r'+gi:''};
 $('callar').onclick=()=>{hab.pause();hab.classList.remove('on');$('pan').classList.remove('on')};
 $('cer').onclick=()=>$('pan').classList.remove('on');$('asa').onclick=()=>$('pan').classList.add('on');
 $('tam').onclick=()=>{$('tam').textContent=$('zoe').classList.toggle('g')?'Zoe más pequeña':'Zoe más grande'};
-document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>di(b.dataset.i));
+// cada botón puede tener varias versiones: van rotando para que no suene repetida
+document.querySelectorAll('[data-i]').forEach(b=>{const v=b.dataset.i.split(' ');let n=Math.floor(Math.random()*v.length);b.onclick=()=>di(v[n++%v.length])});
 cam.onclick=()=>$('pan').classList.remove('on');
 // ---- la boca sigue tu voz: el micrófono solo mide el volumen, nada se graba ni se envía ----
-const mue=$('mue');let mic=null,ax=null,an=null,buf,piso=.006,ult=0,ini=0,rel=0,fija=false;
-function mueve(s){if(s==mue.classList.contains('on'))return;if(s){mue.play().catch(()=>{});mue.classList.add('on')}else{mue.classList.remove('on')}}
+const mue=$('mue'),asi=$('asi');let modo='',gesto=0,prox=performance.now()+9000,mic=null,ax=null,an=null,buf,piso=.006,ult=0,ini=0,rel=0,fija=false;
+function pon(v,s){if(s==v.classList.contains('on'))return;if(s){v.play().catch(()=>{});v.classList.add('on')}else{v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))v.pause()},350)}}
+// s: tú estás hablando. Según el modo, Zoe mueve la boca o te escucha y asiente. En silencio, asiente sola de vez en cuando
+function mueve(s){const t=performance.now(),b=s&&(fija||modo=='boca');if(s||!hab.paused){prox=t+7000+Math.random()*9000;gesto=0}else if(act&&t>prox){gesto=t+3000;prox=t+12000+Math.random()*12000}
+ pon(mue,b);pon(asi,!b&&hab.paused&&(s||t<gesto))}
 function nivel(){clearTimeout(rel);rel=setTimeout(nivel,40);const t=performance.now();if(fija){mueve(hab.paused);return}if(!an){mueve(false);return}
  an.getFloatTimeDomainData(buf);let e=0;for(const v of buf)e+=v*v;e=Math.sqrt(e/buf.length);window.__n=e;
  // el piso sigue el ruido del lugar: baja rápido y sube lento
  piso=e<piso?piso*.9+e*.1:piso*.998+e*.002;const alto=e>Math.max(.012,piso*2.6);
  if(alto){if(!ini)ini=t;if(t-ini>=60)ult=t}else if(t-ult>120)ini=0;
- mueve(hab.paused&&t-ult<380&&ult>0)}
-function texto(){$('boca').textContent=mic?'Activado: toca para apagar':'Apagado: toca para activar'}
+ mueve(hab.paused&&t-ult<(modo=='oye'?1100:380)&&ult>0)}
+function texto(){document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==(mic?modo:'')))}
 function cierraMic(){if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;an=null;texto()}
 async function abreMic(){cierraMic();try{ax=ax||new (window.AudioContext||webkitAudioContext)();ax.resume();
  mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});await ax.resume();
  an=ax.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);ax.createMediaStreamSource(mic).connect(an);mic.getAudioTracks()[0].onended=cierraMic;ult=0;ini=0;piso=.006;texto()}
  catch(e){cierraMic();aviso(e.name=='NotAllowedError'?'Falta el permiso del micrófono. También puedes tocar a Zoe para que mueva la boca.':'No se pudo abrir el micrófono. Toca a Zoe para que mueva la boca.')}}
-$('boca').onclick=()=>mic?cierraMic():abreMic();
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{modo=b.dataset.m;if(!modo)cierraMic();else if(mic)texto();else abreMic()});
 // plan B sin micrófono: un toque a Zoe la hace hablar y otro la detiene
 $('zoe').onclick=()=>{fija=!fija};nivel();
 // a los 3 segundos sin tocar se esconde la marca de abajo; el panel abierto espera 10 para dar tiempo a leer
 let q1,q2;function toque(){document.body.classList.remove('limpio');clearTimeout(q1);clearTimeout(q2);q1=setTimeout(()=>document.body.classList.add('limpio'),3000);q2=setTimeout(()=>$('pan').classList.remove('on'),10000)}
 addEventListener('pointerdown',toque,true);$('pan').addEventListener('scroll',toque,{passive:true});toque();
 // trae las frases por adelantado para que salgan rápido aunque el internet sea lento
-addEventListener('load',async()=>{for(const b of document.querySelectorAll('[data-i]'))try{await(await fetch('m/'+b.dataset.i+'.mp4')).blob()}catch(e){}});
+addEventListener('load',async()=>{for(const b of document.querySelectorAll('[data-i]'))for(const i of b.dataset.i.split(' '))try{await(await fetch('m/'+i+'.mp4')).blob()}catch(e){}});
 </script></body></html>
