@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
       { source: "/producto/ramo-panda-girasoles", destination: "/ramo-con-peluche", permanent: true },
       { source: "/producto/ramo-eterno-happy-birthday", destination: "/rosas-eternas", permanent: true },
       { source: "/producto/cesta-navidena-de-lujo", destination: "/", permanent: true },
+      // Search Console, 404 al 27 dic 2026: productos sin foto real que ya no se muestran.
+      { source: "/producto/ramo-osito-rosa", destination: "/ramo-con-peluche", permanent: true },
+      { source: "/producto/ramo-cerdito-tierno", destination: "/ramo-con-peluche", permanent: true },
+      { source: "/producto/ramo-encanto-premium", destination: "/flores", permanent: true },
+      { source: "/producto/caja-6-rosas-premium", destination: "/flores", permanent: true },
+      { source: "/producto/ramo-graduacion-osito", destination: "/graduaciones", permanent: true },
+      { source: "/producto/ramo-eterno-feliz-aniversario", destination: "/rosas-eternas", permanent: true },
+      { source: "/producto/ramo-eterno-te-quiero-mucho", destination: "/rosas-eternas", permanent: true },
       // Videos de entregas rehechos en formato "Ramo protagonista" (28 dic): los enlaces viejos
       // que SofIA ya mandó llevan a la versión nueva.
       ...["caja-peluche-26dic", "dos-ramos-24dic", "dos-ramos", "globo-cumpleanos-18dic", "graduacion",
