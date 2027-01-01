@@ -32,7 +32,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Flores a domicilio en Cusco en 1 hora | Detalles Cusco",
+    default: "Florería en Cusco: flores a domicilio en 1 hora | Detalles Cusco",
     template: "%s | Detalles Cusco",
   },
   description:

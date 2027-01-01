@@ -72,7 +72,7 @@ export default async function Home() {
       <section className="mx-auto max-w-6xl px-4 pt-4">
         <div className="rounded-[18px] bg-brand-teal px-4 py-5 text-white sm:flex sm:items-center sm:justify-between sm:px-8 sm:py-7">
           <div>
-            <h1 className="font-display text-[26px] font-bold leading-tight sm:text-4xl">Flores a domicilio en Cusco, en 1 hora</h1>
+            <h1 className="font-display text-[26px] font-bold leading-tight sm:text-4xl">Florería en Cusco: flores a domicilio en 1 hora</h1>
             <p className="mt-1.5 text-sm text-[#dcebea]">La primera florería digital de Cusco · Yape o Plin · Envío desde S/ 10</p>
           </div>
           <div className="mt-4 flex gap-2 sm:mt-0 sm:shrink-0">
