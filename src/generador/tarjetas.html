@@ -2146,7 +2146,9 @@ el('#vmake').onclick=async()=>{
  try{
   const j=await createCard(),url=j.url,fin=Date.parse(j.vence);if(my!==turn)return;
   drawQr(url);el('#vtest').href=url;el('#vdel').textContent=(fin?'Esta tarjeta funciona hasta el '+new Date(fin).toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}):'Esta tarjeta no vence')+'. No borres el video de YouTube: si lo borras, el QR ya no lo mostrará.';
-  vcard.hidden=el('#vend').hidden=false;phrase();vcard.scrollIntoView({block:'center'})
+  vcard.hidden=el('#vend').hidden=false;phrase();vcard.scrollIntoView({block:'center'});
+  if(PEDIDO){let ok=false;try{ok=(await fetch('/api/taller/pedidos/'+encodeURIComponent(PEDIDO.id)+'/tarjeta',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({video:{id:url.split('/').pop()}})})).ok}catch(e){}
+   if(my===turn)el('#vdel').textContent+=ok?' Este QR quedó guardado en el pedido.':' No se pudo guardar este QR en el pedido: imprímelo ahora.'}
  }catch(e){if(my===turn)videoOff(typeof e==='string'?e:'No se pudo crear el QR.')}
  finally{b.disabled=false;b.textContent='Generar QR'}
 };
@@ -2154,7 +2156,7 @@ vlink.onkeydown=e=>{if(e.key==='Enter')el('#vmake').click()};
 el('#vprint').onclick=()=>{document.body.classList.add('video');window.print()};
 addEventListener('afterprint',()=>document.body.classList.remove('video'));
 look('rosado','l3');
-/* Abierto desde un pedido: llega con la dedicatoria, el color, el QR de gracias y el video del cliente. */
+/* Abierto desde un pedido: llega con la dedicatoria, el color, el QR de gracias y el QR de video si ya se generó. */
 const PEDIDO=/*PEDIDO*/null;
 if(PEDIDO){
  el('#quien').textContent='Pedido '+PEDIDO.id+(PEDIDO.para?', para '+PEDIDO.para:'');
@@ -2163,7 +2165,7 @@ if(PEDIDO){
  look(PEDIDO.color,'l3','qgra');message.oninput();
  if(PEDIDO.video){
   vlook(PEDIDO.color);vpista.value=PEDIDO.video.pista;drawQr(PEDIDO.video.url);el('#vtest').href=PEDIDO.video.url;
-  el('#vdel').textContent='El cliente ya puso el video y la contraseña. No hace falta llenar nada más.';
+  el('#vdel').textContent='Este pedido ya tiene su QR de video. Si quieres otro, llena los datos de arriba.';
   vcard.hidden=el('#vend').hidden=false;phrase()
  }
  el('#listo').hidden=false;

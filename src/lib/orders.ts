@@ -180,8 +180,11 @@ export async function createOrder(input: Omit<Order, "id" | "status" | "createdA
     // Lock the table for the duration of this transaction so two
     // concurrent orders can't ever compute the same next id.
     await client.query("LOCK TABLE orders IN SHARE ROW EXCLUSIVE MODE");
-    const { rows: seqRows } = await client.query("SELECT COUNT(*)::int AS count FROM orders");
-    const id = `DC-${String(seqRows[0].count + 1).padStart(5, "0")}`;
+    const { rows: seqRows } = await client.query(
+      // El mayor número usado, no la cantidad: si falta algún pedido, contar repetiría un número.
+      "SELECT COALESCE(MAX(substring(id from '^DC-(\\d+)$')::int), 0) AS ultimo FROM orders"
+    );
+    const id = `DC-${String(seqRows[0].ultimo + 1).padStart(5, "0")}`;
 
     await client.query(
       `INSERT INTO orders

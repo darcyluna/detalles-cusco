@@ -34,7 +34,7 @@ export default function EntrarConCodigo({ falla = false }: { falla?: boolean }) 
         className="min-h-[60px] w-full rounded-2xl border border-[#b9c8c5] bg-white text-center text-2xl tracking-[0.18em]"
       />
       {error && <p role="alert" className="text-center text-sm font-medium text-brand-coral-dark">{error}</p>}
-      <button className="min-h-[52px] rounded-[14px] bg-brand-teal font-semibold text-white">Abrir mi tarjeta</button>
+      <button className="min-h-[52px] rounded-[14px] bg-brand-teal font-semibold text-white">Continuar</button>
     </form>
   );
 }

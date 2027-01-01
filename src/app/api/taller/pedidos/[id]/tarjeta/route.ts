@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getOrder } from "@/lib/orders";
 import { SITE_URL } from "@/lib/site";
 import { getTallerRole } from "@/lib/taller-auth";
-import { abrirTarjeta, codigoLegible, marcarImpresa, reabrirTarjeta } from "@/lib/tarjeta-pedido";
+import { abrirTarjeta, codigoLegible, guardarVideo, marcarImpresa, reabrirTarjeta } from "@/lib/tarjeta-pedido";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -25,6 +25,10 @@ export async function PATCH(request: NextRequest, ctx: Ctx) {
   const { order, error } = await pedido(ctx);
   if (!order) return error;
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  if (body.video && typeof body.video === "object") {
+    const ok = await guardarVideo(order.id, body.video as Record<string, unknown>);
+    return ok ? NextResponse.json({ ok }) : NextResponse.json({ error: "No encontramos ese QR de video." }, { status: 400 });
+  }
   if (body.impresa === true) await marcarImpresa(order.id, body.mensaje);
   else if (body.impresa === false) await reabrirTarjeta(order.id);
   return NextResponse.json({ ok: true });

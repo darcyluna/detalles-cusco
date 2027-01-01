@@ -11,7 +11,7 @@ export default function PaginaRegalo({ children }: { children: ReactNode }) {
   return (
     <div data-regalo className="mx-auto flex min-h-screen max-w-md flex-col px-4 py-7">
       <style>{ocultarTienda}</style>
-      <Image src="/logo-detalles-cusco.png" alt="Detalles Cusco" width={88} height={88} className="mx-auto h-auto w-[88px]" priority />
+      <Image src="/logo-detalles-cusco.png" alt="Detalles Cusco" width={88} height={88} className="mx-auto h-auto w-[88px] mix-blend-multiply" priority />
       {children}
     </div>
   );

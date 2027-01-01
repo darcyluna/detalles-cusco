@@ -37,7 +37,7 @@ export default function CardSection({ order: o, onChanged }: { order: TallerOrde
     <details className="rounded-xl bg-[#f3f7f6] px-3">
       <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-brand-teal">
         Tarjeta: {estado}
-        {c?.video && " 🎬"}
+        {c?.video && " · con QR de video"}
       </summary>
       <div className="grid gap-2 pb-3">
         {c?.thanks && <p className="whitespace-pre-line break-words">Dio las gracias: “{c.thanks}”</p>}
@@ -56,7 +56,7 @@ export default function CardSection({ order: o, onChanged }: { order: TallerOrde
                   className={primary}
                   target="_blank"
                   rel="noopener noreferrer"
-                  href={`https://wa.me/${phone}?text=${encodeURIComponent(`🌸 Aquí puede escribir la dedicatoria de su tarjeta: ${access.url}\nSu código de compra es ${access.code}.`)}`}
+                  href={`https://wa.me/${phone}?text=${encodeURIComponent(`🌸 Aquí puede dejar el mensaje de su tarjeta: ${access.url}\nSu código de compra es ${access.code}.`)}`}
                 >
                   Mandarlo por WhatsApp
                 </a>
