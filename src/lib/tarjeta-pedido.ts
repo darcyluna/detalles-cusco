@@ -2,14 +2,14 @@ import { randomInt } from "node:crypto";
 import { ensureSpecialDateColumns, upsertCustomer } from "@/lib/customers";
 import { query } from "@/lib/db";
 import { florPorId } from "@/lib/flores";
-import { crearTarjeta, normalizarClave } from "@/lib/tarjeta-video";
-import { idVideoYoutube } from "@/lib/youtube-qr";
+import { ID_VALIDO } from "@/lib/tarjeta-video";
 
 /**
  * La tarjeta de cada pedido (darcy, 31 dic 2026: fecha, gusto y aviso).
  *
  * El equipo autoriza a un cliente dándole el código de su pedido, que abre /mi-tarjeta/<código>:
- * ahí escribe su dedicatoria, puede sumar un video y anota el cumpleaños. El QR impreso abre
+ * ahí deja su mensaje y, si quiere, anota el cumpleaños. No ve
+ * el diseño ni nada del QR: su video, audio o fotos llegan por WhatsApp y el equipo arma la tarjeta. El QR impreso abre
  * /gracias/<id>, otra dirección distinta, para que quien recibe agradezca y elija su flor.
  */
 export class TarjetaError extends Error {}
@@ -144,12 +144,10 @@ const primerNombre = (n: string | null) => {
 
 export type MiTarjeta = {
   code: string;
+  pedido: string;
   cliente: string;
   para: string;
   mensaje: string;
-  color: "rosado" | "azul";
-  video: boolean;
-  pista: string;
   cumple: { nombre: string; dia: string } | null;
   enviada: boolean;
   cerrada: boolean;
@@ -161,12 +159,10 @@ export async function miTarjeta(codigo: string): Promise<MiTarjeta | null> {
   if (!r) return null;
   return {
     code: r.code,
+    pedido: r.order_id,
     cliente: primerNombre(r.customer_name),
     para: primerNombre(r.recipient_name),
     mensaje: r.gift_message ?? "",
-    color: r.color,
-    video: Boolean(r.video_ref),
-    pista: r.video_pista ?? "",
     cumple: r.month_day ? { nombre: r.person_name ?? "", dia: r.month_day } : null,
     enviada: Boolean(r.submitted_at),
     cerrada: cerrada(r),
@@ -182,24 +178,10 @@ export async function guardarMiTarjeta(codigo: string, b: Record<string, unknown
   if (cerrada(r)) throw new TarjetaError("Tu tarjeta ya se imprimió. Si necesitas un cambio, escríbenos por WhatsApp.");
 
   const mensaje = String(b.mensaje ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
-  if (!mensaje) throw new TarjetaError("Escribe tu dedicatoria.");
-  if (mensaje.length > MAX_MENSAJE) throw new TarjetaError(`Tu dedicatoria es muy larga. El máximo es ${MAX_MENSAJE} letras.`);
-  const color = b.color === "azul" ? "azul" : "rosado";
+  if (!mensaje) throw new TarjetaError("Escribe tu mensaje.");
+  if (mensaje.length > MAX_MENSAJE) throw new TarjetaError(`Tu mensaje es muy largo. El máximo es ${MAX_MENSAJE} letras.`);
 
   // Todo se revisa antes de guardar, para no dejar la tarjeta a medias.
-  const v = (b.video ?? null) as Record<string, unknown> | null;
-  let video: { id: string; clave: string; pista: string } | null = null;
-  if (v) {
-    const id = idVideoYoutube(String(v.enlace ?? ""));
-    if (!id) throw new TarjetaError("Ese enlace no es de un video de YouTube.");
-    const clave = String(v.clave ?? "");
-    if (!normalizarClave(clave)) throw new TarjetaError("La contraseña del video son 6 números, por ejemplo 150398.");
-    const pista = linea(v.pista, 60);
-    if (!pista) throw new TarjetaError("Escribe una pista para que adivine la contraseña.");
-    if (pista.replace(/\D/g, "").includes(normalizarClave(clave))) throw new TarjetaError("La pista tiene la contraseña. Cámbiala.");
-    video = { id, clave, pista };
-  }
-
   const c = (b.cumple ?? null) as Record<string, unknown> | null;
   let cumple: { nombre: string; dia: string } | null = null;
   if (c) {
@@ -213,14 +195,8 @@ export async function guardarMiTarjeta(codigo: string, b: Record<string, unknown
     cumple = { nombre, dia: `${mes}-${dia}` };
   }
 
-  if (video) {
-    const { id } = await crearTarjeta(video.id, video.clave, video.pista);
-    await query("UPDATE order_cards SET video_ref = $2, video_pista = $3 WHERE order_id = $1", [r.order_id, id, video.pista]);
-  } else if (b.quitarVideo === true) {
-    await query("UPDATE order_cards SET video_ref = NULL, video_pista = NULL WHERE order_id = $1", [r.order_id]);
-  }
   await query("UPDATE orders SET gift_message = $2 WHERE id = $1", [r.order_id, mensaje]);
-  await query("UPDATE order_cards SET color = $2, submitted_at = now() WHERE order_id = $1", [r.order_id, color]);
+  await query("UPDATE order_cards SET submitted_at = now() WHERE order_id = $1", [r.order_id]);
 
   const fechaId = `FE-${r.order_id}`;
   if (!cumple) {
@@ -320,6 +296,19 @@ export async function marcarImpresa(orderId: string, mensaje: unknown) {
   const texto = String(mensaje ?? "").trim().slice(0, 500);
   if (texto) await query("UPDATE orders SET gift_message = $2 WHERE id = $1", [orderId, texto]);
   await query("UPDATE order_cards SET printed_at = now() WHERE order_id = $1", [orderId]);
+}
+
+/** El QR de video que el equipo generó para este pedido, para volver a imprimirlo sin crearlo otra vez. */
+export async function guardarVideo(orderId: string, v: Record<string, unknown>): Promise<boolean> {
+  const id = String(v.id ?? "");
+  if (!ID_VALIDO.test(id)) return false;
+  await abrirTarjeta(orderId);
+  const rows = await query(
+    `UPDATE order_cards SET video_ref = t.id, video_pista = t.pista FROM tarjetas_video t
+      WHERE order_cards.order_id = $1 AND t.id = $2 RETURNING order_cards.order_id`,
+    [orderId, id]
+  );
+  return rows.length > 0;
 }
 
 /** Deja que el cliente corrija una tarjeta ya impresa. */

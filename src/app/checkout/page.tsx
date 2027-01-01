@@ -185,9 +185,9 @@ export default function CheckoutPage() {
         </a>
         {hecho.tarjeta && (
           <div className="mt-4 grid gap-3 rounded-2xl bg-brand-teal-light p-4">
-            <p>🎂 ¿Quieres que te avisemos antes de su cumpleaños? También puedes ver cómo queda tu tarjeta.</p>
+            <p>💌 Revisa el mensaje de tu tarjeta. También podemos avisarte antes de su cumpleaños.</p>
             <Link href={`/mi-tarjeta/${hecho.tarjeta}`} className="grid min-h-[50px] place-content-center rounded-[14px] bg-brand-teal px-6 font-semibold text-white">
-              Ver mi tarjeta
+              Dejar mi mensaje
             </Link>
             <p className="text-sm text-foreground/70">Es opcional.</p>
           </div>

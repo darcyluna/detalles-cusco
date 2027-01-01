@@ -26,7 +26,7 @@ async function Contenido({ params }: { params: Promise<{ codigo: string }> }) {
   if (!tarjeta) {
     return (
       <>
-        <h1 className="mt-5 text-center font-display text-2xl text-brand-teal">Escribe tu tarjeta</h1>
+        <h1 className="mt-5 text-center font-display text-2xl text-brand-teal">Deja tu mensaje</h1>
         <EntrarConCodigo falla />
       </>
     );
