@@ -22,7 +22,7 @@ function ahoraLima() {
 function aviso() {
   const { mesDia, hora } = ahoraLima();
   if (mesDia === "12-31") return "Hoy 31 entregamos con hora coordinada: pide temprano y reserva tu hora.";
-  if (mesDia === "02-13" || mesDia === "02-14") return "Hoy entregamos por turnos (8 a. m.-12 m., 12 m.-4 p. m. o 4-9 p. m.).";
+  if (mesDia === "02-12" || mesDia === "02-13" || mesDia === "02-14") return "Hoy entregamos por turnos (8 a. m.-12 m., 12 m.-4 p. m. o 4-9 p. m.).";
   if (hora >= 21) return "Ya cerramos por hoy: pide ahora y te lo llevamos mañana desde las 8:30 a. m., o coordina una hora con nosotros.";
   return "Pide hasta las 8:30 p. m. y te lo llevamos en 1 hora en Cusco ciudad.";
 }
