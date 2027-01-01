@@ -18,6 +18,15 @@ export const SV_CATEGORIAS = ["enamora", "flores", "ramo-con-peluche", "rosas-et
 /** Marca que deja la ficha para que el checkout arranque en modo reserva. */
 export const SV_MARCA = "dc-reserva-san-valentin";
 
+/** Campaña de oficinas (darcy, 1 ene): el viernes 12 se reserva hasta el jueves 11 a las 6 p. m. de Lima. */
+export const SV_CIERRE_VIERNES = "2027-02-11T18:00:00-05:00";
+export const SV_GARANTIA =
+  "Si llegamos después del horario que elegiste por culpa nuestra, te devolvemos el delivery (no aplica si la dirección está mal o la persona no está).";
+/** Días que todavía se pueden elegir. */
+export function diasDisponibles(now = new Date()) {
+  return SV_DIAS.filter((d) => d.fecha !== "2027-02-12" || now.getTime() < new Date(SV_CIERRE_VIERNES).getTime());
+}
+
 export const esDiaSanValentin = (fecha: string) => SV_DIAS.some((d) => d.fecha === fecha);
 
 /** Fecha de Lima AAAA-MM-DD. */

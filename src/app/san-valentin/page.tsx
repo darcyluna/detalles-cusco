@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAllPublishedProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
-import { reservasAbiertas, SV_CATEGORIAS, SV_FRANJAS, SV_PRINCIPAL, SV_PRECIO_HOY_HASTA, hoyLima } from "@/lib/san-valentin";
+import { reservasAbiertas, SV_CATEGORIAS, SV_FRANJAS, SV_PRINCIPAL, SV_PRECIO_HOY_HASTA, SV_GARANTIA, hoyLima } from "@/lib/san-valentin";
 import MarcaReserva from "./MarcaReserva";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +55,8 @@ export default async function SanValentinPage({ searchParams }: { searchParams: 
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Elige tu detalle, toca «Pedir» y en el pedido escoge el 12, el 13 o el 14 de febrero.</li>
           <li>Horarios de entrega: {SV_FRANJAS.join(", ")}. Esos tres días no hay entrega en 1 hora.</li>
+          <li>El viernes 12 (entregas en el trabajo) se reserva hasta el jueves 11 a las 6 p. m.</li>
+          <li>{SV_GARANTIA}</li>
           <li>Pagas el 100 % con Yape o Plin para asegurar tu reserva.</li>
           <li>Reservas hasta el 12 de febrero.</li>
           <li>Si cancelas, te devolvemos tu dinero. Si tu ramo ya está armado, primero te ofrecemos otra fecha.</li>

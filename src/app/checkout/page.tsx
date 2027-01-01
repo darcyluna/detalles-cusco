@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
-import { SV_DIAS, SV_FRANJAS, SV_MARCA, esDiaSanValentin } from "@/lib/san-valentin";
+import { SV_FRANJAS, SV_MARCA, SV_GARANTIA, diasDisponibles, esDiaSanValentin } from "@/lib/san-valentin";
 import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
 import { limaDate } from "@/lib/taller-horas";
@@ -71,7 +71,7 @@ export default function CheckoutPage() {
       if (sessionStorage.getItem(SV_MARCA)) {
         setReservaSV(true);
         setDeliveryTiming("scheduled");
-        setDeliveryDate(SV_DIAS[2].fecha);
+        setDeliveryDate(diasDisponibles().at(-1)!.fecha);
       }
     } catch {}
   }, []);
@@ -298,7 +298,7 @@ export default function CheckoutPage() {
                     value={deliveryDate}
                     onChange={(e) => setDeliveryDate(e.target.value)}
                   >
-                    {SV_DIAS.map((d) => (
+                    {diasDisponibles().map((d) => (
                       <option key={d.fecha} value={d.fecha}>
                         {d.nombre}
                       </option>
@@ -318,6 +318,12 @@ export default function CheckoutPage() {
                     ))}
                   </select>
                 </div>
+                {deliveryDate === "2027-02-12" && (
+                  <p className="mt-2 text-xs text-[#1c2b28]">
+                    Si es en su trabajo, escribe en la dirección la empresa o entidad, el área y hasta qué hora está.
+                  </p>
+                )}
+                <p className="mt-2 text-xs text-[#1c2b28]/70">{SV_GARANTIA}</p>
                 <button
                   type="button"
                   className="mt-2 text-xs text-foreground/60 underline"
