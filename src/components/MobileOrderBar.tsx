@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { SofiaName } from "@/components/SofiaName";
@@ -8,6 +9,8 @@ import { OPEN_SOFIA_EVENT } from "@/components/SiteChatWidget";
 /** Barra fija abajo en celular: carrito y un solo botón de Sofía (logo de WhatsApp) que abre el chat. */
 export default function MobileOrderBar() {
   const { itemCount, openCart } = useCart();
+  // «Arma tu ramo» tiene su propia barra con el total.
+  if (usePathname() === "/personalizado") return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-[#d9e2e0] bg-white px-4 pb-4 pt-3 md:hidden">
       <button

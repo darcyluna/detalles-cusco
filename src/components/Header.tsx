@@ -52,6 +52,9 @@ export default async function Header() {
           <Link href="/flores-para-hoy" className="font-semibold text-white border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white">
             Entrega hoy
           </Link>
+          <Link href="/personalizado" className="font-semibold text-white border-b-2 border-transparent py-1 transition-colors hover:border-brand-coral hover:text-white">
+            Personalizado
+          </Link>
           {categories.map((c) => (
             <Link
               key={c.slug}
@@ -82,6 +85,9 @@ export default async function Header() {
       <nav className="flex gap-2 overflow-x-auto px-4 pb-2.5 pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden">
         <Link href="/flores-para-hoy" className="flex h-11 items-center whitespace-nowrap rounded-full bg-brand-coral px-4 text-sm font-semibold text-white">
           🛵 Entrega hoy
+        </Link>
+        <Link href="/personalizado" className="flex h-11 items-center whitespace-nowrap rounded-full border border-brand-teal bg-white px-4 text-sm font-semibold text-brand-teal">
+          Personalizado
         </Link>
         {categories.map((c) => (
           <Link
