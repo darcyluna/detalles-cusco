@@ -4,7 +4,7 @@ import { sendWhatsAppTemplate } from "@/lib/whatsapp-client";
 
 /**
  * Daily job (see vercel.json) that finds special dates happening in the
- * next 3 days and sends a reminder to each customer. Requires a
+ * next 2 days and sends a reminder to each customer. Requires a
  * Meta-approved WhatsApp template named "cumple_recordatorio" with two
  * body variables: {{1}} = customer name, {{2}} = person's name — see
  * docs/crm-plan.md for the full explanation and setup steps.
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const upcoming = await getUpcomingSpecialDates(3);
+  const upcoming = await getUpcomingSpecialDates(2);
 
   const results = await Promise.allSettled(
     upcoming.map((entry) =>

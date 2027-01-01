@@ -23,7 +23,7 @@ export default function TeamShell({ title, action, children }: { title: string; 
           {action}
         </div>
       </div>
-      <div className="mx-auto max-w-[560px] px-4 pb-12 pt-4">{children}</div>
+      <div className="mx-auto max-w-[560px] px-4 pb-28 pt-4">{children}</div>
     </div>
   );
 }

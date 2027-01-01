@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "info.detallescusco@gmail.com";
-const LAST_UPDATED = "2 de diciembre de 2026";
+const LAST_UPDATED = "31 de diciembre de 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -45,6 +45,10 @@ export default function PrivacyPolicyPage() {
               Fechas especiales (cumpleaños, aniversarios, etc.) que decidas compartir con
               nosotros para recibir un recordatorio.
             </li>
+            <li>
+              Si recibiste un regalo y escaneaste su tarjeta: tu mensaje de agradecimiento y tu
+              flor favorita, solo si decides escribirlos.
+            </li>
           </ul>
           <p className="mt-2">
             Recopilamos estos datos a través de nuestro sitio web (formulario de pedido) y de
@@ -63,6 +67,10 @@ export default function PrivacyPolicyPage() {
             <li>
               Enviarte un recordatorio antes de una fecha especial que tú mismo nos pediste
               guardar, solo si diste tu consentimiento para ello.
+            </li>
+            <li>
+              Si recibiste un regalo: hacer llegar tu agradecimiento a quien te lo envió y
+              sugerirle tu flor favorita. No te enviamos publicidad.
             </li>
           </ul>
         </section>

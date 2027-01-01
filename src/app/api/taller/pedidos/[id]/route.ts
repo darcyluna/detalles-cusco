@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { scheduleOrderSync } from "@/lib/notion-sync";
 import { getTallerRole } from "@/lib/taller-auth";
+import { PASOS_MENSAJE } from "@/lib/mensajes-pedido";
+import { marcarMensaje } from "@/lib/tarjeta-pedido";
 import { editDetails, getTallerOrder, parseDetails, runAction, TallerError, type TallerAction } from "@/lib/taller";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +18,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (body.action === "editar") {
       await editDetails(order, parseDetails(body));
       scheduleOrderSync(id);
+      return NextResponse.json({ ok: true });
+    }
+    if (body.action === "mensaje") {
+      const paso = PASOS_MENSAJE.find((p) => p === body.paso);
+      if (!paso) throw new TallerError("Ese mensaje no existe.");
+      await marcarMensaje(id, paso, body.enviado !== false);
       return NextResponse.json({ ok: true });
     }
     const { courierToken } = await runAction(order, body as TallerAction, role);

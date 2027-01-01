@@ -9,6 +9,7 @@ import DeliveryRow from "./DeliveryRow";
 import InstallApp from "./InstallApp";
 import OrderCard from "./OrderCard";
 import OrderForm, { type FormProduct, type FormZone } from "./OrderForm";
+import PanelBar from "@/components/PanelBar";
 import TeamShell from "./TeamShell";
 import { dayKey, link, primary, send, sendJson, soft } from "./ui";
 
@@ -194,6 +195,7 @@ export default function TallerApp({ products, zones }: { products: FormProduct[]
         </details>
       )}
 
+      {data && <PanelBar role={data.role} />}
       <div role="status" className="pointer-events-none fixed inset-x-4 top-20 z-50 text-center">
         {toast && <span className="inline-block rounded-xl bg-[#1c2b28] px-4 py-2.5 text-sm text-white">{toast}</span>}
       </div>

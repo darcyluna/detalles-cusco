@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // El generador de tarjetas se lee del disco y solo se entrega con sesión del equipo.
+  outputFileTracingIncludes: { "/taller/tarjetas": ["src/generador/**/*"] },
   /* config options here */
   // La etapa de colegios terminó (darcy, 22 dic 2026): la página ya no existe.
   async redirects() {
