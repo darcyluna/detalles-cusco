@@ -34,7 +34,7 @@ function VistaPrevia({ mensaje, color }: { mensaje: string; color: "rosado" | "a
         </p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo-detalles-cusco.png" alt="" className="absolute bottom-[6%] left-[22%] w-[15%]" />
+      <img src="/logo-detalles-cusco.png" alt="" className="absolute bottom-[6%] left-[22%] w-[15%] mix-blend-multiply" />
     </div>
   );
 }
