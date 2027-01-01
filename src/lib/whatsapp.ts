@@ -56,7 +56,7 @@ export function orderWhatsAppMessage(params: {
   paymentMethod: string;
 }) {
   const lines = [
-    `Hola Detalles Cusco, quiero confirmar mi pedido *#${params.orderId}*:`,
+    params.orderId ? `Hola Detalles Cusco, quiero confirmar mi pedido *#${params.orderId}*:` : "Hola Detalles Cusco, quiero confirmar mi pedido:",
     "",
     ...params.items.map(
       (i) => `• ${i.quantity}x ${i.name} — S/ ${(i.price * i.quantity).toFixed(2)}`
@@ -66,7 +66,7 @@ export function orderWhatsAppMessage(params: {
     `Delivery (${params.zone}): S/ ${params.deliveryFee.toFixed(2)}`,
     `Total: S/ ${params.total.toFixed(2)}`,
     "",
-    `Entrega: ${params.deliveryDate} - ${params.deliverySlot}`,
+    `Entrega: ${[params.deliveryDate, params.deliverySlot].filter(Boolean).join(" - ")}`,
     `Dirección: ${params.address}`,
     params.mapsLink ? `Ubicación en el mapa: ${params.mapsLink}` : "",
     params.recipientName ? `Destinatario: ${params.recipientName}` : "",

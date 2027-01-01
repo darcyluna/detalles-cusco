@@ -8,7 +8,7 @@ import { scheduleOrderSync } from "@/lib/notion-sync";
 import { contextoNovedades } from "@/data/novedades";
 import {
   STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
-  ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS,
+  ABSENT_CUSTOMER_TERMS, ADVANCE_TERMS,
 } from "@/lib/business";
 
 const SYSTEM_PROMPT = `Eres el asistente de ventas de Detalles Cusco, una tienda
@@ -29,14 +29,13 @@ Reglas:
 - Antes de crear el pedido, resume todo y pide confirmación explícita del
   cliente.
 - Pago: Yape o Plin, ambos al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}
-  (NO es el número de este chat). ${PAYMENT_TERMS} Pídele que envíe la
+  (NO es el número de este chat). ${PAYMENT_TERMS} ${ADVANCE_TERMS} Pídele que envíe la
   captura por este mismo chat; el pago se da por confirmado solo cuando la
   tienda lo ve en su cuenta. Si el cliente pide pagar con tarjeta, dile que
   sí y usa escalate_to_human para que el equipo le pase los datos; nunca
   inventes datos de tarjeta ni de cuentas.
 - ${DELIVERY_FEE_TERMS}
 - ${ABSENT_CUSTOMER_TERMS}
-- ${HOLIDAY_TERMS} Esos días no prometas "1 hora".
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}.
 - Aprovecha la conversación para preguntar, de forma natural y sin ser
   insistente, si hay alguna fecha especial (cumpleaños de mamá, pareja,

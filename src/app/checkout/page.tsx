@@ -10,7 +10,7 @@ import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } 
 import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
 import { limaDate } from "@/lib/taller-horas";
 import { trackEvent } from "@/components/Analytics";
-import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, CARD_TERMS, DELIVERY_FEE_TERMS, HOLIDAY_TERMS } from "@/lib/business";
+import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, CARD_TERMS, DELIVERY_FEE_TERMS } from "@/lib/business";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   ssr: false,
@@ -86,19 +86,74 @@ export default function CheckoutPage() {
     [lines, getProduct]
   );
 
+  /** Muestra el aviso junto al botón y lleva al cliente al primer dato que falta (en iPhone el aviso del navegador no se veía). */
+  function avisar(mensaje: string, campo?: string) {
+    setError(mensaje);
+    const el = campo ? document.getElementById(campo) : null;
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      (el as HTMLInputElement).focus({ preventScroll: true });
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
-    if (!customerName || !customerPhone || !address || !zone) {
-      setError("Completa todos los campos obligatorios antes de continuar.");
+    const faltan: [string, string, string][] = [
+      [customerName.trim(), "tu nombre", "co-nombre"],
+      [customerPhone.trim(), "tu celular", "co-celular"],
+      [address.trim(), "la dirección", "co-direccion"],
+      [zone, "el distrito o zona", "co-zona"],
+    ];
+    const falta = faltan.filter(([v]) => !v);
+    if (falta.length) {
+      avisar(`Falta ${falta.map(([, n]) => n).join(", ")}.`, falta[0][2]);
       return;
     }
 
     if (deliveryTiming === "scheduled" && (!deliveryDate || !deliverySlot)) {
-      setError("Elige la fecha y el horario en que quieres agendar la entrega.");
+      avisar("Elige la fecha y el horario en que quieres agendar la entrega.", !deliveryDate ? "co-fecha" : "co-horario");
       return;
     }
+
+    // Resumen para WhatsApp; si el registro falla, igual se abre WhatsApp con el resumen (darcy, 1 ene: que siempre llegue al 944).
+    const resumen = (orderId: string, fecha: string, horario: string) =>
+      orderWhatsAppMessage({
+        orderId,
+        items: items.map((i) => ({ name: i.product.name, quantity: i.quantity, price: unitPrice(i.product) })),
+        subtotal,
+        deliveryFee,
+        total,
+        zone,
+        address,
+        mapsLink: coords ? `https://maps.google.com/?q=${coords.lat},${coords.lng}` : undefined,
+        recipientName,
+        isSurprise,
+        deliveryDate: fecha,
+        deliverySlot: horario,
+        note,
+        giftMessage,
+        paymentMethod,
+      });
+    const abrirWhatsApp = (whatsapp: string, tarjeta: string | null) => {
+      const listo = { whatsapp, tarjeta };
+      setHecho(listo);
+      try {
+        sessionStorage.setItem(ULTIMO_PEDIDO, JSON.stringify(listo));
+      } catch {}
+      clearCart();
+      guardarDedicatoria("");
+      window.scrollTo(0, 0);
+      window.location.assign(whatsapp);
+    };
+    const sinRegistro = () =>
+      abrirWhatsApp(
+        buildWhatsAppLink(
+          resumen("", deliveryTiming === "scheduled" ? deliveryDate : "Lo antes posible", deliveryTiming === "scheduled" ? deliverySlot : "")
+        ),
+        null
+      );
 
     setSubmitting(true);
     try {
@@ -126,34 +181,17 @@ export default function CheckoutPage() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "No pudimos registrar el pedido. Intenta de nuevo.");
-        setSubmitting(false);
+        // Un dato que el cliente puede corregir (zona, ramo): se lo decimos. Si es falla nuestra, igual va a WhatsApp.
+        if (res.status === 400 && data.error) {
+          avisar(data.error);
+          setSubmitting(false);
+          return;
+        }
+        sinRegistro();
         return;
       }
 
       const { order, tarjeta } = await res.json();
-
-      const message = orderWhatsAppMessage({
-        orderId: order.id,
-        items: items.map((i) => ({
-          name: i.product.name,
-          quantity: i.quantity,
-          price: unitPrice(i.product),
-        })),
-        subtotal,
-        deliveryFee,
-        total,
-        zone,
-        address,
-        mapsLink: coords ? `https://maps.google.com/?q=${coords.lat},${coords.lng}` : undefined,
-        recipientName,
-        isSurprise,
-        deliveryDate: order.deliveryDate,
-        deliverySlot: order.deliverySlot,
-        note,
-        giftMessage,
-        paymentMethod,
-      });
 
       trackEvent("purchase", {
         transaction_id: order.id,
@@ -163,19 +201,9 @@ export default function CheckoutPage() {
       });
 
       // Al volver de WhatsApp queda esta pantalla: ahí puede anotar el cumpleaños, si quiere.
-      const whatsapp = buildWhatsAppLink(message);
-      const listo = { whatsapp, tarjeta: tarjeta ?? null };
-      setHecho(listo);
-      try {
-        sessionStorage.setItem(ULTIMO_PEDIDO, JSON.stringify(listo));
-      } catch {}
-      clearCart();
-      guardarDedicatoria("");
-      window.scrollTo(0, 0);
-      window.location.href = whatsapp;
+      abrirWhatsApp(buildWhatsAppLink(resumen(order.id, order.deliveryDate, order.deliverySlot)), tarjeta ?? null);
     } catch {
-      setError("No pudimos registrar el pedido. Intenta de nuevo.");
-      setSubmitting(false);
+      sinRegistro();
     }
   }
 
@@ -220,13 +248,14 @@ export default function CheckoutPage() {
       <h1 className="font-display text-3xl text-brand-teal mb-8">Finalizar pedido</h1>
 
       <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-        <form onSubmit={handleSubmit} className="space-y-8">
+        <form onSubmit={handleSubmit} noValidate className="space-y-8">
           <section>
             <h2 className="font-display text-lg text-brand-teal mb-1">Tus datos</h2>
             <p className="mb-3 text-sm text-foreground/70">No necesitas crear una cuenta.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+                id="co-nombre"
                 placeholder="Tu nombre *"
                 autoComplete="name"
                 value={customerName}
@@ -235,6 +264,7 @@ export default function CheckoutPage() {
               />
               <input
                 className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+                id="co-celular"
                 placeholder="Tu celular (WhatsApp) *"
                 type="tel"
                 autoComplete="tel"
@@ -281,6 +311,7 @@ export default function CheckoutPage() {
             ) : (
               <div className="mb-3 grid gap-3 sm:grid-cols-2">
                 <input
+                  id="co-fecha"
                   type="date"
                   className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
                   min={minDate}
@@ -290,6 +321,7 @@ export default function CheckoutPage() {
                 />
                 <select
                   className="rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+                  id="co-horario"
                   value={deliverySlot}
                   onChange={(e) => setDeliverySlot(e.target.value)}
                   required
@@ -327,6 +359,7 @@ export default function CheckoutPage() {
               />
               <input
                 className="sm:col-span-2 rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+                id="co-direccion"
                 placeholder="Dirección / referencia de entrega *"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -334,6 +367,7 @@ export default function CheckoutPage() {
               />
               <select
                 className="sm:col-span-2 rounded-md border border-brand-teal-light px-3 py-2.5 text-sm"
+                id="co-zona"
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
                 required
@@ -412,7 +446,7 @@ export default function CheckoutPage() {
             pago y la entrega con nuestro equipo.
           </p>
           <p className="text-xs text-foreground/50 text-center">
-            {DELIVERY_FEE_TERMS} {HOLIDAY_TERMS}
+            {DELIVERY_FEE_TERMS}
           </p>
         </form>
 

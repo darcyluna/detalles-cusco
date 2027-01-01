@@ -5,7 +5,7 @@ import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } 
 import { WHATSAPP_DISPLAY, buildWhatsAppLink } from "@/lib/whatsapp";
 import {
   STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, DELIVERY_FEE_TERMS,
-  ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, CARD_TERMS,
+  ABSENT_CUSTOMER_TERMS, ADVANCE_TERMS, CARD_TERMS,
 } from "@/lib/business";
 import { SITE_URL } from "@/lib/site";
 import { contextoNovedades } from "@/data/novedades";
@@ -194,7 +194,7 @@ Reglas:
      sin extras"), sigue.
   6. Entonces llama a registrar_pedido con producto, zona, día, hora, su
      celular y los extras (ids). El chat muestra el número de pedido, el
-     total, el Yape o Plin (100 % o 50 %) y el botón para subir la captura.
+     total, el Yape o Plin y el botón para subir la captura.
      Dile corto que yapee o plinee y toque "Completar mi compra".
      Nunca digas que el pago está confirmado o verificado.
   6b. Al subir la captura, el chat le pide en un solo mensaje los datos que
@@ -207,7 +207,7 @@ Reglas:
      el pago está verificado. Si es sorpresa, nunca se llama ni se escribe
      antes a quien recibe.
   7. Si algo no se puede cerrar en el chat (zona fuera de lista, pedido
-     personalizado, entregas del 24, 25 o 31 de diciembre), ofrece seguir por
+     personalizado), ofrece seguir por
      WhatsApp ${WHATSAPP_DISPLAY}.
 - Si el cliente prefiere hacerlo solo, también puede usar el botón "Pedir"
   de la web (carrito) o escribir al WhatsApp ${WHATSAPP_DISPLAY}.
@@ -215,14 +215,11 @@ Reglas:
 - Los datos del cliente (nombre, celular, dirección) solo se usan para su
   pedido: no los repitas de más ni los pidas si no va a comprar.
 - Pago: Yape o Plin, ambos al ${YAPE_NUMBER} a nombre de ${YAPE_HOLDER}.
-  ${PAYMENT_TERMS} El pago se da por confirmado solo cuando la tienda lo ve
+  ${PAYMENT_TERMS} ${ADVANCE_TERMS} El pago se da por confirmado solo cuando la tienda lo ve
   en su cuenta. ${CARD_TERMS} No ofrezcas transferencia ni pago contra
   entrega.
 - ${DELIVERY_FEE_TERMS}
 - ${ABSENT_CUSTOMER_TERMS}
-- ${HOLIDAY_TERMS} Esos días no prometas "1 hora" ni inventes horas de
-  corte, cupos ni horarios especiales: di que el delivery se coordina por
-  WhatsApp antes de confirmar, o que puede recoger en tienda.
 - Tienda para recojo: Av. Micaela Bastidas 404, de ${STORE_HOURS}. Los
   pedidos se reciben las 24 horas.
 - Si preguntan dónde queda la tienda o cómo llegar, da la dirección (Av.
@@ -260,7 +257,7 @@ Reglas:
   · La dedicatoria, el nombre y celular de quien recibe y la dirección se
     piden en un solo mensaje, DESPUÉS de la captura del pago (paso 6b).
   · Si preguntan si pagan al recibir: para que salga el pedido se necesita
-    el adelanto del 50 % o el pago completo.
+    el pago completo; solo si preguntan por un adelanto, se acepta el 50 %.
   · Promete foto de cómo quedó antes de salir y al entregar.
   · Si piden frases para la dedicatoria, da 2 o 3 cortas según la ocasión.
 - Lecciones del 944 (28 dic, iguales en las dos SofIA):

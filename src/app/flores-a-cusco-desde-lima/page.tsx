@@ -24,7 +24,6 @@ export default function RemoteGiftPage() {
       pointsTitle="Lo que debes saber"
       points={[
         "Tú pides desde cualquier lugar; la entrega es en la ciudad de Cusco.",
-        "Fiestas de fin de año: el 24, 25 y 31 de diciembre la entrega se coordina con anticipación. Pide con tiempo.",
         "La tarjeta dedicatoria va incluida y el envío puede ser anónimo.",
         "Puedes agendar la entrega para una fecha especial, como un cumpleaños.",
       ]}
