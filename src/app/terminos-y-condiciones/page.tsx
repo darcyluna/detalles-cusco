@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BUSINESS_NAME, BUSINESS_ADDRESS, STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS,
-  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, COMPLAINT_POLICY, CARD_TERMS,
+  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, COMPLAINT_POLICY, CARD_TERMS,
 } from "@/lib/business";
 import { NIGHT_DELIVERY_NOTE } from "@/lib/delivery";
 import { WHATSAPP_DISPLAY } from "@/lib/whatsapp";
@@ -65,7 +65,6 @@ export default function TermsPage() {
           </li>
           <li>Recojo en tienda gratis, de {STORE_HOURS}.</li>
           <li>{NIGHT_DELIVERY_NOTE}</li>
-          <li>{HOLIDAY_TERMS}</li>
           <li>{ABSENT_CUSTOMER_TERMS}</li>
         </Section>
 

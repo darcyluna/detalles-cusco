@@ -200,7 +200,7 @@ export async function completeChatOrder(orderId: string, d: ChatOrderDetails): P
     recojo ? "🏪 Recojo en tienda (Av. Micaela Bastidas 404)" : `📍 ${order.zone} — ${direccion}`,
     `🤫 Sorpresa: ${d.sorpresa ? "sí" : "no"}`,
     recojo ? "🚚 Envío: gratis (recojo)" : `🚚 Envío: ${soles(order.deliveryFee)}`,
-    `💰 Total: ${soles(order.total)} (si pagaste el 50 %, el saldo de ${soles(order.total / 2)} va al entregar)`,
+    `💰 Total: ${soles(order.total)}`,
     "¿Está todo correcto?",
   ].join("\n");
   return { resumen };

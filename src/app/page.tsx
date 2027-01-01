@@ -178,7 +178,7 @@ export default async function Home() {
           ))}
         </ul>
         <p className="mt-2 text-xs text-foreground/60">
-          Otras zonas y 24, 25 y 31 dic: coordinamos por WhatsApp.{" "}
+          Otras zonas: coordinamos por WhatsApp.{" "}
           <Link href="/envios-y-garantia" className="font-semibold text-brand-teal underline">
             Más info
           </Link>

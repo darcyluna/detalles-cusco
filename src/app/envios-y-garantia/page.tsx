@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BUSINESS_NAME, BUSINESS_ADDRESS, STORE_HOURS, YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS,
-  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, HOLIDAY_TERMS, COMPLAINT_POLICY, CARD_TERMS,
+  DELIVERY_FEE_TERMS, ABSENT_CUSTOMER_TERMS, COMPLAINT_POLICY, CARD_TERMS,
 } from "@/lib/business";
 import { DELIVERY_ZONES, NIGHT_DELIVERY_NOTE, formatEta } from "@/lib/delivery";
 import { buildWhatsAppLink, WHATSAPP_DISPLAY } from "@/lib/whatsapp";
@@ -56,7 +56,6 @@ export default function ShippingAndGuaranteePage() {
           <h2 className="mb-3 font-display text-xl text-brand-teal">Horarios, pagos y condiciones</h2>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>Recibimos pedidos las 24 horas. {NIGHT_DELIVERY_NOTE}</li>
-            <li>{HOLIDAY_TERMS}</li>
             <li>
               Tienda y recojo: {BUSINESS_ADDRESS}, de {STORE_HOURS}.
             </li>

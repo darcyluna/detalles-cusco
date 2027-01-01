@@ -16,8 +16,12 @@ export const YAPE_HOLDER = "Darcy Luna Tito";
 export const CARD_TERMS =
   "Si prefieres pagar con tarjeta, pídelo por WhatsApp y te pasamos los datos.";
 
-export const PAYMENT_TERMS =
-  "Pagas el 100 % por adelantado, o el 50 % al hacer tu pedido y el otro 50 % al recibirlo.";
+/** darcy, 1 ene 2027: en la web solo se muestra el pago completo. */
+export const PAYMENT_TERMS = "Pagas el 100 % para que tu pedido salga de tienda.";
+
+/** Solo para los agentes: el adelanto se menciona únicamente si el cliente pregunta (darcy, 1 ene 2027). */
+export const ADVANCE_TERMS =
+  "De preferencia se cobra el 100 %. Solo si el cliente pregunta si puede dar un adelanto, dile que sí: 50 % al pedir y 50 % al recibir. Nunca lo ofrezcas por tu cuenta.";
 
 export const DELIVERY_FEE_TERMS =
   "El precio del producto no incluye el delivery: el envío se suma según el distrito y puede variar según la ubicación exacta. Si pides varios productos para una sola dirección, pagas un solo delivery.";
@@ -25,9 +29,6 @@ export const DELIVERY_FEE_TERMS =
 export const ABSENT_CUSTOMER_TERMS =
   "Si nadie recibe el pedido o la dirección está errada, reprogramar la entrega tiene un costo adicional (un nuevo envío según el distrito).";
 
-/** 24, 25 y 31 de diciembre: se atiende, pero sin promesa de "1 hora". */
-export const HOLIDAY_TERMS =
-  "El 24, 25 y 31 de diciembre atendemos, pero el delivery se coordina previamente o puedes recoger en tienda.";
 
 /**
  * Política de reclamos (darcy, 17 y 22 dic). No decir que no se devuelve dinero:
