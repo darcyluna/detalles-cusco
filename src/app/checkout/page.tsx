@@ -1,5 +1,6 @@
 "use client";
 
+import { guardarDedicatoria, leerDedicatoria } from "@/lib/ramo-foto";
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -49,6 +50,7 @@ export default function CheckoutPage() {
   const [deliveryDate, setDeliveryDate] = useState("");
   const [minDate, setMinDate] = useState("");
   const [deliverySlot, setDeliverySlot] = useState("");
+  const [giftMessage, setGiftMessage] = useState("");
 
   const [hecho, setHecho] = useState<{ whatsapp: string; tarjeta: string | null } | null>(null);
   useEffect(() => {
@@ -59,10 +61,11 @@ export default function CheckoutPage() {
       if (guardado) setHecho(JSON.parse(guardado));
     } catch {}
     setMinDate(today);
+    // dedicatoria que ya escribió al armar su ramo en 3D
+    setGiftMessage((actual) => actual || leerDedicatoria());
     setDeliveryDate((current) => current || today);
   }, []);
   const [note, setNote] = useState("");
-  const [giftMessage, setGiftMessage] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("yape_plin");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -167,6 +170,7 @@ export default function CheckoutPage() {
         sessionStorage.setItem(ULTIMO_PEDIDO, JSON.stringify(listo));
       } catch {}
       clearCart();
+      guardarDedicatoria("");
       window.scrollTo(0, 0);
       window.location.href = whatsapp;
     } catch {

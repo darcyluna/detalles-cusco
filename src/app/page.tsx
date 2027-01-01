@@ -113,6 +113,18 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Arma tu ramo en 3D (darcy, 31 dic). */}
+      <section className="mx-auto max-w-6xl px-4 pt-6">
+        <Link href="/personalizado" className="flex items-center gap-4 overflow-hidden rounded-[18px] border border-[#c9a24a]/50 bg-[#f4ede3] pr-4">
+          <Image src="/real/ramo/portada-3d.webp" alt="" width={150} height={150} className="h-[120px] w-[120px] shrink-0 object-cover sm:h-[150px] sm:w-[150px]" />
+          <span>
+            <span className="block font-display text-xl font-bold leading-tight text-brand-teal sm:text-2xl">Personalizado: arma tu ramo en 3D</span>
+            <span className="mt-1 block text-sm">Elige flores, papel, lazo y peluche.</span>
+            <span className="mt-2 inline-block text-sm font-semibold text-brand-coral">Empezar</span>
+          </span>
+        </Link>
+      </section>
+
       <section id="ramos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-7">
         <h2 className="font-display text-xl font-bold text-brand-teal sm:text-2xl">Nuestros ramos</h2>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">

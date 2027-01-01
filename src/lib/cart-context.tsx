@@ -11,6 +11,9 @@ import {
 } from "react";
 import type { Product } from "@/lib/catalog";
 import { llevaOtroRegalo, precioEnPedido } from "@/lib/precio-peluche";
+import { esPersonalizado, productoPersonalizado } from "@/lib/ramo";
+import { leerFoto } from "@/lib/ramo-foto";
+import { PELUCHES } from "@/data/peluches";
 
 type CartLine = {
   slug: string;
@@ -70,7 +73,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lines, hydrated]);
 
   const getProduct = useCallback(
-    (slug: string) => catalog.find((p) => p.slug === slug),
+    (slug: string): Product | undefined => {
+      // «Arma tu ramo»: el diseño y su precio salen del propio código.
+      if (esPersonalizado(slug)) {
+        const ramo = productoPersonalizado(slug, (n) => PELUCHES.find((p) => p.n === n)?.name);
+        return ramo ? { ...ramo, image: leerFoto(slug) } : undefined;
+      }
+      return catalog.find((p) => p.slug === slug);
+    },
     [catalog]
   );
 

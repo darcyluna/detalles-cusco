@@ -7,6 +7,9 @@ import { notifyDispatchTeam } from "@/lib/notify";
 import { scheduleOrderSync } from "@/lib/notion-sync";
 import { limaDate } from "@/lib/taller-horas";
 import { llevaOtroRegalo, precioEnPedido } from "@/lib/precio-peluche";
+import { decodificar, esPersonalizado, productoPersonalizado } from "@/lib/ramo";
+import { PELUCHES } from "@/data/peluches";
+import { SITE_URL } from "@/lib/site";
 
 type OrderRequestBody = {
   customerName: string;
@@ -50,8 +53,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Falta la fecha u horario agendado." }, { status: 400 });
   }
 
-  const products = await Promise.all(body.items.map((item) => getProductBySlug(item.slug)));
-  const agotado = products.find((p) => p?.stock === 0);
+  // «Arma tu ramo»: el precio se recalcula aquí con el código del diseño.
+  const pelucheNombre = (n: number) => PELUCHES.find((p) => p.n === n)?.name;
+  const products = await Promise.all(
+    body.items.map((item) => (esPersonalizado(item.slug) ? (productoPersonalizado(item.slug, pelucheNombre) ?? undefined) : getProductBySlug(item.slug)))
+  );
+  if (body.items.some((item, i) => esPersonalizado(item.slug) && !products[i])) {
+    return NextResponse.json({ error: "No pudimos leer tu ramo personalizado. Ármalo de nuevo, por favor." }, { status: 400 });
+  }
+  const disenos = body.items.filter((item) => esPersonalizado(item.slug));
+  const peluchesDeRamos = await Promise.all(
+    disenos.map((item) => {
+      const slug = PELUCHES.find((p) => p.n === decodificar(item.slug)?.peluche)?.slug;
+      return slug ? getProductBySlug(slug) : undefined;
+    })
+  );
+  const agotado = [...products, ...peluchesDeRamos].find((p) => p?.stock === 0);
   if (agotado) {
     return NextResponse.json({ error: `${agotado.name} está agotado. Quítalo del carrito para continuar.` }, { status: 400 });
   }
@@ -97,7 +114,8 @@ export async function POST(request: NextRequest) {
         : eta.covered
           ? eta.etaLabel
           : "Entrega inmediata",
-    note: body.note,
+    // El taller abre el mismo ramo en 3D desde la nota.
+    note: [body.note, ...disenos.map((item) => `Ramo en 3D: ${SITE_URL}/personalizado?r=${item.slug}`)].filter(Boolean).join("\n") || undefined,
     giftMessage: body.giftMessage,
     paymentMethod: body.paymentMethod,
     paymentStatus: "por_verificar",
