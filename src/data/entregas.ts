@@ -25,6 +25,15 @@ export type Entrega = {
 
 export const ENTREGAS: Entrega[] = [
   {
+    id: "semana-gris-02ene",
+    kind: "video",
+    date: "2027-01-02",
+    desde: "2027-01-14T19:30:00-05:00",
+    title: "Para quien tuvo una semana gris",
+    caption: "Girasoles, un pingüino de peluche y chocolates, con su dedicatoria",
+    aiLabel: "Voz de Zoe, generada con IA",
+  },
+  {
     id: "a-el-tambien-31dic",
     kind: "video",
     date: "2026-12-31",
