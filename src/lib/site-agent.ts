@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { esDiaSanValentin } from "@/lib/san-valentin";
 import { OCASIONES, REGLAS_CASOS, LINEA_ENVIO, LINEA_ENVIO_31DIC, getOcasion } from "@/data/ocasiones";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
 import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } from "@/lib/delivery";
@@ -525,6 +526,9 @@ function lineaParaHoy(mensaje: string): string | null {
   const p = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
   const [h, m] = p.split(":").map(Number);
   const min = h * 60 + m;
+  const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  // San Valentín (12, 13 y 14 feb): entregas por horario, sin «1 hora».
+  if (esDiaSanValentin(dia)) return "¡Sí llegamos hoy! Hoy entregamos por horarios: 8 a. m.-12 m., 12 m.-4 p. m. o 4-9 p. m.";
   if (min >= 8 * 60 + 30 && min < 20 * 60 + 30) return "¡Sí llegamos hoy! Te lo llevamos en 1 hora en Cusco ciudad.";
   return "Hoy ya cerramos: te lo llevamos mañana desde las 8:30 a. m., o coordinamos una hora contigo.";
 }
