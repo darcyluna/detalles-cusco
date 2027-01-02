@@ -10,7 +10,7 @@ import { SV_FRANJAS, SV_MARCA, SV_GARANTIA, diasDisponibles, esDiaSanValentin } 
 import { DELIVERY_ZONES, DELIVERY_TIME_WINDOWS, getZoneByName, getDeliveryEta } from "@/lib/delivery";
 import { buildWhatsAppLink, orderWhatsAppMessage } from "@/lib/whatsapp";
 import { limaDate } from "@/lib/taller-horas";
-import { trackEvent } from "@/components/Analytics";
+import { trackEvent, trackWhatsAppClick } from "@/components/Analytics";
 import { YAPE_NUMBER, YAPE_HOLDER, PAYMENT_TERMS, CARD_TERMS, DELIVERY_FEE_TERMS } from "@/lib/business";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
@@ -155,7 +155,9 @@ export default function CheckoutPage() {
       clearCart();
       guardarDedicatoria("");
       window.scrollTo(0, 0);
-      window.location.assign(whatsapp);
+      // El botón abre WhatsApp por código (no es un enlace), así que el clic se mide aquí.
+      trackWhatsAppClick(whatsapp);
+      setTimeout(() => window.location.assign(whatsapp), 300);
     };
     const sinRegistro = () =>
       abrirWhatsApp(
