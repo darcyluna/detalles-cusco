@@ -457,4 +457,17 @@ export const realProductsDic30b: RealProduct[] = [
   }),
 ];
 
-export const realProductsWithVideo = [...realProductsDic30, ...realProductsDic29, ...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
+/** Producto nuevo del 2 ene (darcy): caja de corazón con girasoles, pingüino y Ferrero. */
+export const realProductsEne02: RealProduct[] = [
+  real({
+    id: "real-e02", slug: "caja-corazon-pinguino-girasoles", categorySlug: "enamora",
+    name: "Caja Corazón Pingüino Enamorado", occasion: "San Valentín, aniversario, cumpleaños, novios, sorpresa",
+    description: "Seis girasoles frescos en una caja de corazón, un pingüino de gorrito amarillo que se queda para siempre y chocolates Ferrero Rocher. Armado a mano en Cusco, con tu dedicatoria impresa.",
+    includes: ["6 girasoles naturales", "Flores moradas (statice)", "Peluche de pingüino con gorrito amarillo (puedes cambiarlo por otro peluche)", "Chocolates Ferrero Rocher", "Caja roja en forma de corazón con lazo rosado", DELIVERY],
+    image: "/real/caja-corazon-pinguino-girasoles-logo.jpg",
+    badge: "Nuevo",
+    price: 134.9, // darcy, 2 ene
+  }),
+];
+
+export const realProductsWithVideo = [...realProductsEne02, ...realProductsDic30, ...realProductsDic29, ...realProductsDic28, ...realProductsDic27b, ...realProductsDic27, ...realProductsDic24, ...realProductsDic23, ...realProductsDic22, ...realProductsDic16, ...realProducts].filter((p) => p.video);
