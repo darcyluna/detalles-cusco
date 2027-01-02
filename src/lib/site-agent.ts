@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { esDiaSanValentin } from "@/lib/san-valentin";
 import { OCASIONES, REGLAS_CASOS, LINEA_ENVIO, LINEA_ENVIO_31DIC, getOcasion } from "@/data/ocasiones";
 import { getPublishedCategories, getProductsByCategory, getProductBySlug } from "@/lib/catalog";
 import { getDeliveryEta, getZoneByName, DELIVERY_ZONES, DELIVERY_TIME_WINDOWS } from "@/lib/delivery";
@@ -519,10 +520,24 @@ const SALUDO_CASO: Record<string, string> = {
   opciones_ella: "especiales para ella",
 };
 // darcy, 27 dic 4:30 p. m.: sin "Opciones para ti"; el cierre habla de acompañar el regalo, no del delivery.
-function saludoInicial(casoId: string): string {
+/** Si el primer mensaje pide el regalo para hoy, el saludo lo responde de frente (chat web del 1 ene: «Lo necesito para hoy»). */
+function lineaParaHoy(mensaje: string): string | null {
+  if (!/\b(hoy|urgente|ahorita|ahora mismo|ya mismo)\b/i.test(mensaje)) return null;
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  const [h, m] = p.split(":").map(Number);
+  const min = h * 60 + m;
+  const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  // San Valentín (12, 13 y 14 feb): entregas por horario, sin «1 hora».
+  if (esDiaSanValentin(dia)) return "¡Sí llegamos hoy! Hoy entregamos por horarios: 8 a. m.-12 m., 12 m.-4 p. m. o 4-9 p. m.";
+  if (min >= 8 * 60 + 30 && min < 20 * 60 + 30) return "¡Sí llegamos hoy! Te lo llevamos en 1 hora en Cusco ciudad.";
+  return "Hoy ya cerramos: te lo llevamos mañana desde las 8:30 a. m., o coordinamos una hora contigo.";
+}
+
+function saludoInicial(casoId: string, mensaje = ""): string {
   const lima = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", month: "2-digit", day: "2-digit" }).format(new Date());
+  const hoy = lineaParaHoy(mensaje);
   return [
-    `¡Hola! Soy SofIA, de Detalles Cusco 🌸 Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"}`,
+    `¡Hola! Soy SofIA, de Detalles Cusco 🌸 ${hoy ? `${hoy} ` : ""}Aquí algunas opciones ${SALUDO_CASO[casoId] ?? "de nuestros productos"}`,
     "Para pedir, toca «Pedir» en el que te guste 👇",
     // MENOS PASOS (28 dic): si la ocasión no se sabe, la línea de entrega va con la pregunta de ocasión.
     ...(casoId === "mas_pedidos" ? [] : [`🛵 ${lima === "12-31" ? LINEA_ENVIO_31DIC : LINEA_ENVIO}`]),
@@ -694,7 +709,7 @@ export async function runSiteChatTurn(
         .map((b) => b.text)
         .join("\n");
       const caso = casoMostrado.get(ui);
-      if (primerTurno && caso && ui.grid) return { reply: saludoInicial(caso), ...ui };
+      if (primerTurno && caso && ui.grid) return { reply: saludoInicial(caso, userMessage), ...ui };
       return { reply: text, ...ui };
     }
 
